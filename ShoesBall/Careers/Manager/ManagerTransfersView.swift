@@ -140,7 +140,7 @@ struct ManagerTransfersView: View {
                 .padding(.horizontal, Tokens.Space.m)
                 .frame(minHeight: 44)
                 .background(Tokens.surfaceStrong, in: RoundedRectangle(cornerRadius: Tokens.Radius.s, style: .continuous))
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 170), spacing: Tokens.Space.s, alignment: .leading)], alignment: .leading, spacing: Tokens.Space.xs) {
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 230), spacing: Tokens.Space.s, alignment: .leading)], alignment: .leading, spacing: Tokens.Space.xs) {
                     menu(lang.t("mgr.transfers.filter.position"), selection: $session.marketFilter.position,
                          options: Position.allCases.map { ($0, lang.position($0)) })
                     menu(lang.t("mgr.transfers.filter.age"), selection: $session.marketFilter.maxAge,
@@ -184,6 +184,9 @@ struct ManagerTransfersView: View {
                 ForEach(options, id: \.0) { option in Text(verbatim: option.1).tag(Optional(option.0)) }
             }
             .labelsHidden()
+            .pickerStyle(.menu)
+            .lineLimit(1)
+            .fixedSize()
             .accessibilityLabel(title)
         }
         .frame(minHeight: 44)

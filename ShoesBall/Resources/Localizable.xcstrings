@@ -6501,13 +6501,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Score %d goals"
+            "value": "Goals to score: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marca %d golos"
+            "value": "Golos a marcar: %d"
           }
         }
       }
@@ -6535,13 +6535,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Win by %d goals"
+            "value": "Win by a margin of %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ganha por %d golos"
+            "value": "Ganha por uma diferença de %d"
           }
         }
       }
@@ -17432,13 +17432,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$d wins · %2$d draws · %3$d defeats"
+            "value": "Wins %1$d · Draws %2$d · Defeats %3$d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$d vitórias · %2$d empates · %3$d derrotas"
+            "value": "Vitórias %1$d · Empates %2$d · Derrotas %3$d"
           }
         }
       }
@@ -21614,13 +21614,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finished in position %1$d · %2$d wins, %3$d draws, %4$d defeats"
+            "value": "Finished in position %1$d · wins %2$d, draws %3$d, defeats %4$d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Terminou no %1$d.º lugar · %2$d vitórias, %3$d empates, %4$d derrotas"
+            "value": "Terminou no %1$d.º lugar · vitórias %2$d, empates %3$d, derrotas %4$d"
           }
         }
       }
@@ -22005,13 +22005,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suspended: %d matches"
+            "value": "Suspended, matches to miss: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Suspenso: %d jogos"
+            "value": "Suspenso, jogos de fora: %d"
           }
         }
       }
@@ -22113,7 +22113,7 @@
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Caixa de entrada"
+            "value": "Mensagens"
           }
         }
       }
@@ -24895,13 +24895,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Season over at %@: %d matches, %d goals."
+            "value": "Season over at %@. Matches: %d, goals: %d."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fim de época no %@: %d jogos, %d golos."
+            "value": "Fim de época no %@. Jogos: %d, golos: %d."
           }
         }
       }
@@ -24946,13 +24946,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You are suspended for %d matches."
+            "value": "You are suspended. Matches to miss: %d."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Estás castigado por %d jogos."
+            "value": "Estás castigado. Jogos de fora: %d."
           }
         }
       }
@@ -25507,13 +25507,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "A hundred matches as a professional, with %d goals."
+            "value": "A hundred matches as a professional. Goals: %d."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cem jogos como profissional, com %d golos."
+            "value": "Cem jogos como profissional. Golos: %d."
           }
         }
       }
@@ -25575,13 +25575,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "You retire after %d matches and %d goals."
+            "value": "You retire. Matches: %d, goals: %d."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Retiras-te com %d jogos e %d golos."
+            "value": "Retiras-te. Jogos: %d, golos: %d."
           }
         }
       }
@@ -25643,13 +25643,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Create %d chances"
+            "value": "Chances to create: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cria %d ocasiões"
+            "value": "Ocasiões a criar: %d"
           }
         }
       }
@@ -25694,13 +25694,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Commit no more than %d fouls"
+            "value": "Fouls committed: no more than %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não faças mais de %d faltas"
+            "value": "Faltas cometidas: não mais de %d"
           }
         }
       }
@@ -25711,13 +25711,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lose the ball no more than %d times"
+            "value": "Balls lost: no more than %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Não percas a bola mais de %d vezes"
+            "value": "Bolas perdidas: não mais de %d"
           }
         }
       }
@@ -25728,13 +25728,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Make %d interceptions"
+            "value": "Interceptions to make: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faz %d interceções"
+            "value": "Interceções a fazer: %d"
           }
         }
       }
@@ -25779,13 +25779,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Make %d saves"
+            "value": "Saves to make: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faz %d defesas"
+            "value": "Defesas a fazer: %d"
           }
         }
       }
@@ -25813,13 +25813,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Put %d shots on target"
+            "value": "Shots on target: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faz %d remates à baliza"
+            "value": "Remates à baliza: %d"
           }
         }
       }
@@ -25830,13 +25830,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Win %d tackles"
+            "value": "Tackles to win: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ganha %d desarmes"
+            "value": "Desarmes a ganhar: %d"
           }
         }
       }
@@ -30046,13 +30046,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Make %d assists"
+            "value": "Assists: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Faz %d assistências"
+            "value": "Assistências: %d"
           }
         }
       }
@@ -30063,13 +30063,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keep %d clean sheets"
+            "value": "Clean sheets: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Acaba %d jogos sem sofrer golos"
+            "value": "Jogos sem sofrer golos: %d"
           }
         }
       }
@@ -30080,13 +30080,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beat the Match of the Day %d days running"
+            "value": "Match of the Day beaten on consecutive days: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cumpre o Jogo do Dia %d dias seguidos"
+            "value": "Jogo do Dia cumprido em dias seguidos: %d"
           }
         }
       }
@@ -30097,13 +30097,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Score %d free kicks"
+            "value": "Free-kick goals: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marca %d livres"
+            "value": "Golos de livre: %d"
           }
         }
       }
@@ -30114,13 +30114,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Score %d goals"
+            "value": "Goals: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marca %d golos"
+            "value": "Golos: %d"
           }
         }
       }
@@ -30131,13 +30131,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Score %d hat-tricks"
+            "value": "Hat-tricks: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Marca %d hat-tricks"
+            "value": "Hat-tricks: %d"
           }
         }
       }
@@ -30148,13 +30148,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Win %d matches on Legend"
+            "value": "Wins on Legend: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ganha %d jogos em Lenda"
+            "value": "Vitórias em Lenda: %d"
           }
         }
       }
@@ -30165,13 +30165,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Play %d matches"
+            "value": "Matches played: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Joga %d jogos"
+            "value": "Jogos disputados: %d"
           }
         }
       }
@@ -30182,13 +30182,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Earn %d medals in the training centre"
+            "value": "Medals in the training centre: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ganha %d medalhas no centro de treino"
+            "value": "Medalhas no centro de treino: %d"
           }
         }
       }
@@ -30199,13 +30199,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Finish %d career seasons"
+            "value": "Career seasons finished: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Termina %d épocas em carreiras"
+            "value": "Épocas de carreira concluídas: %d"
           }
         }
       }
@@ -30216,13 +30216,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Win %d penalty shootouts"
+            "value": "Penalty shootouts won: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ganha %d desempates por penáltis"
+            "value": "Desempates por penáltis ganhos: %d"
           }
         }
       }
@@ -30250,13 +30250,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Win %d trophies"
+            "value": "Trophies: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Conquista %d troféus"
+            "value": "Troféus: %d"
           }
         }
       }
@@ -30267,13 +30267,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Win %d matches"
+            "value": "Wins: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ganha %d jogos"
+            "value": "Vitórias: %d"
           }
         }
       }
@@ -30420,13 +30420,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Level %d of %d, matches worn: %d"
+            "value": "Level %d of %d · matches: %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nível %d de %d, jogos calçadas: %d"
+            "value": "Nível %d de %d · jogos: %d"
           }
         }
       }

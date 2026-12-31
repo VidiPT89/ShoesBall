@@ -110,8 +110,9 @@ struct BootEffectsList: View {
                     Text(lang.effectText(line))
                         .font(Tokens.body(compact ? .caption : .subheadline, weight: compact ? .regular : .semibold))
                         .foregroundStyle(Tokens.text)
-                        .lineLimit(1)
+                        .lineLimit(2)
                         .minimumScaleFactor(0.75)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }

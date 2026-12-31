@@ -80,12 +80,15 @@ struct TrainingCentreView: View {
                     Text(lang.t("practice.marks", drill.bronze, drill.silver, drill.gold))
                         .font(Tokens.number(.caption))
                         .foregroundStyle(Tokens.textFaint)
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
                     Spacer(minLength: Tokens.Space.s)
                     Button(lang.t("training.start")) {
                         model.audio.play(.uiConfirm)
                         model.startDrill(drill)
                     }
-                    .buttonStyle(SecondaryButtonStyle())
+                    .buttonStyle(SecondaryButtonStyle(compact: true))
+                    .fixedSize()
                     .accessibilityIdentifier("training.drill.\(drill.id)")
                 }
             }
