@@ -7685,6 +7685,23 @@
         }
       }
     },
+    "match.shotMap": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shot map"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mapa de remates"
+          }
+        }
+      }
+    },
     "match.simulate": {
       "extractionState": "manual",
       "localizations": {

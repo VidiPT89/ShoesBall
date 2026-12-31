@@ -373,6 +373,11 @@ struct FullTimePanel: View {
                         .frame(width: 190, alignment: .leading)
                         StatsTable(home: result.homeStats, away: result.awayStats, possession: result.possession(of: 0))
                             .frame(width: 330)
+                        if !result.shots.isEmpty {
+                            ShotMap(shots: result.shots, home: Color(session.state.teams[0].kit.primary), away: Color(session.state.teams[1].kit.primary))
+                                .frame(width: 190, height: 124)
+                                .accessibilityLabel(lang.t("match.shotMap"))
+                        }
                     }
                     HStack(spacing: Tokens.Space.m) {
                         if let onRematch {
@@ -431,5 +436,48 @@ struct ControlsHelp: View {
         .padding(Tokens.Space.xl)
         .frame(minWidth: 420, minHeight: 380)
         .background(Tokens.background)
+    }
+}
+
+/// Where every shot of the match came from. The home side attacks the right-hand goal, the away side the left.
+/// Goals are filled discs, shots on target rings, the rest crosses: readable without relying on colour.
+struct ShotMap: View {
+    let shots: [ShotRecord]
+    let home: Color
+    let away: Color
+
+    var body: some View {
+        Canvas { context, size in
+            let w = size.width, h = size.height
+            let frame = CGRect(origin: .zero, size: size).insetBy(dx: 1, dy: 1)
+            context.fill(Path(roundedRect: frame, cornerRadius: 6), with: .color(Tokens.pitchDeep))
+            var lines = Path(roundedRect: frame, cornerRadius: 6)
+            lines.move(to: CGPoint(x: w / 2, y: 1))
+            lines.addLine(to: CGPoint(x: w / 2, y: h - 1))
+            let areaDepth = w * Pitch.penaltyAreaDepth / Pitch.length, areaHalf = h * 20.16 / Pitch.width
+            lines.addRect(CGRect(x: 1, y: h / 2 - areaHalf, width: areaDepth, height: areaHalf * 2))
+            lines.addRect(CGRect(x: w - 1 - areaDepth, y: h / 2 - areaHalf, width: areaDepth, height: areaHalf * 2))
+            context.stroke(lines, with: .color(Tokens.warmWhite.opacity(0.45)), lineWidth: 1)
+            for shot in shots {
+                let side: Double = shot.team == 0 ? 1 : -1
+                let x = w / 2 + side * abs(shot.position.x) / Pitch.length * w
+                let y = h / 2 - side * shot.position.y / Pitch.width * h
+                let colour = shot.team == 0 ? home : away
+                let r = 3.0 + shot.xg * 5
+                let rect = CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2)
+                if shot.goal {
+                    context.fill(Path(ellipseIn: rect), with: .color(colour))
+                    context.stroke(Path(ellipseIn: rect), with: .color(Tokens.warmWhite), lineWidth: 1.5)
+                } else if shot.onTarget {
+                    context.stroke(Path(ellipseIn: rect), with: .color(Tokens.warmWhite), lineWidth: 2.4)
+                    context.stroke(Path(ellipseIn: rect), with: .color(colour), lineWidth: 1.4)
+                } else {
+                    var cross = Path()
+                    cross.move(to: CGPoint(x: x - 3, y: y - 3)); cross.addLine(to: CGPoint(x: x + 3, y: y + 3))
+                    cross.move(to: CGPoint(x: x + 3, y: y - 3)); cross.addLine(to: CGPoint(x: x - 3, y: y + 3))
+                    context.stroke(cross, with: .color(Tokens.warmWhite.opacity(0.75)), lineWidth: 1.4)
+                }
+            }
+        }
     }
 }
