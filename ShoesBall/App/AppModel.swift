@@ -47,6 +47,8 @@ final class AppModel {
     private(set) var world: World?
     /// The match being played right now, shown over everything else.
     var activeMatch: ActiveMatch?
+    let router = Router()
+    let competitions: CompetitionStore
 
     init(options: LaunchOptions = .parse()) {
         self.options = options
@@ -67,6 +69,7 @@ final class AppModel {
         if options.uiTesting { try? FileManager.default.removeItem(at: storage) }
         try? FileManager.default.createDirectory(at: storage, withIntermediateDirectories: true)
 
+        competitions = CompetitionStore(folder: storage)
         settings = AppSettings(defaults: defaults)
         if let forced = options.language { settings.data.language = forced }
         if let forced = options.appearance { settings.data.appearance = forced }
@@ -147,6 +150,25 @@ final class AppModel {
 
     @ObservationIgnored lazy var completion = MatchCompletion()
 
+    /// What the menu offers under "Continue", most pressing first.
+    func continueItems() -> [ContinueItem] {
+        var items: [ContinueItem] = []
+        if let saved = interruptedMatch {
+            let setup = saved.state.setup
+            items.append(ContinueItem(id: "match", icon: "play.circle.fill", title: language.t("menu.continue.match"),
+                                      detail: "\(setup.home.name) \(saved.state.score(0)) - \(saved.state.score(1)) \(setup.away.name)") { [weak self] in
+                self?.resumeInterruptedMatch()
+            })
+        }
+        if let running = competitions.current, !running.competition.isFinished {
+            items.append(ContinueItem(id: "competition", icon: "trophy.fill", title: language.t("menu.continue.competition"),
+                                      detail: running.competition.name) { [weak self] in
+                self?.router.open(.competitions)
+            })
+        }
+        return items
+    }
+
     func applySettings() {
         let data = settings.data
         language.set(data.language)
@@ -170,7 +192,7 @@ struct ActiveMatch: Identifiable {
 /// What a match is being played for. Stored with an interrupted match so that its result still counts.
 enum MatchContext: Codable, Hashable {
     case quick
-    case competition
+    case competition(fixture: Int)
     case manager(slot: Int)
     case player(slot: Int)
     case daily(year: Int, month: Int, day: Int)

@@ -19,6 +19,9 @@ struct MatchEngine {
     /// Match seconds that pass per real second.
     var clockScale: Double { 2700.0 / state.setup.rules.halfSeconds }
     var weather: Weather { state.setup.weather }
+    /// The second leg of a tie always needs a winner over the two matches.
+    var allowsExtraTime: Bool { state.setup.rules.extraTime || state.setup.aggregate != nil }
+    var allowsShootout: Bool { state.setup.rules.shootout || state.setup.aggregate != nil }
 
     // MARK: - Construction
 
@@ -338,18 +341,18 @@ struct MatchEngine {
         state.owner = nil
         state.receiver = nil
         showPendingCards()
-        let level = state.score(0) == state.score(1)
+        let level = state.score(0) + (setup.aggregate?.home ?? 0) == state.score(1) + (setup.aggregate?.away ?? 0)
         switch state.period {
         case .firstHalf:
             emit(.whistle(.long))
             emit(.halfTime)
             state.phase = .halfTime
         case .secondHalf:
-            if level, setup.rules.extraTime {
+            if level, allowsExtraTime {
                 emit(.whistle(.long))
                 state.wentToExtraTime = true
                 state.phase = .periodBreak
-            } else if level, setup.rules.shootout {
+            } else if level, allowsShootout {
                 emit(.whistle(.long))
                 state.phase = .periodBreak
             } else {
@@ -359,7 +362,7 @@ struct MatchEngine {
             emit(.whistle(.long))
             state.phase = .periodBreak
         case .extraSecond:
-            if level, setup.rules.shootout {
+            if level, allowsShootout {
                 emit(.whistle(.long))
                 state.phase = .periodBreak
             } else {
@@ -391,7 +394,7 @@ struct MatchEngine {
         case .periodBreak:
             switch state.period {
             case .secondHalf:
-                if setup.rules.extraTime {
+                if allowsExtraTime {
                     grantExtraSubstitution()
                     startPeriod(.extraFirst)
                 } else {

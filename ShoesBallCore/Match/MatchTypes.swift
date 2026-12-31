@@ -112,6 +112,13 @@ struct MatchSetup: Codable, Hashable {
     var scenario: MatchScenario?
     /// Label of the competition, already resolved by the caller. Empty for a friendly.
     var competition = ""
+    /// Goals each side brings from the first leg, when this match is the second leg of a tie.
+    var aggregate: AggregateScore?
+}
+
+struct AggregateScore: Codable, Hashable {
+    var home = 0
+    var away = 0
 }
 
 // MARK: - Input

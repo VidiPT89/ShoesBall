@@ -82,6 +82,9 @@ enum SeasonRunner {
             setup.stadium = world.club(item.fixture.home)?.stadium ?? Stadium()
         }
         setup.rules = season.competition(item.slot)?.rules(for: item.fixture, base: rules) ?? rules
+        if let competition = season.competition(item.slot), case .aggregate(let home, let away) = competition.decider(for: item.fixture) {
+            setup.aggregate = AggregateScore(home: home, away: away)
+        }
         setup.seed = fixtureSeed(item, season: season)
         setup.competition = world.competitionName(item.slot)
         return setup

@@ -37,6 +37,14 @@ enum Tokens {
     static let glow = Color(hex: 0xF99C00, opacity: 0.35)
     static let scrim = Color(hex: 0x0A0A0F, opacity: 0.55)
 
+    // The stadium behind the main menu: daytime in the light appearance, night in the dark one.
+    static let skyTop = Color(light: 0x6FB7E8, dark: 0x05060F)
+    static let skyBottom = Color(light: 0xF6E3BC, dark: 0x1B1F3D)
+    static let stand = Color(light: 0x8D8478, dark: 0x101223)
+    static let standFront = Color(light: 0x6E665C, dark: 0x191C33)
+    static let crowdDot = Color(light: 0xFFFDF8, dark: 0xFCBB00)
+    static let floodlight = Color(light: 0xFFFFFF, dark: 0xFFF4D6)
+
     static let brandGradient = LinearGradient(colors: [burnt, orange, amber], startPoint: .bottomLeading, endPoint: .topTrailing)
 
     // MARK: - Metrics

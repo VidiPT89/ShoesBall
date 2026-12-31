@@ -2,7 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
-    @State private var router = Router()
+    private var router: Router { model.router }
 
     var body: some View {
         ZStack {
@@ -51,10 +51,12 @@ struct RootView: View {
                                              side: screen == "watch" ? nil : 0, weather: .clear, time: .night, extraTime: false, seed: 11)
             setup.rules.halfMinutes = 2
             model.play(setup, context: .demo)
-        case "quickMatch": router.push(.quickMatch)
-        case "settings": router.push(.settings)
-        case "about": router.push(.about)
-        default: break
+        default:
+            let routes: [String: Route] = ["quickMatch": .quickMatch, "settings": .settings, "about": .about, "competitions": .competitions,
+                                           "manager": .managerSaves, "player": .playerSaves, "daily": .daily, "shootout": .shootout,
+                                           "training": .training, "boots": .boots, "editor": .editor, "records": .records,
+                                           "achievements": .achievements]
+            if let route = routes[screen] { router.push(route) }
         }
     }
 
@@ -62,14 +64,13 @@ struct RootView: View {
     private var screens: some View {
         ZStack {
             switch router.current {
-            case nil:
-                MainMenuView()
-            case .quickMatch:
-                QuickMatchView()
-            case .settings:
-                SettingsView()
-            case .about:
-                AboutView()
+            case nil: MainMenuView()
+            case .hub(let section): HubView(section: section)
+            case .quickMatch: QuickMatchView()
+            case .competitions: CompetitionsView()
+            case .settings: SettingsView()
+            case .about: AboutView()
+            default: MainMenuView()
             }
         }
         .id(router.path.count)

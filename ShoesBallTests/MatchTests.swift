@@ -173,6 +173,25 @@ final class MatchTests: XCTestCase {
         XCTAssertTrue(sawShootout)
     }
 
+    func testSecondLegIsDecidedOnAggregate() {
+        for seed in 1...8 {
+            // 1-0 up on the night but 0-1 from the first leg: level over the two matches.
+            var setup = TestSquads.match(seed: UInt64(seed) &+ 300)
+            setup.aggregate = AggregateScore(home: 0, away: 1)
+            setup.scenario = MatchScenario(homeGoals: 1, awayGoals: 0, minute: 89)
+            let result = play(setup).result()
+            let home = result.homeGoals, away = result.awayGoals + 1
+            if home == away {
+                XCTAssertTrue(result.wentToExtraTime)
+                XCTAssertNotNil(result.homeShootout, "level on aggregate after extra time means penalties")
+            }
+            // Ahead on the night and on aggregate: it ends at ninety minutes.
+            setup.aggregate = AggregateScore(home: 2, away: 0)
+            let clear = play(setup).result()
+            XCTAssertFalse(clear.wentToExtraTime)
+        }
+    }
+
     func testDrawStandsWhenTheRulesDoNotAskForAWinner() {
         var setup = TestSquads.match(seed: 5)
         setup.scenario = MatchScenario(homeGoals: 2, awayGoals: 2, minute: 89)
