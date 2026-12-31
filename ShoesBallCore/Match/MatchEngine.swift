@@ -22,6 +22,14 @@ struct MatchEngine {
 
     // MARK: - Construction
 
+    /// Picks a match up again from a saved state.
+    init(state: MatchState) {
+        self.state = state
+        // The path the AI was reading is rebuilt from the ball it was sampled from, so play continues identically.
+        ballPath = BallPhysics.path(state.pathBall, duration: MatchEngine.pathDuration,
+                                    interval: MatchEngine.pathInterval, weather: state.setup.weather)
+    }
+
     init(setup: MatchSetup) {
         var random = SeededRandom(seed: setup.seed)
         var players: [MatchPlayer] = []
@@ -285,8 +293,7 @@ struct MatchEngine {
 
     mutating func refreshBallPath() {
         if state.tick % 4 == 0 || ballPath.isEmpty {
-            ballPath = BallPhysics.path(state.ball, duration: MatchEngine.pathDuration,
-                                        interval: MatchEngine.pathInterval, weather: weather)
+            refreshBallPathNow()
         }
     }
 

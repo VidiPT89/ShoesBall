@@ -630,6 +630,8 @@ struct MatchState: Codable, Hashable {
     var firstKickoffTeam = 0
     var pendingSubstitutions: [PendingSubstitution] = []
     var penaltyPending = false
+    /// The ball as it was when the AI's sampled path was last worked out.
+    var pathBall = Ball()
 
     func direction(of team: Int) -> Double { team == 0 ? homeDirection : -homeDirection }
 

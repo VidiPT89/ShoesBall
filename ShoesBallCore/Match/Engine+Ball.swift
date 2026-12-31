@@ -358,6 +358,7 @@ extension MatchEngine {
     }
 
     mutating func refreshBallPathNow() {
+        state.pathBall = state.ball
         ballPath = BallPhysics.path(state.ball, duration: MatchEngine.pathDuration,
                                     interval: MatchEngine.pathInterval, weather: weather)
     }
