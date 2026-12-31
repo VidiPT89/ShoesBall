@@ -154,6 +154,18 @@ struct MainMenuView: View {
             HStack {
                 header
                 Spacer()
+                // Settings sit at the far end of the cards; this keeps them one tap away.
+                Button { open(.settings) } label: {
+                    Image(systemName: "gearshape.fill")
+                        .font(.title3.weight(.bold))
+                        .foregroundStyle(Tokens.text)
+                        .frame(width: 48, height: 48)
+                        .background(.regularMaterial, in: Circle())
+                        .contentShape(Circle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(lang.t("menu.settings"))
+                .accessibilityIdentifier("menu.settings.quick")
             }
             .padding(.horizontal, Tokens.Space.xl)
             ScrollView(.horizontal, showsIndicators: false) {
