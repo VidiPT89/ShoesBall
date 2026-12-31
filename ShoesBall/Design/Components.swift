@@ -212,7 +212,8 @@ struct SettingRow<Control: View>: View {
                 }
             }
             Spacer(minLength: Tokens.Space.m)
-            control
+            // The words give way before the control does: a clipped choice cannot be read at all.
+            control.layoutPriority(1)
         }
         .padding(.vertical, Tokens.Space.s)
     }
