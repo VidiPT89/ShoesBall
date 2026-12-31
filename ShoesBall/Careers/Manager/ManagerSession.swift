@@ -121,8 +121,6 @@ final class ManagerSession {
     var marketFilter = MarketFilter()
     var clubTab: ClubTab = .board
     var shownCompetition: SeasonSlot?
-    /// Starts the playable training drill. The training screen offers it only while this is set.
-    var onPlayDrill: (() -> Void)?
 
     @ObservationIgnored private let writer: CareerSaveWriter<ManagerCareer>
     @ObservationIgnored private weak var model: AppModel?
@@ -281,6 +279,21 @@ final class ManagerSession {
     }
 
     /// A match played in the engine has ended.
+    /// A drill played by the user with the squad's centre-forward; a good score helps the eleven that trained.
+    func playDrill() {
+        guard let model, career.drillsLeftThisWeek > 0 else { return }
+        let team = career.world.matchTeam(for: career.clubID)
+        let kinds: [DrillKind] = [.passing, .shooting, .crossing, .defending, .freeKicks]
+        let kind = kinds[(career.season.day + career.drillsLeftThisWeek) % kinds.count]
+        let guide = PracticeEngine.scoreGuide(for: kind.practice)
+        model.practise(kind.practice, player: team.starters.last, team: team) { [weak self] score in
+            guard let self else { return }
+            model.profile.update { $0.recordDrill(kind.rawValue, score: score) }
+            self.career.applyDrillBonus(playerIDs: team.starters.map(\.id), score: Double(score) / Double(max(1, guide.gold)))
+            self.save()
+        }
+    }
+
     func recordPlayed(_ result: MatchResult, setup: MatchSetup) {
         record(result, setup: setup, show: false)
     }

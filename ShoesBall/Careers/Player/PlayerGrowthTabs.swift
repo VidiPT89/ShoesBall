@@ -46,15 +46,13 @@ struct PlayerTrainingTab: View {
                     .foregroundStyle(blocked == nil ? Tokens.textSecondary : Tokens.negative)
                     .fixedSize(horizontal: false, vertical: true)
                 if let result = session.trainingResult { outcome(result) }
-                if let drill = session.onPlayDrill {
-                    Button(lang.t("plr.training.drill")) {
-                        model.audio.play(.uiConfirm)
-                        drill()
-                    }
-                    .buttonStyle(PrimaryButtonStyle(compact: true))
-                    .disabled(blocked != nil)
-                    .accessibilityIdentifier("plr.drill")
+                Button(lang.t("plr.training.drill")) {
+                    model.audio.play(.uiConfirm)
+                    session.playDrill(model: model)
                 }
+                .buttonStyle(PrimaryButtonStyle(compact: true))
+                .disabled(blocked != nil)
+                .accessibilityIdentifier("plr.drill")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }

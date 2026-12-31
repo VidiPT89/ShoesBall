@@ -113,8 +113,6 @@ final class PlayerSession {
     var showsRetrospective = false
     /// The manager slot the retired footballer's new career was written to.
     var managerSlot: Int?
-    /// Set by whoever provides the playable drill; the training screen offers it only then.
-    var onPlayDrill: (() -> Void)?
 
     @ObservationIgnored private let saves: SaveStore
     @ObservationIgnored private let profile: ProfileStore
@@ -249,6 +247,25 @@ final class PlayerSession {
         guard let result = career.train(focus) else { return }
         trainingResult = result
         save()
+    }
+
+    /// A training session spent on the pitch: the drill that suits his position, played by the footballer himself.
+    func playDrill(model: AppModel) {
+        guard let player else { return }
+        let kind: DrillKind
+        switch player.position.line {
+        case .goalkeeper: kind = .goalkeeper
+        case .defence: kind = .defending
+        case .midfield: kind = .passing
+        case .attack: kind = .shooting
+        }
+        model.practise(kind.practice, player: player, team: world.matchTeam(for: player.clubID)) { [weak self] score in
+            guard let self else { return }
+            model.profile.update { $0.recordDrill(kind.rawValue, score: score) }
+            guard let result = self.career.applyDrillResult(score: score, drillID: kind.rawValue) else { return }
+            self.trainingResult = result
+            self.save()
+        }
     }
 
     @discardableResult

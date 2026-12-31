@@ -58,7 +58,7 @@ struct ManagerHubView: View {
         case .inbox: ManagerInboxView()
         case .squad: ManagerSquadView()
         case .tactics: ManagerTacticsView()
-        case .training: ManagerTrainingView(onPlayDrill: session.onPlayDrill)
+        case .training: ManagerTrainingView(onPlayDrill: { session.playDrill() })
         case .transfers: ManagerTransfersView()
         case .scouting: ManagerScoutingView()
         case .academy: ManagerAcademyView()

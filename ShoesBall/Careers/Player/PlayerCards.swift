@@ -362,8 +362,7 @@ struct PlayerRetirementView: View {
             }
             var written = false
             if let career = ManagerCareer.start(from: handover, seed: seed) {
-                let summary = ["name": career.managerName, "club": career.club.name, "season": String(career.season.year)]
-                written = (try? saves.save(career, kind: ManagerCareer.saveKind, slot: target, summary: summary)) != nil
+                written = (try? saves.save(career, kind: ManagerCareer.saveKind, slot: target, summary: ManagerSession.summary(of: career))) != nil
             }
             let done = written
             await MainActor.run {
@@ -371,6 +370,8 @@ struct PlayerRetirementView: View {
                 if done {
                     model.audio.play(.uiConfirm)
                     session.managerSlot = target
+                    // The manager's save list was read at launch; it has a new entry now.
+                    Task { await model.managerShelf.refresh() }
                 } else {
                     failed = true
                 }

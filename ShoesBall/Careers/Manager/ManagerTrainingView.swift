@@ -3,7 +3,7 @@ import SwiftUI
 /// The week's work: how hard the squad trains and what each line works on.
 struct ManagerTrainingView: View {
     /// Starts the playable drill. The button is only shown when there is something to start.
-    var onPlayDrill: (() -> Void)?
+    let onPlayDrill: () -> Void
     @Environment(ManagerSession.self) private var session
     @Environment(AppModel.self) private var model
     @Environment(LanguageManager.self) private var lang
@@ -90,17 +90,15 @@ struct ManagerTrainingView: View {
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     Spacer(minLength: 0)
-                    if let onPlayDrill {
-                        Button {
-                            model.audio.play(.uiConfirm)
-                            onPlayDrill()
-                        } label: {
-                            Label(lang.t("mgr.training.playDrill"), systemImage: "figure.soccer")
-                        }
-                        .buttonStyle(PrimaryButtonStyle(compact: true))
-                        .disabled(career.drillsLeftThisWeek == 0)
-                        .accessibilityIdentifier("mgr.training.playDrill")
+                    Button {
+                        model.audio.play(.uiConfirm)
+                        onPlayDrill()
+                    } label: {
+                        Label(lang.t("mgr.training.playDrill"), systemImage: "figure.soccer")
                     }
+                    .buttonStyle(PrimaryButtonStyle(compact: true))
+                    .disabled(career.drillsLeftThisWeek == 0)
+                    .accessibilityIdentifier("mgr.training.playDrill")
                 }
             }
         }
