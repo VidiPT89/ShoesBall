@@ -71,6 +71,8 @@ struct ManagerHubView: View {
     }
 
     private func leave() {
+        // Leaving while a result is being recorded would close the career without it.
+        guard session.busy == nil else { return }
         model.audio.play(.uiBack)
         session.close()
     }

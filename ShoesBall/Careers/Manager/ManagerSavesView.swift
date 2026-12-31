@@ -52,7 +52,7 @@ struct ManagerSavesView: View {
             .onAppear { model.audio.setMusic(.career) }
             .confirmationDialog(lang.t("mgr.saves.delete.confirm"), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                                 titleVisibility: .visible, presenting: deleting) { target in
-                Button(lang.t("common.delete"), role: .destructive) { shelf.delete(target.slot) }
+                Button(lang.t("common.delete"), role: .destructive) { shelf.delete(target.slot, model: model) }
                 Button(lang.t("common.cancel"), role: .cancel) {}
             }
         }

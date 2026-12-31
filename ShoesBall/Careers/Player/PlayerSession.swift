@@ -149,15 +149,16 @@ final class PlayerSession {
             value += 1
             return value
         }
-        let saves = self.saves, slot = self.slot, newest = self.newest
+        let saves = self.saves, slot = self.slot, newest = self.newest, index = self.index
         writer.async { [weak self] in
             guard newest.withLock({ $0 }) == number else { return }
             let date = Date()
             let written = (try? saves.save(snapshot, kind: PlayerCareer.saveKind, slot: slot, summary: summary, savedAt: date)) != nil
             DispatchQueue.main.async {
+                // The list of saves hears about the write even when the career has been closed meanwhile.
+                if written { index.saved(slot: slot, summary: summary, at: date) }
                 guard let self else { return }
                 if written {
-                    self.index.saved(slot: slot, summary: summary, at: date)
                     if self.notice == .saveFailed { self.notice = nil }
                 } else {
                     self.notice = .saveFailed

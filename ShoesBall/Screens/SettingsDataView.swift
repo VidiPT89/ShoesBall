@@ -130,11 +130,21 @@ struct SettingsDataView: View {
         }
     }
 
+    /// Reading the envelopes means parsing whole careers, so it happens away from the main thread.
     private func refresh() {
-        var all = [model.saves.summaries(kind: Profile.saveKind)[0]]
-        all += model.saves.summaries(kind: ManagerCareer.saveKind)
-        all += model.saves.summaries(kind: PlayerCareer.saveKind)
-        summaries = all
+        let saves = model.saves
+        Task {
+            summaries = await Task.detached(priority: .userInitiated) {
+                [saves.summaries(kind: Profile.saveKind)[0]] + saves.summaries(kind: ManagerCareer.saveKind)
+                    + saves.summaries(kind: PlayerCareer.saveKind)
+            }.value
+        }
+    }
+
+    /// The lists the career screens and the main menu keep of the saves have to see the change as well.
+    private func refreshCareerLists() {
+        model.playerSlots.refresh()
+        Task { await model.managerShelf.refresh() }
     }
 
     private func export(_ summary: SlotSummary) {
@@ -151,6 +161,8 @@ struct SettingsDataView: View {
     private func importSave(from file: URL, into target: Row) {
         let scoped = file.startAccessingSecurityScopedResource()
         defer { if scoped { file.stopAccessingSecurityScopedResource() } }
+        // A career still open in memory would write itself back over the imported one.
+        model.closeCareers()
         do {
             switch target.kind {
             case Profile.saveKind:
@@ -159,9 +171,12 @@ struct SettingsDataView: View {
                 model.refreshWorld()
             case ManagerCareer.saveKind:
                 try model.saves.importSave(ManagerCareer.self, from: file, kind: target.kind, slot: target.slot)
+                model.clearInterruptedMatch { $0 == .manager(slot: target.slot) }
             default:
                 try model.saves.importSave(PlayerCareer.self, from: file, kind: target.kind, slot: target.slot)
+                model.clearInterruptedMatch { $0 == .player(slot: target.slot) }
             }
+            refreshCareerLists()
             notice = lang.t("data.imported")
         } catch SaveError.wrongKind(_) {
             notice = lang.t("data.wrongKind")
@@ -184,6 +199,7 @@ struct SettingsDataView: View {
     }
 
     private func eraseEverything() {
+        model.closeCareers()
         for kind in [ManagerCareer.saveKind, PlayerCareer.saveKind] {
             for slot in 0..<SaveStore.slotCount { try? model.saves.delete(kind: kind, slot: slot) }
         }
@@ -192,6 +208,7 @@ struct SettingsDataView: View {
         model.clearInterruptedMatch()
         model.refreshWorld()
         refresh()
+        refreshCareerLists()
         notice = lang.t("data.resetAll.done")
     }
 }

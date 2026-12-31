@@ -35,8 +35,9 @@ struct PlayerHubView: View {
     }
 
     private func leave() {
+        // Leaving while a result is being recorded would close the career without it.
+        guard !session.isBusy else { return }
         model.playerSession = nil
-        model.playerSlots.refresh()
     }
 
     // MARK: Navigation

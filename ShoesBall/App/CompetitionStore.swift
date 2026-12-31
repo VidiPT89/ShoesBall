@@ -92,12 +92,15 @@ final class CompetitionStore {
     }
 
     /// Stores the result of a played fixture, then lets the rest of that round be played out.
-    func record(_ result: MatchResult, fixtureID: Int, world: World) {
-        guard var saved = current, let fixture = saved.competition.fixture(fixtureID) else { return }
-        guard saved.competition.submit(fixtureID: fixtureID, result: result) else { return }
+    /// False when the result does not belong to this competition, as with a match left over from an earlier one.
+    @discardableResult
+    func record(_ result: MatchResult, fixtureID: Int, home: Int, away: Int) -> Bool {
+        guard var saved = current, let fixture = saved.competition.fixture(fixtureID), fixture.home == home, fixture.away == away else { return false }
+        guard saved.competition.submit(fixtureID: fixtureID, result: result) else { return false }
         tally(result, fixture: fixture, into: &saved)
         current = saved
         save()
+        return true
     }
 
     /// Plays one fixture with the quick model.

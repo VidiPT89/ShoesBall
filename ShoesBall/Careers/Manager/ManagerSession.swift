@@ -132,7 +132,12 @@ final class ManagerSession {
         self.notice = notice
         editingPlan = career.activePlan
         writer = CareerSaveWriter(store: model.saves, kind: ManagerCareer.saveKind, slot: slot)
-        writer.onFinish = { [weak self] header in self?.saveFinished(header) }
+        // The list of saves hears about every write, even the last one, which lands after the career is closed.
+        let shelf = model.managerShelf
+        writer.onFinish = { [weak self] header in
+            if let header { shelf.update(slot: slot, header: header) }
+            self?.saveFinished(header)
+        }
     }
 
     // MARK: Saving
@@ -166,8 +171,7 @@ final class ManagerSession {
     }
 
     private func saveFinished(_ header: SaveHeader?) {
-        if let header {
-            model?.managerShelf.update(slot: slot, header: header)
+        if header != nil {
             if notice == .saveFailed { notice = nil }
         } else {
             // The career stays in memory and the previous save on disk; the next change tries again.
@@ -492,8 +496,9 @@ final class ManagerSaveShelf {
         }
     }
 
-    func delete(_ slot: Int) {
+    func delete(_ slot: Int, model: AppModel) {
         guard workingSlot == nil else { return }
+        model.clearInterruptedMatch { $0 == .manager(slot: slot) }
         try? saves.delete(kind: kind, slot: slot)
         if case .unreadable(let other) = problem, other == slot { problem = nil }
         if case .newerVersion(let other) = problem, other == slot { problem = nil }
@@ -502,21 +507,24 @@ final class ManagerSaveShelf {
 
     /// A career match that was interrupted and then finished from the main menu, with no career open:
     /// the career is loaded from its slot, given the result and saved again.
-    func recordResumed(_ result: MatchResult, setup: MatchSetup, slot: Int) {
+    func recordResumed(_ result: MatchResult, setup: MatchSetup, slot: Int, accepted: @escaping () -> Void) {
         workingSlot = slot
         let saves = self.saves, kind = self.kind
         Task.detached(priority: .userInitiated) { [weak self] in
             var failed = false
+            var recorded = false
             if var career = saves.load(ManagerCareer.self, kind: kind, slot: slot).payload, ManagerSession.matches(setup, career) {
                 let merged = ManagerSession.withEarlierGoals(result, setup: setup, career: career)
                 if ManagerSession.settle(merged, in: &career) != nil {
                     do {
                         try saves.save(career, kind: kind, slot: slot, summary: ManagerSession.summary(of: career))
+                        recorded = true
                     } catch {
                         failed = true
                     }
                 }
             }
+            let counts = recorded
             let list = saves.summaries(kind: kind)
             let problem: Problem? = failed ? .saveFailed : nil
             await MainActor.run { [weak self] in
@@ -524,6 +532,7 @@ final class ManagerSaveShelf {
                 self.slots = list
                 self.workingSlot = nil
                 if let problem { self.problem = problem }
+                if counts { accepted() }
             }
         }
     }

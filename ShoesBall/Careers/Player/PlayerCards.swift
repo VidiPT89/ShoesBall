@@ -337,7 +337,7 @@ struct PlayerRetirementView: View {
     private func slotLabel(_ slot: SlotSummary) -> String {
         var detail = ""
         if case .ready(let header) = slot.state {
-            detail = [header.summary["name"], header.summary["club"]].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
+            detail = [header.summary["manager"], header.summary["club"]].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
         }
         let title = lang.t("plr.saves.slot", slot.slot + 1)
         return detail.isEmpty ? title : "\(title): \(detail)"
@@ -370,6 +370,7 @@ struct PlayerRetirementView: View {
                 if done {
                     model.audio.play(.uiConfirm)
                     session.managerSlot = target
+                    model.clearInterruptedMatch { $0 == .manager(slot: target) }
                     // The manager's save list was read at launch; it has a new entry now.
                     Task { await model.managerShelf.refresh() }
                 } else {

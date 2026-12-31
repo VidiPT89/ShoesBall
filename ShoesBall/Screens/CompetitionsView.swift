@@ -220,6 +220,7 @@ private struct CompetitionSetupView: View {
             competition = .tournament(name: name, teams: order, humanTeams: chosen, settings: CompetitionSettings(doubleRoundRobin: false, twoLeggedTies: twoLegs))
         }
         model.audio.play(.uiConfirm)
+        model.clearInterruptedMatch(where: \.isCompetition)
         model.competitions.start(CustomCompetition(competition: competition, halfMinutes: halfMinutes, difficulty: difficulty, seed: seed))
     }
 }
@@ -258,7 +259,7 @@ private struct CompetitionHubView: View {
             let competition = saved.competition
             ScreenScaffold(title: competition.name) {
                 Button(lang.t(competition.isFinished ? "comp.new" : "comp.end")) {
-                    if competition.isFinished { model.competitions.discard() } else { confirmingEnd = true }
+                    if competition.isFinished { endCompetition() } else { confirmingEnd = true }
                 }
                 .buttonStyle(SecondaryButtonStyle(compact: true))
                 .accessibilityIdentifier("comp.end")
@@ -275,11 +276,17 @@ private struct CompetitionHubView: View {
                 }
             }
             .confirmationDialog(lang.t("comp.end.confirm"), isPresented: $confirmingEnd, titleVisibility: .visible) {
-                Button(lang.t("comp.end"), role: .destructive) { model.competitions.discard() }
+                Button(lang.t("comp.end"), role: .destructive) { endCompetition() }
                 Button(lang.t("common.cancel"), role: .cancel) {}
             }
             .onAppear { model.audio.setMusic(.career) }
         }
+    }
+
+    /// A match of this competition left half-played must not be resumed into the next one.
+    private func endCompetition() {
+        model.clearInterruptedMatch(where: \.isCompetition)
+        model.competitions.discard()
     }
 
     private func name(_ id: Int) -> String { world.club(id)?.name ?? lang.t("comp.tbd") }

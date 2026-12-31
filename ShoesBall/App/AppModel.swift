@@ -185,6 +185,18 @@ final class AppModel {
         try? FileManager.default.removeItem(at: interruptedMatchURL)
     }
 
+    /// Drops the interrupted match when it belonged to something that has just been replaced or deleted.
+    func clearInterruptedMatch(where belongs: (MatchPurpose) -> Bool) {
+        if let saved = interruptedMatch, belongs(saved.context) { clearInterruptedMatch() }
+    }
+
+    /// Lets go of every career held in memory, before their saves are replaced or deleted underneath them.
+    func closeCareers() {
+        managerSession = nil
+        playerSession = nil
+        playerDraft = nil
+    }
+
     private func loadInterruptedMatch() {
         guard let data = try? Data(contentsOf: interruptedMatchURL) else { return }
         // A snapshot from an older version that no longer decodes is simply dropped: it is only a convenience.
@@ -273,6 +285,11 @@ enum MatchPurpose: Codable, Hashable {
     case demo
 
     /// Leaving a career fixture is not allowed: the calendar needs a result.
+    var isCompetition: Bool {
+        if case .competition = self { return true }
+        return false
+    }
+
     var canAbandon: Bool {
         switch self {
         case .manager, .player, .competition: return false
