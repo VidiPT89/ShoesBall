@@ -68,6 +68,9 @@ struct RootView: View {
 
     /// Lets tests and the screenshot script start on a given screen.
     private func openRequestedScreen() {
+        #if DEBUG
+        if model.openPlayerDemo() { return }
+        #endif
         guard let screen = model.options.screen, let world = model.world else { return }
         switch screen {
         case "tutorial":
@@ -105,6 +108,7 @@ struct RootView: View {
             case .editor: EditorView()
             case .records: RecordsView()
             case .achievements: AchievementsView()
+            case .playerSaves: PlayerCareerRoot()
             default: MainMenuView()
             }
         }
