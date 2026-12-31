@@ -472,7 +472,7 @@ final class PlayerCareerTests: XCTestCase {
         let fourth = try XCTUnwrap(career.train(.finishing))
         XCTAssertEqual(fourth.raised, .finishing)
         XCTAssertEqual(career.player?.attributes.finishing, finishing + 1)
-        let gold = try XCTUnwrap(career.applyDrillResult(score: 25, drillID: "shooting"))
+        let gold = try XCTUnwrap(career.applyDrillResult(score: 600, drillID: "shooting"))
         let none = try XCTUnwrap(career.applyDrillResult(score: 0, drillID: "shooting"))
         XCTAssertGreaterThan(gold.xp, none.xp)
         XCTAssertEqual(career.trainingSessionsLeft, 0)

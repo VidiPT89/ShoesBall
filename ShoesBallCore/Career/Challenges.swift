@@ -271,6 +271,19 @@ enum Medal: Int, Codable, Comparable, CaseIterable {
 
 enum DrillKind: String, Codable, CaseIterable {
     case passing, slalom, shooting, freeKicks, crossing, defending, goalkeeper
+
+    /// The playable exercise behind this drill.
+    var practice: PracticeKind {
+        switch self {
+        case .passing: return .passing
+        case .slalom: return .slalom
+        case .shooting: return .shooting
+        case .freeKicks: return .freeKicks
+        case .crossing: return .crossing
+        case .defending: return .defending
+        case .goalkeeper: return .goalkeeping
+        }
+    }
 }
 
 /// One scored exercise of the training centre. The playable side lives with the match engine;
@@ -365,15 +378,14 @@ enum Tutorial {
 // MARK: - Catalogue
 
 enum Challenges {
-    static let drills: [Drill] = [
-        Drill(kind: .passing, bronze: 8, silver: 14, gold: 20, durationSeconds: 60, attempts: nil, maxScore: 30),
-        Drill(kind: .slalom, bronze: 50, silver: 70, gold: 85, durationSeconds: 45, attempts: nil, maxScore: 100),
-        Drill(kind: .shooting, bronze: 10, silver: 18, gold: 25, durationSeconds: nil, attempts: 10, maxScore: 30),
-        Drill(kind: .freeKicks, bronze: 6, silver: 12, gold: 18, durationSeconds: nil, attempts: 8, maxScore: 24),
-        Drill(kind: .crossing, bronze: 4, silver: 6, gold: 8, durationSeconds: nil, attempts: 10, maxScore: 10),
-        Drill(kind: .defending, bronze: 3, silver: 5, gold: 7, durationSeconds: nil, attempts: 8, maxScore: 8),
-        Drill(kind: .goalkeeper, bronze: 4, silver: 6, gold: 8, durationSeconds: nil, attempts: 10, maxScore: 10),
-    ]
+    /// Medal marks come from the practice engine, which knows what a casual, a good and an excellent run score.
+    static let drills: [Drill] = DrillKind.allCases.map { kind in
+        let guide = PracticeEngine.scoreGuide(for: kind.practice)
+        let timed = kind == .slalom
+        return Drill(kind: kind, bronze: guide.bronze, silver: guide.silver, gold: guide.gold,
+                     durationSeconds: timed ? 40 : nil, attempts: timed ? nil : (kind == .passing || kind == .shooting || kind == .goalkeeper ? 10 : 8),
+                     maxScore: guide.max)
+    }
 
     static func drill(_ id: String) -> Drill? {
         drills.first { $0.id == id }
