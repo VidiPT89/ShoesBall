@@ -1,3 +1,4 @@
+import GameController
 import SpriteKit
 import SwiftUI
 
@@ -8,6 +9,8 @@ struct MatchView: View {
     let canAbandon: Bool
     let onFinish: (MatchResult) -> Void
     let onAbandon: () -> Void
+    /// Set when the same match can be played again straight away.
+    var onRematch: ((MatchResult) -> Void)?
     @Environment(LanguageManager.self) private var lang
     @Environment(AppSettings.self) private var settings
     @Environment(AppModel.self) private var model
@@ -16,7 +19,9 @@ struct MatchView: View {
     @State private var showControls = false
     @State private var confirmQuit = false
 
-    init(match: ActiveMatch, model: AppModel, onFinish: @escaping (MatchResult) -> Void, onAbandon: @escaping () -> Void) {
+    init(match: ActiveMatch, model: AppModel, onFinish: @escaping (MatchResult) -> Void, onAbandon: @escaping () -> Void,
+         onRematch: ((MatchResult) -> Void)? = nil) {
+        self.onRematch = onRematch
         let made = MatchSession(setup: match.setup, model: model, resume: match.resume)
         made.commentary = match.commentator
         let context = match.context
@@ -50,7 +55,7 @@ struct MatchView: View {
             }
 
             if let result = session.result {
-                FullTimePanel(session: session, result: result) {
+                FullTimePanel(session: session, result: result, onRematch: onRematch.map { again in { again(result) } }) {
                     session.stop()
                     onFinish(result)
                 }
@@ -85,6 +90,10 @@ struct MatchView: View {
         }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active, session.result == nil { session.isPaused = true }
+        }
+        // A controller that drops out mid-match must not leave its player running on his own.
+        .onReceive(NotificationCenter.default.publisher(for: .GCControllerDidDisconnect)) { _ in
+            if session.result == nil { session.isPaused = true }
         }
         .onChange(of: session.isPaused) { _, paused in
             model.keyboard.capturing = !paused
@@ -323,6 +332,7 @@ struct ScoreLine: View {
 struct FullTimePanel: View {
     let session: MatchSession
     let result: MatchResult
+    var onRematch: (() -> Void)?
     let onContinue: () -> Void
     @Environment(LanguageManager.self) private var lang
 
@@ -364,10 +374,17 @@ struct FullTimePanel: View {
                         StatsTable(home: result.homeStats, away: result.awayStats, possession: result.possession(of: 0))
                             .frame(width: 330)
                     }
-                    Button(lang.t("common.continue"), action: onContinue)
-                        .buttonStyle(PrimaryButtonStyle())
-                        .keyboardShortcut(.defaultAction)
-                        .accessibilityIdentifier("match.finish")
+                    HStack(spacing: Tokens.Space.m) {
+                        if let onRematch {
+                            Button(lang.t("match.playAgain"), action: onRematch)
+                                .buttonStyle(SecondaryButtonStyle())
+                                .accessibilityIdentifier("match.playAgain")
+                        }
+                        Button(lang.t("common.continue"), action: onContinue)
+                            .buttonStyle(PrimaryButtonStyle())
+                            .keyboardShortcut(.defaultAction)
+                            .accessibilityIdentifier("match.finish")
+                    }
                 }
             }
         }

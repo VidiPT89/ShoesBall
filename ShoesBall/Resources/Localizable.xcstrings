@@ -7481,6 +7481,23 @@
         }
       }
     },
+    "match.playAgain": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play again"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jogar outra vez"
+          }
+        }
+      }
+    },
     "match.playerOfTheMatch": {
       "extractionState": "manual",
       "localizations": {

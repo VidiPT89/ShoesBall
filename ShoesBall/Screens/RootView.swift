@@ -23,7 +23,13 @@ struct RootView: View {
                               model.activeMatch = nil
                               model.clearInterruptedMatch()
                               match.onAbandon()
-                          })
+                          },
+                          onRematch: match.context == .quick || match.context == .shootout ? { result in
+                              model.complete(result, context: match.context, setup: match.setup)
+                              var again = match.setup
+                              again.seed = UInt64.random(in: 1...UInt64.max / 2)
+                              model.play(again, context: match.context)
+                          } : nil)
                     .id(match.id)
                     .transition(.opacity)
             } else if !model.isReady {
