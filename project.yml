@@ -15,7 +15,7 @@ settings:
     CURRENT_PROJECT_VERSION: 1
     IPHONEOS_DEPLOYMENT_TARGET: "17.0"
     MACOSX_DEPLOYMENT_TARGET: "14.0"
-    SWIFT_EMIT_LOC_STRINGS: YES
+    SWIFT_EMIT_LOC_STRINGS: NO
   configs:
     # The match engine simulates whole matches for replays, previews and quick results: it needs optimised code.
     Debug:

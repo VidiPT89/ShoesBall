@@ -209,7 +209,7 @@ struct MatchView: View {
                     Text(lang.t("match.paused"))
                         .font(Tokens.title(.title))
                         .foregroundStyle(Tokens.text)
-                    Text("\(session.teamName(0))  \(session.homeGoals) – \(session.awayGoals)  \(session.teamName(1))")
+                    Text(verbatim: "\(session.teamName(0))  \(session.homeGoals) – \(session.awayGoals)  \(session.teamName(1))")
                         .font(Tokens.number(.subheadline))
                         .foregroundStyle(Tokens.textSecondary)
                     Button(lang.t("match.resume")) {
@@ -306,7 +306,7 @@ struct ScoreLine: View {
         HStack(spacing: Tokens.Space.m) {
             Text(session.teamName(0))
                 .frame(maxWidth: .infinity, alignment: .trailing)
-            Text("\(session.homeGoals) – \(session.awayGoals)")
+            Text(verbatim: "\(session.homeGoals) – \(session.awayGoals)")
                 .font(Tokens.display(34))
                 .foregroundStyle(Tokens.text)
                 .accessibilityIdentifier("match.score")

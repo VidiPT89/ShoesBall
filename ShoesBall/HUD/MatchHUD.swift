@@ -7,11 +7,11 @@ struct Scoreboard: View {
     var body: some View {
         HStack(spacing: 0) {
             team(0)
-            Text("\(session.homeGoals)")
+            Text(verbatim: "\(session.homeGoals)")
                 .frame(minWidth: 30)
                 .accessibilityIdentifier("hud.homeGoals")
             Text(verbatim: "–").foregroundStyle(Tokens.warmWhite.opacity(0.5))
-            Text("\(session.awayGoals)")
+            Text(verbatim: "\(session.awayGoals)")
                 .frame(minWidth: 30)
                 .accessibilityIdentifier("hud.awayGoals")
             team(1)
@@ -33,7 +33,7 @@ struct Scoreboard: View {
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.white.opacity(0.12)))
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("\(session.teamName(0)) \(session.homeGoals), \(session.teamName(1)) \(session.awayGoals), \(session.clockText)")
+        .accessibilityLabel(Text(verbatim: "\(session.teamName(0)) \(session.homeGoals), \(session.teamName(1)) \(session.awayGoals), \(session.clockText)"))
     }
 
     private func team(_ index: Int) -> some View {

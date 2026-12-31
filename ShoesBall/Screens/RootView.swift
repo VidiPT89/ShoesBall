@@ -84,8 +84,20 @@ struct RootView: View {
 struct AppCommands: Commands {
     let model: AppModel
 
+    /// Menu commands only make sense from the menus: not over the splash, nor in the middle of a match.
+    private var available: Bool { !model.showSplash && model.activeMatch == nil && model.isReady }
+
     var body: some Commands {
-        CommandGroup(replacing: .newItem) {}
+        CommandGroup(replacing: .newItem) {
+            Button(model.language.t("command.newMatch")) { model.router.open(.quickMatch) }
+                .keyboardShortcut("n", modifiers: .command)
+                .disabled(!available)
+        }
+        CommandGroup(replacing: .appSettings) {
+            Button(model.language.t("command.settings")) { model.router.open(.settings) }
+                .keyboardShortcut(",", modifiers: .command)
+                .disabled(!available)
+        }
         CommandGroup(replacing: .help) {}
     }
 }
