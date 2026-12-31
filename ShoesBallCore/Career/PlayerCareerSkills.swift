@@ -42,8 +42,9 @@ enum PlayerSkillState: Hashable {
 
 enum PlayerSkillTree {
     static let stepsPerBranch = 6
-    /// Experience each step of a branch costs. The whole of one branch is about a season and a half of regular football.
-    static let costs = [100, 150, 220, 220, 320, 450]
+    /// Experience each step of a branch costs. A first step is within reach of a youngster's first season;
+    /// a whole branch is about a season of regular first-team football.
+    static let costs = [300, 450, 650, 650, 950, 1_350]
 
     /// Every branch has the same shape: an opening step, two paths that split and meet again, and a capstone.
     private static let shape: [[Int]] = [[], [1], [1], [2], [3, 4], [5]]
