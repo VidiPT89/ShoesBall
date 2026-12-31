@@ -50,6 +50,8 @@ struct SheetScaffold<Content: View>: View {
 struct MeterBar: View {
     /// 0...1.
     let value: Double
+    /// Thresholds worth showing along the bar, each 0...1.
+    var marks: [Double] = []
     var tint: Color = Tokens.orange
     var height: CGFloat = 6
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -59,6 +61,9 @@ struct MeterBar: View {
             ZStack(alignment: .leading) {
                 Capsule().fill(Tokens.surfaceStrong)
                 Capsule().fill(tint).frame(width: max(height, geo.size.width * clamp(value, 0, 1)))
+                ForEach(marks, id: \.self) { mark in
+                    Rectangle().fill(Tokens.text.opacity(0.55)).frame(width: 2).offset(x: geo.size.width * mark - 1)
+                }
             }
         }
         .frame(height: height)

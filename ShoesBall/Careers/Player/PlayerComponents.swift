@@ -1,27 +1,5 @@
 import SwiftUI
 
-/// A horizontal bar for a value out of a hundred, with optional marks along it.
-struct MeterBar: View {
-    let value: Double
-    var marks: [Double] = []
-    var tint: Color = Tokens.orange
-
-    var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .leading) {
-                Capsule().fill(Tokens.surfaceStrong)
-                Capsule().fill(tint).frame(width: max(6, geo.size.width * clamp(value, 0, 100) / 100))
-                ForEach(marks, id: \.self) { mark in
-                    Rectangle().fill(Tokens.text.opacity(0.55)).frame(width: 2).offset(x: geo.size.width * mark / 100 - 1)
-                }
-            }
-        }
-        .frame(height: 10)
-        .animation(Tokens.gentle, value: value)
-        .accessibilityHidden(true)
-    }
-}
-
 /// A number with its caption underneath.
 struct StatBlock: View {
     let value: String

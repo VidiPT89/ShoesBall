@@ -129,7 +129,7 @@ struct PlayerHomeTab: View {
             VStack(alignment: .leading, spacing: Tokens.Space.m) {
                 SectionHeader(text: lang.t("plr.confidence"))
                 VStack(alignment: .leading, spacing: Tokens.Space.xs) {
-                    MeterBar(value: career.coachConfidence, marks: [PlayerCareer.benchConfidence, PlayerCareer.starterConfidence])
+                    MeterBar(value: career.coachConfidence / 100, marks: [PlayerCareer.benchConfidence / 100, PlayerCareer.starterConfidence / 100], height: 10)
                     HStack {
                         Text(verbatim: "\(Int(career.coachConfidence.rounded()))")
                             .font(Tokens.number(.subheadline, weight: .heavy))
@@ -159,7 +159,7 @@ struct PlayerHomeTab: View {
                 .font(Tokens.body(.footnote, weight: .semibold))
                 .foregroundStyle(Tokens.text)
                 .frame(width: 96, alignment: .leading)
-            MeterBar(value: Double(value), tint: Tokens.amber)
+            MeterBar(value: Double(value) / 100, tint: Tokens.amber, height: 10)
             Text(verbatim: "\(value)")
                 .font(Tokens.number(.footnote))
                 .foregroundStyle(Tokens.textSecondary)

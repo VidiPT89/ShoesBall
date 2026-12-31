@@ -111,7 +111,6 @@ struct RootView: View {
             case .records: RecordsView()
             case .achievements: AchievementsView()
             case .playerSaves: PlayerCareerRoot()
-            default: MainMenuView()
             }
         }
         .id(router.path.count)

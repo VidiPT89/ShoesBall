@@ -100,7 +100,7 @@ struct PlayerTrainingTab: View {
                     .foregroundStyle(Tokens.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(minHeight: 32, alignment: .topLeading)
-                MeterBar(value: Double(count % 4) * 25)
+                MeterBar(value: Double(count % 4) / 4, height: 10)
                 Text(lang.t("plr.training.next", lang.t("pc.attr.\(next.rawValue)"), 4 - count % 4))
                     .font(Tokens.body(.caption2))
                     .foregroundStyle(Tokens.textSecondary)
@@ -302,7 +302,7 @@ struct PlayerSkillsTab: View {
                                 .font(Tokens.body(.caption))
                                 .foregroundStyle(Tokens.textSecondary)
                                 .lineLimit(2)
-                            MeterBar(value: Double(progress.current) / Double(max(1, progress.target)) * 100, tint: Tokens.amber)
+                            MeterBar(value: Double(progress.current) / Double(max(1, progress.target)), tint: Tokens.amber, height: 10)
                         }
                         .accessibilityElement(children: .combine)
                     }
