@@ -118,7 +118,7 @@ extension MatchEngine {
                     target = landing.pos.xy
                     effort = 1
                 }
-            } else if let o = state.owner, state.players[o].team != team {
+            } else if let o = state.owner, state.players[o].team != team, practice?.keeperHoldsLine != true {
                 // One on one: narrow the angle.
                 let attacker = state.players[o]
                 let through = !onPitch(team).contains { j in

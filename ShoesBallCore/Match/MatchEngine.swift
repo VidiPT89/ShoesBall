@@ -7,6 +7,8 @@ struct PracticeHooks {
     var puppets: Set<Int> = []
     /// The human steers and dives with the goalkeeper himself instead of only watching the AI do it.
     var manualKeeper = false
+    /// The AI keeper waits on his line for the shot instead of coming out to meet a lone attacker.
+    var keeperHoldsLine = false
 }
 
 /// The whole match as a value: feed it one `PadInput` per controller every step and read the state back.
