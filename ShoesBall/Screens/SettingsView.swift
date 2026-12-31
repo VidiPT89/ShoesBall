@@ -8,7 +8,7 @@ struct SettingsView: View {
     @State private var rebinding: GameAction?
 
     enum Section: String, CaseIterable, Identifiable {
-        case general, match, controls, audio, accessibility
+        case general, match, controls, audio, accessibility, data
 
         var id: String { rawValue }
 
@@ -19,6 +19,7 @@ struct SettingsView: View {
             case .controls: return "gamecontroller"
             case .audio: return "speaker.wave.2"
             case .accessibility: return "accessibility"
+            case .data: return "externaldrive"
             }
         }
     }
@@ -67,6 +68,7 @@ struct SettingsView: View {
                             case .controls: controls(data: $settings.data)
                             case .audio: audio(data: $settings.data)
                             case .accessibility: accessibility(data: $settings.data)
+                            case .data: SettingsDataView()
                             }
                         }
                     }

@@ -31,6 +31,7 @@
 		306BF46B90C2317F9869B26C /* Ball.swift in Sources */ = {isa = PBXBuildFile; fileRef = 636174E37C757CA619B4147A /* Ball.swift */; };
 		30C03C11F1DB43F54F5FDB69 /* PracticeTutorial.swift in Sources */ = {isa = PBXBuildFile; fileRef = 397BB027EBE752470B535710 /* PracticeTutorial.swift */; };
 		31418534EF78F8D989BDE513 /* ProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6F52289DA860A71D49349D3 /* ProfileStore.swift */; };
+		3188C71DCD5DCA7681D1504B /* SettingsDataView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7EFD203E9890C125DE2AC6E /* SettingsDataView.swift */; };
 		36B052B76E00A2A212DF5916 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94A9E8A115B3F5576C41E20C /* RootView.swift */; };
 		3B47D5115CD27F16FF5B4BA3 /* Emblems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DAC32CD3A3D9AD03223A10A /* Emblems.swift */; };
 		3BB3DB6BFE203EB8631D84AE /* Press.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4877196765A09FD00CC16D09 /* Press.swift */; };
@@ -209,6 +210,7 @@
 		E09A6190296B986FDB66C015 /* PracticeEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeEngine.swift; sourceTree = "<group>"; };
 		E15FF6160491AA4F03E12D64 /* PlayerAI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerAI.swift; sourceTree = "<group>"; };
 		E3962F658A31D6BF2B8409F5 /* Textures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Textures.swift; sourceTree = "<group>"; };
+		E7EFD203E9890C125DE2AC6E /* SettingsDataView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsDataView.swift; sourceTree = "<group>"; };
 		E848A3C56FB551BC5088C589 /* PlayerCareer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerCareer.swift; sourceTree = "<group>"; };
 		EB19CB660177A4F9B2BEF76D /* Router.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Router.swift; sourceTree = "<group>"; };
 		EE2D7003BDCFB3FAEEDADCE3 /* MatchHUD.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchHUD.swift; sourceTree = "<group>"; };
@@ -343,6 +345,7 @@
 				E00889491C1454971958F01F /* MatchView.swift */,
 				88B13C56DAA6880FF432DD6B /* QuickMatchView.swift */,
 				94A9E8A115B3F5576C41E20C /* RootView.swift */,
+				E7EFD203E9890C125DE2AC6E /* SettingsDataView.swift */,
 				F2D90871EA8B1FD6AE798F91 /* SettingsView.swift */,
 				A47F82DC9DDD43B3472DE17E /* SplashView.swift */,
 			);
@@ -671,6 +674,7 @@
 				3D5D757C7D906A3172735011 /* SeasonEnd.swift in Sources */,
 				DB9FCF00099C73D0C4165AF2 /* SeasonRunner.swift in Sources */,
 				124DB984A82CF204818FF250 /* SeasonSummary.swift in Sources */,
+				3188C71DCD5DCA7681D1504B /* SettingsDataView.swift in Sources */,
 				A4BE32389BAA9F096FC931CB /* SettingsView.swift in Sources */,
 				949187B8829F2862AC459455 /* ShoesBallApp.swift in Sources */,
 				4BE138D7977FD008FDD105C5 /* SplashView.swift in Sources */,
