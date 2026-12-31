@@ -263,7 +263,7 @@ struct PlayerLifeTab: View {
                 SectionHeader(text: lang.t("plr.events"))
                 ForEach(Array(career.events.reversed().prefix(40).enumerated()), id: \.offset) { _, event in
                     HStack(alignment: .firstTextBaseline, spacing: Tokens.Space.m) {
-                        Text(lang.t("plr.events.when", event.seasonYear, event.day + 1))
+                        Text(lang.t("plr.events.when", lang.seasonName(event.seasonYear), event.day + 1))
                             .font(Tokens.number(.caption2))
                             .foregroundStyle(Tokens.textFaint)
                             .frame(width: 92, alignment: .leading)

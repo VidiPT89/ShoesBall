@@ -290,7 +290,7 @@ struct PlayerHomeTab: View {
     private var between: some View {
         let season = career.season
         SectionHeader(text: lang.t("plr.home.next"))
-        Text(lang.t("plr.date", season.year, season.day + 1))
+        Text(lang.t("plr.date", lang.seasonName(season.year), season.day + 1))
             .font(Tokens.body(.caption, weight: .semibold))
             .foregroundStyle(Tokens.textSecondary)
         if season.isOver {

@@ -126,7 +126,7 @@ struct PlayerHubView: View {
                 ForEach(PlayerTab.allCases) { tabButton($0, vertical: true) }
             }
             Spacer(minLength: 0)
-            Text(lang.t("plr.date", session.career.season.year, session.career.season.day + 1))
+            Text(lang.t("plr.date", lang.seasonName(session.career.season.year), session.career.season.day + 1))
                 .font(Tokens.body(.caption))
                 .foregroundStyle(Tokens.textFaint)
         }

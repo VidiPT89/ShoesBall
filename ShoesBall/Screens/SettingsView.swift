@@ -254,6 +254,7 @@ struct SettingsView: View {
 }
 
 struct AboutView: View {
+    @Environment(AppModel.self) private var model
     @Environment(LanguageManager.self) private var lang
     @Environment(\.openURL) private var openURL
 
@@ -275,6 +276,12 @@ struct AboutView: View {
                             .padding(.top, Tokens.Space.s)
                         link(Credits.site)
                         link(Credits.github)
+                        Button(lang.t("about.presentation")) {
+                            withAnimation(Tokens.gentle) { model.showSplash = true }
+                        }
+                        .buttonStyle(SecondaryButtonStyle())
+                        .padding(.top, Tokens.Space.s)
+                        .accessibilityIdentifier("about.presentation")
                     }
                     .frame(maxWidth: .infinity)
                 }

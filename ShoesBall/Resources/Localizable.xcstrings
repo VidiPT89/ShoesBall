@@ -69,6 +69,23 @@
         }
       }
     },
+    "about.presentation": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch the presentation again"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rever a apresentação"
+          }
+        }
+      }
+    },
     "about.privacy": {
       "extractionState": "manual",
       "localizations": {
@@ -31525,13 +31542,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Season %d, day %d"
+            "value": "Season %@, day %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Época %d, dia %d"
+            "value": "Época %@, dia %d"
           }
         }
       }
@@ -31559,13 +31576,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "%d, day %d"
+            "value": "%@, day %d"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "%d, dia %d"
+            "value": "%@, dia %d"
           }
         }
       }
@@ -33446,13 +33463,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "On to %d"
+            "value": "On to %@"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Seguir para %d"
+            "value": "Seguir para %@"
           }
         }
       }
@@ -33514,13 +33531,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contract renewed until %d, at %@ a week."
+            "value": "Contract renewed until %@, at %@ a week."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Contrato renovado até %d, com %@ por semana."
+            "value": "Contrato renovado até %@, com %@ por semana."
           }
         }
       }
@@ -33531,13 +33548,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Season %d in review"
+            "value": "Season %@ in review"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Balanço da época %d"
+            "value": "Balanço da época %@"
           }
         }
       }

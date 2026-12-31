@@ -64,7 +64,7 @@ struct PlayerMomentCard: View {
                             .font(Tokens.body(.title3, weight: .semibold))
                             .foregroundStyle(Tokens.text)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text(lang.t("plr.date", moment.seasonYear, moment.day + 1))
+                        Text(lang.t("plr.date", lang.seasonName(moment.seasonYear), moment.day + 1))
                             .font(Tokens.number(.subheadline))
                             .foregroundStyle(Tokens.textSecondary)
                         HStack(spacing: Tokens.Space.m) {
@@ -134,7 +134,7 @@ struct PlayerSeasonReviewView: View {
         out.append(("star.circle.fill", lang.t("plr.review.xp", review.xpBonus), Tokens.accent))
         if review.loanEnded { out.append(("arrow.left.arrow.right", lang.t("plr.review.loanEnded", session.career.club?.name ?? ""), Tokens.text)) }
         if review.contractRenewed, let contract = session.career.contract {
-            out.append(("signature", lang.t("plr.review.renewed", contract.endYear, Money.compact(contract.weeklyWage, locale: lang.locale)), Tokens.text))
+            out.append(("signature", lang.t("plr.review.renewed", String(contract.endYear), Money.compact(contract.weeklyWage, locale: lang.locale)), Tokens.text))
         }
         if review.captaincyOffered { out.append(("person.badge.shield.checkmark.fill", lang.t("plr.review.captaincy"), Tokens.accent)) }
         if !session.career.offers.isEmpty { out.append(("envelope.fill", lang.t("plr.review.offers", session.career.offers.count), Tokens.text)) }
@@ -146,7 +146,7 @@ struct PlayerSeasonReviewView: View {
         CardBackdrop {
             ScrollView {
                 VStack(alignment: .leading, spacing: Tokens.Space.l) {
-                    Text(lang.t("plr.review.title", review.entry.seasonYear))
+                    Text(lang.t("plr.review.title", lang.seasonName(review.entry.seasonYear)))
                         .font(Tokens.display(34))
                         .foregroundStyle(Tokens.brandGradient)
                         .accessibilityAddTraits(.isHeader)
@@ -162,7 +162,7 @@ struct PlayerSeasonReviewView: View {
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    Button(lang.t("plr.review.next", session.career.season.year)) {
+                    Button(lang.t("plr.review.next", lang.seasonName(session.career.season.year))) {
                         model.audio.play(.uiConfirm)
                         session.review = nil
                     }
