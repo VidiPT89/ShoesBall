@@ -93,4 +93,46 @@ final class ShoesBallUITests: XCTestCase {
         XCTAssertTrue(app.buttons["daily.play"].waitForExistence(timeout: 8))
         XCTAssertTrue(app.staticTexts["daily.streak"].exists || app.otherElements["daily.streak"].exists)
     }
+
+    /// Types into a field, scrolling it into reach first when the form is taller than the screen.
+    private func type(_ text: String, into identifier: String, in app: XCUIApplication) {
+        let field = app.textFields[identifier]
+        XCTAssertTrue(field.waitForExistence(timeout: 8), identifier)
+        field.tap()
+        field.typeText(text)
+    }
+
+    private func tapWhenReady(_ element: XCUIElement, in app: XCUIApplication, file: StaticString = #filePath, line: UInt = #line) {
+        XCTAssertTrue(element.waitForExistence(timeout: 8), file: file, line: line)
+        var swipes = 0
+        while !element.isHittable, swipes < 8 {
+            app.swipeUp()
+            swipes += 1
+        }
+        element.tap()
+    }
+
+    func testCreateAManagerCareer() {
+        let app = launch(["-skipSplash", "-language", "en", "-screen", "manager"])
+        tapWhenReady(app.buttons["mgr.slot.0"], in: app)
+        type("Rui Valverde", into: "mgr.new.name", in: app)
+        let club = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'mgr.new.club.'")).firstMatch
+        tapWhenReady(club, in: app)
+        app.buttons["mgr.new"].tap()
+        XCTAssertTrue(app.buttons["mgr.tab.squad"].waitForExistence(timeout: 30))
+        app.buttons["mgr.tab.squad"].tap()
+        XCTAssertTrue(app.buttons["mgr.tab.home"].exists)
+    }
+
+    func testCreateAPlayerCareer() {
+        let app = launch(["-skipSplash", "-language", "en", "-screen", "player"])
+        tapWhenReady(app.buttons["plr.new"], in: app)
+        type("Nuno", into: "plr.create.firstName", in: app)
+        type("Arvelos", into: "plr.create.lastName", in: app)
+        for _ in 0..<3 { tapWhenReady(app.buttons["plr.create.next"], in: app) }
+        tapWhenReady(app.buttons["plr.create"].firstMatch, in: app)
+        XCTAssertTrue(app.buttons["plr.tab.skills"].waitForExistence(timeout: 30))
+        app.buttons["plr.tab.skills"].tap()
+        XCTAssertTrue(app.buttons["plr.tab.home"].exists)
+    }
 }
