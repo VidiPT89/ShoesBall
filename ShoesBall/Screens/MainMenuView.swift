@@ -24,7 +24,7 @@ struct MainMenuView: View {
             ScreenBackground()
             VStack(spacing: Tokens.Space.l) {
                 HStack(spacing: Tokens.Space.m) {
-                    BallMark().frame(width: 54, height: 54)
+                    LogoView().frame(width: 64, height: 64)
                     Text(Credits.appName)
                         .font(Tokens.display(46))
                         .foregroundStyle(Tokens.brandGradient)

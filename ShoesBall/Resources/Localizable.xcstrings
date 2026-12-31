@@ -58,13 +58,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The drawings are made by code and the sounds are synthesised while you play."
+            "value": "Players, pitches, kits and crests are drawn by code, and every sound is synthesised while you play."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os desenhos são feitos por código e os sons são sintetizados enquanto jogas."
+            "value": "Jogadores, relvados, equipamentos e emblemas são desenhados por código, e todos os sons são sintetizados enquanto jogas."
           }
         }
       }
@@ -354,6 +354,5531 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mover para cima"
+          }
+        }
+      }
+    },
+    "c.added.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The board goes up: {minute} added on."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sobe a placa: mais {minute} de compensação."
+          }
+        }
+      }
+    },
+    "c.added.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Added time to be played: {minute}."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo de compensação a jogar: {minute}."
+          }
+        }
+      }
+    },
+    "c.added.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The fourth official signals {minute}. Still time for a twist."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O quarto árbitro indica {minute}. Ainda há tempo para uma reviravolta."
+          }
+        }
+      }
+    },
+    "c.added.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We'll have {minute} extra on the clock. Hold on tight."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teremos mais {minute} no relógio. Segurem-se bem."
+          }
+        }
+      }
+    },
+    "c.added.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppage time announced, and the number is {minute}."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anunciado o tempo de descontos, e o número é {minute}."
+          }
+        }
+      }
+    },
+    "c.added.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{minute} more to play. Nervous glances at the bench."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joga-se mais {minute}. Olhares nervosos para o banco."
+          }
+        }
+      }
+    },
+    "c.corner.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corner to {team}."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canto para {team}."
+          }
+        }
+      }
+    },
+    "c.corner.10": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set-piece time for {team}. Near post or far post?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bola parada para {team}. Primeiro poste ou segundo?"
+          }
+        }
+      }
+    },
+    "c.corner.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Behind for a corner. {team} send the big men forward."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pontapé de canto. {team} manda subir os mais altos."
+          }
+        }
+      }
+    },
+    "c.corner.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A corner, and a chance to load the box."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canto, e uma oportunidade para encher a área."
+          }
+        }
+      }
+    },
+    "c.corner.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} win a corner. Dangerous territory, this."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} ganha um canto. Zona de perigo."
+          }
+        }
+      }
+    },
+    "c.corner.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It goes out off a defender. Corner kick."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bola sai tocada por um defesa. É canto."
+          }
+        }
+      }
+    },
+    "c.corner.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Another chance to deliver for {team}, from the corner flag this time."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nova oportunidade para {team} cruzar, agora da bandeirola de canto."
+          }
+        }
+      }
+    },
+    "c.corner.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The referee points to the corner. Bodies jostling in the area."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O árbitro aponta para o canto. Muitos empurrões na área."
+          }
+        }
+      }
+    },
+    "c.corner.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} force the corner. The pressure is building."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} conquista o canto. A pressão está a aumentar."
+          }
+        }
+      }
+    },
+    "c.corner.9": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Corner given. Who's marking whom in there?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canto assinalado. Quem marca quem lá dentro?"
+          }
+        }
+      }
+    },
+    "c.extraTime.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninety minutes couldn't split them, so extra time it is."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noventa minutos não chegaram, vamos para prolongamento."
+          }
+        }
+      }
+    },
+    "c.extraTime.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thirty more minutes. Tired legs, big hearts."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mais trinta minutos. Pernas cansadas, coração enorme."
+          }
+        }
+      }
+    },
+    "c.extraTime.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extra time begins, and one mistake could decide everything now."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Começa o prolongamento e um erro pode decidir tudo."
+          }
+        }
+      }
+    },
+    "c.extraTime.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deep breath, everyone. We go again for the extra period."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Respirem fundo. Recomeça o jogo para o tempo extra."
+          }
+        }
+      }
+    },
+    "c.extraTime.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The first half of extra time is under way. Who has anything left?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está em marcha a primeira parte do prolongamento. Quem ainda tem forças?"
+          }
+        }
+      }
+    },
+    "c.filler.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The tempo has dropped a little. Both sides are catching their breath."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ritmo baixou um pouco. As duas equipas estão a recuperar o fôlego."
+          }
+        }
+      }
+    },
+    "c.filler.10": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You sense a goal is coming. The question is where."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cheira a golo. Resta saber em que baliza."
+          }
+        }
+      }
+    },
+    "c.filler.11": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The pitch looks in fine condition, and the football is matching it."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O relvado está em ótimo estado e o futebol acompanha."
+          }
+        }
+      }
+    },
+    "c.filler.12": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neat triangles in the middle of the park. Easy on the eye."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belas triangulações no centro do terreno. Dá gosto ver."
+          }
+        }
+      }
+    },
+    "c.filler.13": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Both coaches are on their feet, barking instructions."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os dois treinadores estão de pé, a gritar indicações."
+          }
+        }
+      }
+    },
+    "c.filler.14": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's getting stretched now. Spaces are opening up everywhere."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O jogo está a partir-se. Abrem-se espaços por todo o lado."
+          }
+        }
+      }
+    },
+    "c.filler.15": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A scrappy few minutes. The game needs someone to take charge."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minutos mais confusos. O jogo precisa de alguém que pegue nele."
+          }
+        }
+      }
+    },
+    "c.filler.16": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The noise goes up a notch. The supporters want more."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O barulho sobe de tom. Os adeptos querem mais."
+          }
+        }
+      }
+    },
+    "c.filler.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's a real battle in midfield. Nobody is giving an inch."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está uma verdadeira batalha no meio-campo. Ninguém cede um palmo."
+          }
+        }
+      }
+    },
+    "c.filler.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen to that crowd. Wonderful atmosphere."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouçam esta bancada. Ambiente fantástico."
+          }
+        }
+      }
+    },
+    "c.filler.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patient passing here, waiting for the gap to appear."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Troca de bola paciente, à espera que apareça o espaço."
+          }
+        }
+      }
+    },
+    "c.filler.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The pace is relentless. End to end stuff."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O ritmo é frenético. Bola cá, bola lá."
+          }
+        }
+      }
+    },
+    "c.filler.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A cagey spell, this. Neither side wants to make the first mistake."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fase mais cautelosa. Nenhuma equipa quer ser a primeira a errar."
+          }
+        }
+      }
+    },
+    "c.filler.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ball is being moved from side to side, probing for an opening."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bola circula de um lado para o outro, à procura de uma brecha."
+          }
+        }
+      }
+    },
+    "c.filler.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The fans are singing, the flags are waving. What a sight."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os adeptos cantam, as bandeiras agitam-se. Que imagem."
+          }
+        }
+      }
+    },
+    "c.filler.9": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Possession is changing hands quickly at the moment."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A posse de bola está a mudar de dono a toda a hora."
+          }
+        }
+      }
+    },
+    "c.foul.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foul by {player}. The referee was right on top of it."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Falta de {player}. O árbitro estava mesmo em cima do lance."
+          }
+        }
+      }
+    },
+    "c.foul.10": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play is halted. {player} went through the back."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jogo interrompido. {player} entrou por trás."
+          }
+        }
+      }
+    },
+    "c.foul.11": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A little push from {player}, and down goes the opponent."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um pequeno empurrão de {player} e o adversário vai ao chão."
+          }
+        }
+      }
+    },
+    "c.foul.12": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free kick against {team}. Tempers are starting to simmer."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livre contra {team}. Os ânimos começam a aquecer."
+          }
+        }
+      }
+    },
+    "c.foul.13": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} mistimes it completely. The referee blows straight away."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} calcula mal o tempo de entrada. O árbitro apita de imediato."
+          }
+        }
+      }
+    },
+    "c.foul.14": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The referee stops play. That challenge was a touch too eager."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O árbitro interrompe. Aquela entrada teve ímpeto a mais."
+          }
+        }
+      }
+    },
+    "c.foul.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} arrives late, and that's a free kick."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} chega atrasado e é livre."
+          }
+        }
+      }
+    },
+    "c.foul.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The whistle goes. Too much contact there."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apita o árbitro. Contacto a mais naquele lance."
+          }
+        }
+      }
+    },
+    "c.foul.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} pulls the shirt, and the referee has seen it."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} puxa a camisola e o árbitro viu."
+          }
+        }
+      }
+    },
+    "c.foul.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A clumsy one from {player}. No complaints."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entrada desajeitada de {player}. Não há nada a reclamar."
+          }
+        }
+      }
+    },
+    "c.foul.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} give away a needless foul."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} comete uma falta desnecessária."
+          }
+        }
+      }
+    },
+    "c.foul.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} catches the ankle. Free kick, rightly so."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} acerta no tornozelo. Livre, e bem assinalado."
+          }
+        }
+      }
+    },
+    "c.foul.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's a foul. The referee will have a quiet word."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É falta. O árbitro vai ter uma conversa."
+          }
+        }
+      }
+    },
+    "c.foul.9": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} stops the attack the only way available. Cynical."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} trava o ataque da única maneira possível. Falta tática."
+          }
+        }
+      }
+    },
+    "c.freeKick.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free kick to {team} in a very promising spot."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livre para {team} em zona muito prometedora."
+          }
+        }
+      }
+    },
+    "c.freeKick.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This is shooting range. The wall is being lined up."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isto é distância de remate. A barreira está a ser formada."
+          }
+        }
+      }
+    },
+    "c.freeKick.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} have a free kick right on the edge of the area."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} tem um livre mesmo à entrada da área."
+          }
+        }
+      }
+    },
+    "c.freeKick.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A dangerous free kick. The goalkeeper is shouting at the wall."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Livre perigoso. O guarda-redes grita com a barreira."
+          }
+        }
+      }
+    },
+    "c.freeKick.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shoot or cross? {team} have options over this one."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rematar ou cruzar? {team} tem opções neste livre."
+          }
+        }
+      }
+    },
+    "c.freeKick.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The referee paces out the distance. Tension in the air."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O árbitro mede a distância. Sente-se a tensão no ar."
+          }
+        }
+      }
+    },
+    "c.freeKick.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A perfect position for {team} to cause problems."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posição perfeita para {team} criar problemas."
+          }
+        }
+      }
+    },
+    "c.freeKick.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set piece in a lovely area. One good delivery could do it."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bola parada em excelente zona. Um bom cruzamento pode bastar."
+          }
+        }
+      }
+    },
+    "c.fullTimeDraw.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full time, and it ends level."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final do jogo e termina empatado."
+          }
+        }
+      }
+    },
+    "c.fullTimeDraw.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Honours even. Neither side could find a winner."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Igualdade no fim. Nenhuma equipa encontrou o golo da vitória."
+          }
+        }
+      }
+    },
+    "c.fullTimeDraw.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The whistle goes with the scores tied. A fair result, perhaps."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soa o apito com o marcador empatado. Talvez seja um resultado justo."
+          }
+        }
+      }
+    },
+    "c.fullTimeDraw.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All square at the end. Both sides will feel they could have won it."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo igual no fim. As duas equipas vão sentir que podiam ter ganho."
+          }
+        }
+      }
+    },
+    "c.fullTimeDraw.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A draw. Hard fought, evenly matched."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empate. Muito disputado, muito equilibrado."
+          }
+        }
+      }
+    },
+    "c.fullTimeDraw.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time's up, and the scoreboard shows a stalemate."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esgotou-se o tempo e o marcador regista um empate."
+          }
+        }
+      }
+    },
+    "c.fullTimeWin.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full time! {team} have won it."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final do jogo! {team} vence."
+          }
+        }
+      }
+    },
+    "c.fullTimeWin.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's all over, and {team} take the victory against {opponent}."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acabou, e {team} leva a vitória frente a {opponent}."
+          }
+        }
+      }
+    },
+    "c.fullTimeWin.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The final whistle! Joy for {team}, heartbreak for {opponent}."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apito final! Alegria para {team}, desilusão para {opponent}."
+          }
+        }
+      }
+    },
+    "c.fullTimeWin.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} see it out. A hard-earned win."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} segura o resultado. Vitória suada."
+          }
+        }
+      }
+    },
+    "c.fullTimeWin.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's that. {opponent} gave everything, but {team} were better today."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está feito. {opponent} deu tudo, mas {team} foi melhor hoje."
+          }
+        }
+      }
+    },
+    "c.fullTimeWin.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The referee ends it, and the fans salute the winners."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O árbitro dá o jogo por terminado e os adeptos aplaudem os vencedores."
+          }
+        }
+      }
+    },
+    "c.fullTimeWin.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Victory for {team}! A performance to be proud of."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitória para {team}! Uma exibição de encher o orgulho."
+          }
+        }
+      }
+    },
+    "c.fullTimeWin.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Job done for {team}. {opponent} leave with nothing."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Missão cumprida para {team}. {opponent} sai de mãos a abanar."
+          }
+        }
+      }
+    },
+    "c.goal.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal! {player} finds the net for {team}!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Golo! {player} marca para {team}!"
+          }
+        }
+      }
+    },
+    "c.goal.10": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oh, that is special from {player}! Take a bow."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que coisa especial de {player}! É de se lhe tirar o chapéu."
+          }
+        }
+      }
+    },
+    "c.goal.11": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} picks the spot and buries it!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} escolhe o lado e atira a contar!"
+          }
+        }
+      }
+    },
+    "c.goal.12": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The net bulges! {player} celebrates in front of the fans."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abanam as redes! {player} festeja junto dos adeptos."
+          }
+        }
+      }
+    },
+    "c.goal.13": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A lovely goal. Patient build-up, ruthless ending."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Belo golo. Construção paciente, final implacável."
+          }
+        }
+      }
+    },
+    "c.goal.14": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} strikes, and {opponent} have it all to do."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} fatura e {opponent} tem agora muito trabalho pela frente."
+          }
+        }
+      }
+    },
+    "c.goal.15": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They've scored! The defence simply melted away."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está feito o golo! A defesa desfez-se por completo."
+          }
+        }
+      }
+    },
+    "c.goal.16": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player}! Cool as you like in front of the goalkeeper."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player}! Uma calma impressionante na cara do guarda-redes."
+          }
+        }
+      }
+    },
+    "c.goal.17": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minute {minute}, and {team} have something to shout about."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minuto {minute} e {team} já tem motivos para festejar."
+          }
+        }
+      }
+    },
+    "c.goal.18": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} lashes it in. The keeper barely moved."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} atira uma bomba lá para dentro. O guarda-redes nem se mexeu."
+          }
+        }
+      }
+    },
+    "c.goal.19": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal! That is a hammer blow for {opponent}."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Golo! É um duro golpe para {opponent}."
+          }
+        }
+      }
+    },
+    "c.goal.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's in! {player} with a clinical finish."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está lá dentro! {player} finaliza com toda a frieza."
+          }
+        }
+      }
+    },
+    "c.goal.20": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} goes on the scoresheet with a tidy finish."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} inscreve o nome na lista de marcadores com um toque certeiro."
+          }
+        }
+      }
+    },
+    "c.goal.21": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A goal out of nothing! Pure instinct from {player}."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um golo vindo do nada! Puro instinto de {player}."
+          }
+        }
+      }
+    },
+    "c.goal.22": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} strike! The fans behind the goal are bouncing."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} marca! Os adeptos atrás da baliza estão aos saltos."
+          }
+        }
+      }
+    },
+    "c.goal.23": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} guides it past the goalkeeper. Lovely composure."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} desvia a bola do guarda-redes. Que serenidade."
+          }
+        }
+      }
+    },
+    "c.goal.24": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There it is! A goal this match has been crying out for."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aí está! O golo que este jogo tanto pedia."
+          }
+        }
+      }
+    },
+    "c.goal.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} scores in minute {minute}, and the stands erupt!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} marca ao minuto {minute} e a bancada explode!"
+          }
+        }
+      }
+    },
+    "c.goal.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What a strike from {player}! The goalkeeper had no chance."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que remate de {player}! O guarda-redes não teve hipótese."
+          }
+        }
+      }
+    },
+    "c.goal.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} have their goal, and {opponent} can only watch."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} chega ao golo e {opponent} limita-se a ver."
+          }
+        }
+      }
+    },
+    "c.goal.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} sweeps it home. Simple, calm, deadly."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} empurra para o fundo da baliza. Simples, calmo, letal."
+          }
+        }
+      }
+    },
+    "c.goal.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back of the net! A wonderful move finished in style."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bola no fundo das redes! Jogada maravilhosa concluída com classe."
+          }
+        }
+      }
+    },
+    "c.goal.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} makes no mistake in front of goal."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} não perdoa em frente à baliza."
+          }
+        }
+      }
+    },
+    "c.goal.9": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goal for {team} in minute {minute}! {opponent} were caught sleeping."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Golo para {team} ao minuto {minute}! {opponent} estava a dormir."
+          }
+        }
+      }
+    },
+    "c.goalEqualiser.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} levels it! We're all square."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} empata! Está tudo igual."
+          }
+        }
+      }
+    },
+    "c.goalEqualiser.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} are back in it! The scores are level."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} está de volta ao jogo! Igualdade no marcador."
+          }
+        }
+      }
+    },
+    "c.goalEqualiser.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The equaliser! {player} drags {team} back on terms."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É o empate! {player} repõe a igualdade para {team}."
+          }
+        }
+      }
+    },
+    "c.goalEqualiser.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All square again, and this match has come alive."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo empatado outra vez e o jogo ganhou vida."
+          }
+        }
+      }
+    },
+    "c.goalEqualiser.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} cancels out the lead. Game on!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} anula a vantagem. Há jogo!"
+          }
+        }
+      }
+    },
+    "c.goalEqualiser.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parity restored! {player} with the goal that changes the mood."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Igualdade reposta! {player} com o golo que muda o ambiente."
+          }
+        }
+      }
+    },
+    "c.goalEqualiser.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} have their equaliser, and on the balance of play it was coming."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} chega ao empate e, pelo que se viu, já se adivinhava."
+          }
+        }
+      }
+    },
+    "c.goalEqualiser.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level! {player} refuses to let this one slip away."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empate! {player} recusa-se a deixar fugir este jogo."
+          }
+        }
+      }
+    },
+    "c.goalLate.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} scores in minute {minute}! What a time to do it!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} marca ao minuto {minute}! Que momento para o fazer!"
+          }
+        }
+      }
+    },
+    "c.goalLate.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Late, late drama! {team} find a goal at the death."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drama mesmo ao cair do pano! {team} marca nos instantes finais."
+          }
+        }
+      }
+    },
+    "c.goalLate.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} pops up when it matters most. Scenes in the stands!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} aparece na hora da verdade. Loucura na bancada!"
+          }
+        }
+      }
+    },
+    "c.goalLate.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minute {minute}, and {player} may just have settled this."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Minuto {minute} e {player} pode ter acabado de resolver o jogo."
+          }
+        }
+      }
+    },
+    "c.goalLate.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A goal so late it hurts. The clock is nearly out."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um golo tão tardio que até dói. O tempo está a esgotar-se."
+          }
+        }
+      }
+    },
+    "c.goalLate.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player}! Tired legs everywhere, but not those ones."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player}! Pernas cansadas por todo o lado, menos aquelas."
+          }
+        }
+      }
+    },
+    "c.goalLate.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} strike in the closing minutes. Hearts are racing now."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} marca nos minutos finais. Os corações estão acelerados."
+          }
+        }
+      }
+    },
+    "c.goalLate.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Never leave early! {player} scores with time running out."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nunca se sai mais cedo! {player} marca com o tempo a fugir."
+          }
+        }
+      }
+    },
+    "c.goalLead.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} puts {team} in front!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} coloca {team} na frente!"
+          }
+        }
+      }
+    },
+    "c.goalLead.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} lead! That changes the whole picture."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} está em vantagem! Isto muda o jogo por completo."
+          }
+        }
+      }
+    },
+    "c.goalLead.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Advantage {team}, and {player} is the one to thank."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vantagem para {team}, com {player} a assinar o golo."
+          }
+        }
+      }
+    },
+    "c.goalLead.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} edges them ahead. Now can they hold on to it?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} dá a vantagem. Resta saber se a conseguem segurar."
+          }
+        }
+      }
+    },
+    "c.goalLead.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They hit the front! The scoreboard finally shifts their way."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passam para a frente! O marcador sorri-lhes finalmente."
+          }
+        }
+      }
+    },
+    "c.goalLead.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} fires {team} into the lead, and how they deserve it."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} põe {team} a vencer, e com todo o mérito."
+          }
+        }
+      }
+    },
+    "c.goalLead.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The balance tips. {team} have their noses in front."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A balança inclina-se. {team} adianta-se no marcador."
+          }
+        }
+      }
+    },
+    "c.goalLead.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} strikes, and it's the others who must chase now."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} marca e agora são os outros que têm de correr atrás."
+          }
+        }
+      }
+    },
+    "c.greatSave.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What a save from {player}! Full stretch, fingertips."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que defesa de {player}! Esticou-se todo e tocou com a ponta dos dedos."
+          }
+        }
+      }
+    },
+    "c.greatSave.10": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A wall between the posts! {player} is having quite a match."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uma muralha entre os postes! {player} está a fazer um jogão."
+          }
+        }
+      }
+    },
+    "c.greatSave.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} flies across the goal to keep it out. Sensational!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} voa de um poste ao outro para evitar o golo. Sensacional!"
+          }
+        }
+      }
+    },
+    "c.greatSave.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How did that stay out? Incredible reflexes."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como é que aquilo não entrou? Reflexos incríveis."
+          }
+        }
+      }
+    },
+    "c.greatSave.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} says no! A stop worth as much as a goal."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} diz que não! Uma defesa que vale tanto como um golo."
+          }
+        }
+      }
+    },
+    "c.greatSave.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stunning goalkeeping. That shot was heading for the top corner."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda-redes em grande. Aquele remate ia direitinho ao ângulo."
+          }
+        }
+      }
+    },
+    "c.greatSave.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} gets a strong hand to it. World-class save."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} mete uma mão firme à bola. Defesa de classe mundial."
+          }
+        }
+      }
+    },
+    "c.greatSave.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applause all around the ground for {player}. Superb."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aplausos de todo o estádio para {player}. Soberbo."
+          }
+        }
+      }
+    },
+    "c.greatSave.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Point-blank range, and somehow it's saved!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À queima-roupa e, não se sabe como, defendeu!"
+          }
+        }
+      }
+    },
+    "c.greatSave.9": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} reads it early and springs to tip it away."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} lê o lance cedo e salta para desviar a bola."
+          }
+        }
+      }
+    },
+    "c.halfTime.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half-time. The players head for the tunnel."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo. Os jogadores seguem para o túnel."
+          }
+        }
+      }
+    },
+    "c.halfTime.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "There's the whistle. Forty-five minutes gone."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apita o árbitro. Estão jogados quarenta e cinco minutos."
+          }
+        }
+      }
+    },
+    "c.halfTime.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's the break. Time for a cup of tea and a rethink."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chega o descanso. Tempo para um chá e para repensar tudo."
+          }
+        }
+      }
+    },
+    "c.halfTime.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The first half comes to an end. Plenty to discuss."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termina a primeira parte. Há muito para conversar."
+          }
+        }
+      }
+    },
+    "c.halfTime.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half-time, and both coaches will have things to say."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Intervalo, e os dois treinadores têm muito para dizer."
+          }
+        }
+      }
+    },
+    "c.halfTime.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The referee calls a halt. We'll be back for the second half."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O árbitro manda parar. Voltamos já com a segunda parte."
+          }
+        }
+      }
+    },
+    "c.halfTime.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Into the dressing rooms they go. An absorbing first period."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lá vão para os balneários. Primeira parte bem interessante."
+          }
+        }
+      }
+    },
+    "c.halfTime.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A pause for breath. The second half promises more."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa para respirar. A segunda parte promete mais."
+          }
+        }
+      }
+    },
+    "c.injury.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} is down and needs treatment."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} está no chão e precisa de assistência."
+          }
+        }
+      }
+    },
+    "c.injury.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That looked painful. The physio is called on."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aquilo pareceu doloroso. A equipa médica é chamada."
+          }
+        }
+      }
+    },
+    "c.injury.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} is holding the ankle. Let's hope it's nothing serious."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} agarra-se ao tornozelo. Oxalá não seja nada de grave."
+          }
+        }
+      }
+    },
+    "c.injury.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A worrying moment as {player} stays on the turf."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Momento de preocupação, com {player} a ficar deitado no relvado."
+          }
+        }
+      }
+    },
+    "c.injury.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play stops. Someone is hurt out there."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jogo parado. Há um jogador lesionado."
+          }
+        }
+      }
+    },
+    "c.injury.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} gets up gingerly. A nasty knock, that."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} levanta-se a custo. Foi uma pancada valente."
+          }
+        }
+      }
+    },
+    "c.kickoff.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We're under way! {team} get the match started against {opponent}."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Começa o jogo! {team} dá o pontapé de saída frente a {opponent}."
+          }
+        }
+      }
+    },
+    "c.kickoff.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The whistle goes and {team} versus {opponent} is up and running."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apita o árbitro e já rola a bola entre {team} e {opponent}."
+          }
+        }
+      }
+    },
+    "c.kickoff.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here we go, then. Ninety minutes to settle it."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aqui vamos nós. Noventa minutos para decidir tudo."
+          }
+        }
+      }
+    },
+    "c.kickoff.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} kick off, and the crowd is already in full voice."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sai {team} com a bola e a bancada já se faz ouvir."
+          }
+        }
+      }
+    },
+    "c.kickoff.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A big occasion for {team} and {opponent}. Off we go!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grande jogo em perspetiva entre {team} e {opponent}. Vamos a isto!"
+          }
+        }
+      }
+    },
+    "c.kickoff.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The ball is rolling. Can {opponent} cope with {team} today?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bola já rola. Conseguirá {opponent} travar {team} hoje?"
+          }
+        }
+      }
+    },
+    "c.kickoff.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All set, the referee checks the watch, and we have kick-off."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo a postos, o árbitro olha para o relógio e há pontapé de saída."
+          }
+        }
+      }
+    },
+    "c.kickoff.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} against {opponent}: the talking stops and the football starts."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} contra {opponent}: acabou a conversa, começa o futebol."
+          }
+        }
+      }
+    },
+    "c.nearMiss.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inches away! {team} were so close there."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por centímetros! {team} esteve tão perto."
+          }
+        }
+      }
+    },
+    "c.nearMiss.10": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The keeper could only watch it drift just wide."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O guarda-redes ficou a olhar e a bola saiu mesmo ao lado."
+          }
+        }
+      }
+    },
+    "c.nearMiss.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Just past the post. The goalkeeper was beaten."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rente ao poste. O guarda-redes estava batido."
+          }
+        }
+      }
+    },
+    "c.nearMiss.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oh, that whistles over the bar! So nearly a goal for {team}."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bola passa a rasar a barra! Quase golo para {team}."
+          }
+        }
+      }
+    },
+    "c.nearMiss.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A coat of paint away from going in."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faltou uma camada de tinta para a bola entrar."
+          }
+        }
+      }
+    },
+    "c.nearMiss.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} can't believe it. A whisker wide."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} nem quer acreditar. Passou a um fio de cabelo do poste."
+          }
+        }
+      }
+    },
+    "c.nearMiss.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gasps around the ground. It looked in all the way."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suspiro geral no estádio. Parecia golo certo."
+          }
+        }
+      }
+    },
+    "c.nearMiss.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So close for {team}! Half the stand was already celebrating."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tão perto para {team}! Metade da bancada já festejava."
+          }
+        }
+      }
+    },
+    "c.nearMiss.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agonising. A fraction lower and that's in the net."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que agonia. Um pouco mais baixo e estava nas redes."
+          }
+        }
+      }
+    },
+    "c.nearMiss.9": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It skims the roof of the net. {team} are getting closer."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bola roça a parte de cima das redes. {team} está cada vez mais perto."
+          }
+        }
+      }
+    },
+    "c.offside.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The flag is up. {player} is offside."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bandeirola levantada. {player} está em fora de jogo."
+          }
+        }
+      }
+    },
+    "c.offside.10": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} must keep an eye on that line. Up goes the flag."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} tem de olhar para a linha. Lá vai a bandeirola ao ar."
+          }
+        }
+      }
+    },
+    "c.offside.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} went a fraction too early. Offside."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} arrancou cedo demais. Fora de jogo."
+          }
+        }
+      }
+    },
+    "c.offside.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offside! The defensive line stepped up perfectly."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fora de jogo! A linha defensiva subiu na perfeição."
+          }
+        }
+      }
+    },
+    "c.offside.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} is caught beyond the last defender."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} é apanhado nas costas do último defesa."
+          }
+        }
+      }
+    },
+    "c.offside.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The assistant flags, and {player} throws the arms up in frustration."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O assistente levanta a bandeirola e {player} abre os braços, frustrado."
+          }
+        }
+      }
+    },
+    "c.offside.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good run, wrong timing. Offside given."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boa desmarcação, mau tempo de arranque. Fora de jogo assinalado."
+          }
+        }
+      }
+    },
+    "c.offside.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} strays offside. That trap is working a treat."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} cai no fora de jogo. A armadilha está a resultar."
+          }
+        }
+      }
+    },
+    "c.offside.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Half a yard off, and {player} knows it."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meio metro adiantado, e {player} sabe disso."
+          }
+        }
+      }
+    },
+    "c.offside.9": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The move breaks down. An attacker was in an offside position."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A jogada morre ali. Havia um avançado em posição irregular."
+          }
+        }
+      }
+    },
+    "c.ownGoal.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oh no! {player} has turned it into the wrong net."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oh, não! {player} desviou a bola para a própria baliza."
+          }
+        }
+      }
+    },
+    "c.ownGoal.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An own goal! A gift for {opponent}, and {team} are stunned."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autogolo! Um presente para {opponent} e {team} fica em choque."
+          }
+        }
+      }
+    },
+    "c.ownGoal.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} can't get out of the way, and it's an own goal."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} não consegue desviar-se e é autogolo."
+          }
+        }
+      }
+    },
+    "c.ownGoal.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cruel luck for {player}. The deflection wrong-foots the goalkeeper."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que azar de {player}. O desvio trai o próprio guarda-redes."
+          }
+        }
+      }
+    },
+    "c.ownGoal.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{opponent} celebrate, but they didn't even need to shoot. Own goal!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{opponent} festeja sem precisar de rematar. É autogolo!"
+          }
+        }
+      }
+    },
+    "c.ownGoal.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heads in hands for {player}. That one goes down as an own goal."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} leva as mãos à cabeça. Fica registado como autogolo."
+          }
+        }
+      }
+    },
+    "c.penaltyGiven.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penalty! The referee points to the spot."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penálti! O árbitro aponta para a marca."
+          }
+        }
+      }
+    },
+    "c.penaltyGiven.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penalty to {team}! A huge moment in this match."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penálti para {team}! Momento enorme neste jogo."
+          }
+        }
+      }
+    },
+    "c.penaltyGiven.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's a foul in the box, and {team} have a penalty."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É falta dentro da área e {team} tem um penálti."
+          }
+        }
+      }
+    },
+    "c.penaltyGiven.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No doubt in the referee's mind. Spot kick!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O árbitro não tem dúvidas. Grande penalidade!"
+          }
+        }
+      }
+    },
+    "c.penaltyGiven.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The defenders surround the referee, but the penalty stands."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os defesas rodeiam o árbitro, mas o penálti mantém-se."
+          }
+        }
+      }
+    },
+    "c.penaltyGiven.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} have a golden chance from twelve yards."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} tem uma oportunidade de ouro dos onze metros."
+          }
+        }
+      }
+    },
+    "c.penaltyGiven.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Down in the area, and the whistle goes. Penalty!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Queda na área e o árbitro apita. Penálti!"
+          }
+        }
+      }
+    },
+    "c.penaltyGiven.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A penalty for {team}. Now, who fancies taking it?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penálti a favor de {team}. E agora, quem se chega à frente?"
+          }
+        }
+      }
+    },
+    "c.penaltyGoal.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} sends the goalkeeper the wrong way. Penalty converted!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} engana o guarda-redes. Penálti convertido!"
+          }
+        }
+      }
+    },
+    "c.penaltyGoal.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scored from the spot! Nerves of steel."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Golo de penálti! Nervos de aço."
+          }
+        }
+      }
+    },
+    "c.penaltyGoal.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} steps up and smashes it home from twelve yards."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} avança e atira com força da marca dos onze metros."
+          }
+        }
+      }
+    },
+    "c.penaltyGoal.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No mistake from the spot, and {team} take full advantage."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem falhas da marca de grande penalidade e {team} aproveita."
+          }
+        }
+      }
+    },
+    "c.penaltyGoal.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} rolls it into the corner. The keeper guessed right, but no use."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} coloca a bola no canto. O guarda-redes adivinhou, mas de nada valeu."
+          }
+        }
+      }
+    },
+    "c.penaltyGoal.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ice cold from {player}. The penalty is tucked away."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sangue frio de {player}. O penálti está lá dentro."
+          }
+        }
+      }
+    },
+    "c.post.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off the post! So unlucky."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ao poste! Que azar."
+          }
+        }
+      }
+    },
+    "c.post.10": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The goal frame is still shaking after that one."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A baliza ainda está a tremer depois daquele remate."
+          }
+        }
+      }
+    },
+    "c.post.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It crashes against the crossbar and stays out!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bola estoira na barra e não entra!"
+          }
+        }
+      }
+    },
+    "c.post.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The woodwork comes to the rescue."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os ferros salvam a baliza."
+          }
+        }
+      }
+    },
+    "c.post.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Denied by the frame of the goal! The keeper was nowhere."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Negado pelos ferros! O guarda-redes estava fora do lance."
+          }
+        }
+      }
+    },
+    "c.post.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It thumps the upright. You could hear it from the car park."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bola bate com estrondo no poste. Ouviu-se no parque de estacionamento."
+          }
+        }
+      }
+    },
+    "c.post.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It kisses the bar. Close, very close."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bola beija a trave. Perto, muito perto."
+          }
+        }
+      }
+    },
+    "c.post.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thud! The post says no."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pum! O poste diz que não."
+          }
+        }
+      }
+    },
+    "c.post.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beaten goalkeeper, but the post is not."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda-redes batido, mas o poste não."
+          }
+        }
+      }
+    },
+    "c.post.9": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Against the woodwork! What a let-off."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em cheio no ferro! Que susto para a defesa."
+          }
+        }
+      }
+    },
+    "c.red.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Red card! {player} is sent off!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartão vermelho! {player} é expulso!"
+          }
+        }
+      }
+    },
+    "c.red.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Straight red for {player}. {team} are a player short."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vermelho direto para {player}. {team} fica em inferioridade numérica."
+          }
+        }
+      }
+    },
+    "c.red.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The referee doesn't hesitate. That's a dismissal."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O árbitro não hesita. É expulsão."
+          }
+        }
+      }
+    },
+    "c.red.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} has to go, and it's a long walk to the tunnel."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} tem de sair e o caminho até ao túnel é longo."
+          }
+        }
+      }
+    },
+    "c.red.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's red! A reckless challenge, and {team} will pay for it."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É vermelho! Entrada imprudente e {team} vai pagar por isso."
+          }
+        }
+      }
+    },
+    "c.red.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} sees red. The match has just changed completely."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} vê o vermelho. O jogo acaba de mudar por completo."
+          }
+        }
+      }
+    },
+    "c.red.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent off! {player} can't believe it, but the decision stands."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expulso! {player} nem quer acreditar, mas a decisão mantém-se."
+          }
+        }
+      }
+    },
+    "c.red.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marching orders. That was dangerous, and the referee saw it clearly."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ordem de expulsão. Foi perigoso e o árbitro viu tudo."
+          }
+        }
+      }
+    },
+    "c.secondHalf.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We're back under way for the second half."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recomeça o jogo, está em marcha a segunda parte."
+          }
+        }
+      }
+    },
+    "c.secondHalf.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The teams are out again. Forty-five more minutes to play."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As equipas estão de volta. Mais quarenta e cinco minutos pela frente."
+          }
+        }
+      }
+    },
+    "c.secondHalf.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Second half kicks off. Let's see what was said in the dressing rooms."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arranca a segunda parte. Vamos ver o que se disse nos balneários."
+          }
+        }
+      }
+    },
+    "c.secondHalf.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ends have been swapped and the ball is rolling once more."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trocaram de campo e a bola volta a rolar."
+          }
+        }
+      }
+    },
+    "c.secondHalf.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off we go again. Everything still to play for."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lá vamos nós outra vez. Ainda está tudo em aberto."
+          }
+        }
+      }
+    },
+    "c.secondHalf.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The break is over. Will the second half tell a different story?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acabou o descanso. Será que a segunda parte conta outra história?"
+          }
+        }
+      }
+    },
+    "c.secondYellow.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A second yellow for {player}, and that means red!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segundo amarelo para {player}, e isso dá vermelho!"
+          }
+        }
+      }
+    },
+    "c.secondYellow.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} is off! Two bookings, and {team} lose a player."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} está expulso! Dois amarelos e {team} fica com menos um."
+          }
+        }
+      }
+    },
+    "c.secondYellow.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yellow, then red. A foolish way to leave the pitch."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amarelo e depois vermelho. Maneira insensata de sair do relvado."
+          }
+        }
+      }
+    },
+    "c.secondYellow.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} had been warned. Second caution, and an early exit."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} já estava avisado. Segunda advertência e saída antecipada."
+          }
+        }
+      }
+    },
+    "c.secondYellow.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off goes a player for two yellows. {team} must dig in now."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expulsão por duplo amarelo. {team} vai ter de sofrer agora."
+          }
+        }
+      }
+    },
+    "c.shootoutMissed.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} misses out! Agony from the spot."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} não marca! Que desgosto da marca dos onze metros."
+          }
+        }
+      }
+    },
+    "c.shootoutMissed.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No goal! The shootout swings the other way."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não é golo! O desempate muda de rumo."
+          }
+        }
+      }
+    },
+    "c.shootoutMissed.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} fails to convert, and sinks to the turf."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} não converte e cai de joelhos no relvado."
+          }
+        }
+      }
+    },
+    "c.shootoutMissed.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It stays out! {player} looks to the sky."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bola não entra! {player} olha para o céu."
+          }
+        }
+      }
+    },
+    "c.shootoutMissed.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not this time. The pressure told in the end."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desta vez não. A pressão acabou por pesar."
+          }
+        }
+      }
+    },
+    "c.shootoutMissed.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} can't find the net. A costly moment."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} não acerta nas redes. Momento que pode custar caro."
+          }
+        }
+      }
+    },
+    "c.shootoutMissed.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oh dear. That penalty is wasted, and the goalkeeper punches the air."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que pena. Penálti desperdiçado e o guarda-redes cerra o punho."
+          }
+        }
+      }
+    },
+    "c.shootoutMissed.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} is denied a goal. Team-mates rush over to console."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} fica sem o golo. Os colegas correm para o consolar."
+          }
+        }
+      }
+    },
+    "c.shootoutScored.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} scores! Calm as anything."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} marca! Com toda a tranquilidade."
+          }
+        }
+      }
+    },
+    "c.shootoutScored.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In it goes. No chance for the goalkeeper."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lá para dentro. Sem hipótese para o guarda-redes."
+          }
+        }
+      }
+    },
+    "c.shootoutScored.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} finds the top corner. Unstoppable."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} atira ao ângulo. Indefensável."
+          }
+        }
+      }
+    },
+    "c.shootoutScored.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sent the keeper the wrong way. Perfect penalty."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guarda-redes para um lado, bola para o outro. Penálti perfeito."
+          }
+        }
+      }
+    },
+    "c.shootoutScored.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} keeps a cool head and converts."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} mantém a cabeça fria e converte."
+          }
+        }
+      }
+    },
+    "c.shootoutScored.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Low, hard and into the corner from {player}."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rasteiro, forte e junto ao poste, por {player}."
+          }
+        }
+      }
+    },
+    "c.shootoutScored.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scored! The pressure passes to the next taker."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Golo! A pressão passa para o próximo marcador."
+          }
+        }
+      }
+    },
+    "c.shootoutScored.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} takes a short run-up and tucks it away."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} toma pouco balanço e não falha."
+          }
+        }
+      }
+    },
+    "c.shootoutStart.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It all comes down to penalties."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo se decide no desempate por penáltis."
+          }
+        }
+      }
+    },
+    "c.shootoutStart.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A penalty shootout. The loneliest walk in football awaits."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desempate por penáltis. Espera-os a caminhada mais solitária do futebol."
+          }
+        }
+      }
+    },
+    "c.shootoutStart.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nothing could split them, so the spot will decide."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nada as separou, por isso decide a marca dos onze metros."
+          }
+        }
+      }
+    },
+    "c.shootoutStart.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nerves, courage and a goalkeeper's guess. Shootout time."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nervos, coragem e o palpite do guarda-redes. É hora dos penáltis."
+          }
+        }
+      }
+    },
+    "c.shootoutStart.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The players gather in the centre circle. Here come the penalties."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os jogadores juntam-se no círculo central. Aí vêm os penáltis."
+          }
+        }
+      }
+    },
+    "c.shootoutWon.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} win the shootout! Pandemonium!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} vence o desempate por penáltis! É a loucura!"
+          }
+        }
+      }
+    },
+    "c.shootoutWon.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It's over! {team} hold their nerve from the spot."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acabou! {team} não tremeu da marca dos onze metros."
+          }
+        }
+      }
+    },
+    "c.shootoutWon.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The players sprint from the halfway line. {team} have done it!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os jogadores disparam desde o meio-campo. {team} conseguiu!"
+          }
+        }
+      }
+    },
+    "c.shootoutWon.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Victory on penalties for {team}. What drama we've seen."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitória nos penáltis para {team}. Que drama acabámos de ver."
+          }
+        }
+      }
+    },
+    "c.shootoutWon.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} win it the hard way, but they won't care one bit."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} vence da maneira mais difícil, mas pouco lhe importa."
+          }
+        }
+      }
+    },
+    "c.shootoutWon.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Someone had to lose, and it isn't {team}. The celebrations begin."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alguém tinha de perder e não foi {team}. Começam os festejos."
+          }
+        }
+      }
+    },
+    "c.shotSaved.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} shoots, but the goalkeeper gathers comfortably."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} remata, mas o guarda-redes segura sem problemas."
+          }
+        }
+      }
+    },
+    "c.shotSaved.10": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A firm strike from {player}. Parried to safety."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remate forte de {player}. Sacudido para longe e o perigo passa."
+          }
+        }
+      }
+    },
+    "c.shotSaved.11": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That had power, but not the placement. Easy save."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tinha força, mas faltou colocação. Defesa fácil."
+          }
+        }
+      }
+    },
+    "c.shotSaved.12": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} goes for the near post. The keeper was wise to it."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} tenta o primeiro poste. O guarda-redes estava atento."
+          }
+        }
+      }
+    },
+    "c.shotSaved.13": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Smothered at the second attempt! {player} so nearly profits."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agarra à segunda! {player} quase aproveitava."
+          }
+        }
+      }
+    },
+    "c.shotSaved.14": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} tests the goalkeeper from distance. Equal to it."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} põe o guarda-redes à prova de longe. Resposta à altura."
+          }
+        }
+      }
+    },
+    "c.shotSaved.15": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The shot comes in and the keeper claims it without fuss."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sai o remate e o guarda-redes encaixa sem alarido."
+          }
+        }
+      }
+    },
+    "c.shotSaved.16": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} had time to pick a spot there. Kept out!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} teve tempo para escolher o lado. Não passou!"
+          }
+        }
+      }
+    },
+    "c.shotSaved.17": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A chance for {team}! Blocked by the legs of the goalkeeper."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oportunidade para {team}! O guarda-redes defende com as pernas."
+          }
+        }
+      }
+    },
+    "c.shotSaved.18": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} curls one towards the corner, and it's tipped away."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} remata em arco para o canto e a bola é desviada."
+          }
+        }
+      }
+    },
+    "c.shotSaved.19": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Decent hit, decent save. The score stays as it is."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bom remate, boa defesa. O resultado mantém-se."
+          }
+        }
+      }
+    },
+    "c.shotSaved.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Good effort from {player}, and a good stop to match it."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bom remate de {player}, e uma boa defesa a responder."
+          }
+        }
+      }
+    },
+    "c.shotSaved.20": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} shakes the head. That one deserved more."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} abana a cabeça. Aquele remate merecia melhor sorte."
+          }
+        }
+      }
+    },
+    "c.shotSaved.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saved! {team} thought that was in."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defendeu! {team} já gritava golo."
+          }
+        }
+      }
+    },
+    "c.shotSaved.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} tries a low one, and the keeper gets down well."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} tenta rasteiro e o guarda-redes baixa-se bem."
+          }
+        }
+      }
+    },
+    "c.shotSaved.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On target, but straight at the goalkeeper."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À baliza, mas direitinho ao guarda-redes."
+          }
+        }
+      }
+    },
+    "c.shotSaved.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} lets fly! Pushed away by the keeper."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} dispara! O guarda-redes afasta a bola."
+          }
+        }
+      }
+    },
+    "c.shotSaved.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The goalkeeper stands tall and denies {player}."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O guarda-redes não se deixa bater e nega o golo a {player}."
+          }
+        }
+      }
+    },
+    "c.shotSaved.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} work the opening, but the shot is held."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} cria o espaço, mas o remate fica nas mãos do guarda-redes."
+          }
+        }
+      }
+    },
+    "c.shotSaved.9": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} catches it sweetly, and it's still kept out."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} acerta em cheio na bola, mas ela não entra."
+          }
+        }
+      }
+    },
+    "c.shotWide.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} drags it wide. A let-off for the defence."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} remata ao lado. A defesa respira de alívio."
+          }
+        }
+      }
+    },
+    "c.shotWide.10": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} get into a good position, then the finish lets them down."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} chega a boa posição, mas a finalização deixa a desejar."
+          }
+        }
+      }
+    },
+    "c.shotWide.11": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} tries the spectacular. Best forgotten, that one."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} tenta o espetacular. Aquele é para esquecer."
+          }
+        }
+      }
+    },
+    "c.shotWide.12": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sliced! {player} will want that one back."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pegou mal na bola! {player} queria repetir aquele remate."
+          }
+        }
+      }
+    },
+    "c.shotWide.13": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No danger in the end. The shot drifts harmlessly away."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Afinal sem perigo. O remate perde-se pela linha de fundo."
+          }
+        }
+      }
+    },
+    "c.shotWide.14": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} goes for goal from a long way out. Ambitious."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} tenta a baliza de muito longe. Ambicioso."
+          }
+        }
+      }
+    },
+    "c.shotWide.15": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always rising, never dipping. Over the bar from {player}."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sempre a subir, nunca a descer. Por cima da barra, de {player}."
+          }
+        }
+      }
+    },
+    "c.shotWide.16": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The sights were a little off there. Wide of the post."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A mira estava desafinada. Ao lado do poste."
+          }
+        }
+      }
+    },
+    "c.shotWide.17": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} couldn't keep it down. Groans from the stands."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} não conseguiu baixar a bola. Lamentos na bancada."
+          }
+        }
+      }
+    },
+    "c.shotWide.18": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} opens the body but bends it the wrong side of the post."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} abre o pé, mas a bola curva para o lado errado do poste."
+          }
+        }
+      }
+    },
+    "c.shotWide.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off target from {player}. Plenty of power, little accuracy."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fora do alvo, {player}. Muita força, pouca pontaria."
+          }
+        }
+      }
+    },
+    "c.shotWide.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That's well wide. {team} needed better there."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muito ao lado. {team} precisava de mais ali."
+          }
+        }
+      }
+    },
+    "c.shotWide.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} snatches at it, and the ball sails over."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} precipita-se e a bola sai por cima."
+          }
+        }
+      }
+    },
+    "c.shotWide.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That one is heading for the back row of the stand."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Essa vai parar à última fila da bancada."
+          }
+        }
+      }
+    },
+    "c.shotWide.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} leans back and skies it."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} inclina o corpo para trás e manda a bola para as nuvens."
+          }
+        }
+      }
+    },
+    "c.shotWide.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A wasted chance. The goalkeeper didn't have to move."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oportunidade desperdiçada. O guarda-redes nem precisou de se mexer."
+          }
+        }
+      }
+    },
+    "c.shotWide.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} pulls the trigger too early. Goal kick."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} remata cedo demais. Pontapé de baliza."
+          }
+        }
+      }
+    },
+    "c.shotWide.9": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wayward from {player}. The fans behind the goal duck."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remate torto de {player}. Os adeptos atrás da baliza até se baixam."
+          }
+        }
+      }
+    },
+    "c.skill.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oh, lovely feet from {player}!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que belos pés tem {player}!"
+          }
+        }
+      }
+    },
+    "c.skill.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} leaves the defender for dead with a flash of skill."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} deixa o defesa pregado ao chão com um drible fulminante."
+          }
+        }
+      }
+    },
+    "c.skill.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A bit of magic there. The crowd loved that."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um toque de magia. A bancada adorou."
+          }
+        }
+      }
+    },
+    "c.skill.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} dances past the marker. Pure entertainment."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} passa pelo marcador a dançar. Puro espetáculo."
+          }
+        }
+      }
+    },
+    "c.skill.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Now that is cheeky! The defender is still looking for the ball."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mas que atrevimento! O defesa ainda anda à procura da bola."
+          }
+        }
+      }
+    },
+    "c.skill.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} twists one way, then the other. Dizzying stuff."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} roda para um lado e depois para o outro. De deixar tonto."
+          }
+        }
+      }
+    },
+    "c.skill.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Showtime! Tricks like that are worth the ticket alone."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora do espetáculo! Truques assim valem o preço do bilhete."
+          }
+        }
+      }
+    },
+    "c.skill.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} makes the ball do the talking. Wonderful technique."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} põe a bola a falar. Técnica maravilhosa."
+          }
+        }
+      }
+    },
+    "c.substitution.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} comes on for {team}."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entra {player} para {team}."
+          }
+        }
+      }
+    },
+    "c.substitution.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A change for {team}. Fresh legs are needed."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Substituição em {team}. São precisas pernas frescas."
+          }
+        }
+      }
+    },
+    "c.substitution.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} is ready on the touchline, and on comes the substitute."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} está pronto junto à linha e entra em campo."
+          }
+        }
+      }
+    },
+    "c.substitution.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} turn to the bench, and it's {player} who gets the nod."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{team} recorre ao banco e o escolhido é {player}."
+          }
+        }
+      }
+    },
+    "c.substitution.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Here is {player}. Can the newcomer change the game?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aí vem {player}. Conseguirá mexer com o jogo?"
+          }
+        }
+      }
+    },
+    "c.substitution.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A tactical switch. The coach wants something different."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alteração tática. O treinador quer algo diferente."
+          }
+        }
+      }
+    },
+    "c.substitution.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} gets a warm welcome from the fans on entering the pitch."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} é recebido com aplausos dos adeptos ao pisar o relvado."
+          }
+        }
+      }
+    },
+    "c.substitution.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Time for a substitution. {team} shuffle the pack."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora de mexer. {team} baralha e volta a dar."
+          }
+        }
+      }
+    },
+    "c.tackle.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Superb tackle from {player}. Clean as a whistle."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desarme soberbo de {player}. Limpinho."
+          }
+        }
+      }
+    },
+    "c.tackle.10": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} stands firm and comes away with the ball."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} aguenta o choque e sai com a bola."
+          }
+        }
+      }
+    },
+    "c.tackle.11": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Perfectly judged. That takes courage as well as timing."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculado ao milímetro. É preciso coragem, além de sentido de oportunidade."
+          }
+        }
+      }
+    },
+    "c.tackle.12": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} dispossesses the opponent and starts the next move."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} tira a bola ao adversário e lança a jogada seguinte."
+          }
+        }
+      }
+    },
+    "c.tackle.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} wins it back with perfect timing."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} recupera a bola com um tempo de entrada perfeito."
+          }
+        }
+      }
+    },
+    "c.tackle.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strong in the challenge. All ball."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Forte no duelo. Só bola."
+          }
+        }
+      }
+    },
+    "c.tackle.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} slides in and takes it cleanly."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} atira-se ao relvado e corta a bola de forma limpa."
+          }
+        }
+      }
+    },
+    "c.tackle.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "What a tackle! The attack ends right there."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Que desarme! O ataque morre ali."
+          }
+        }
+      }
+    },
+    "c.tackle.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} reads the danger and nicks the ball away."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} adivinha o perigo e rouba a bola."
+          }
+        }
+      }
+    },
+    "c.tackle.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No way past {player}. Textbook defending."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Por {player} não se passa. Defender como mandam os livros."
+          }
+        }
+      }
+    },
+    "c.tackle.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Won fairly and squarely. The referee waves play on."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ganho sem falta nenhuma. O árbitro manda seguir."
+          }
+        }
+      }
+    },
+    "c.tackle.9": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} gets a toe to it. Brilliant intervention."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} mete a ponta da bota. Intervenção brilhante."
+          }
+        }
+      }
+    },
+    "c.yellow.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yellow card for {player}."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cartão amarelo para {player}."
+          }
+        }
+      }
+    },
+    "c.yellow.10": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} picks up a caution. A price worth paying, perhaps."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} leva amarelo. Talvez tenha valido a pena."
+          }
+        }
+      }
+    },
+    "c.yellow.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} goes into the book. Careful from here on."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} vê o amarelo. Todo o cuidado é pouco a partir de agora."
+          }
+        }
+      }
+    },
+    "c.yellow.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The referee reaches for the pocket. It's a yellow."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O árbitro leva a mão ao bolso. É amarelo."
+          }
+        }
+      }
+    },
+    "c.yellow.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A booking for {player}, and there can be few arguments."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} é admoestado, e há pouco a contestar."
+          }
+        }
+      }
+    },
+    "c.yellow.5": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} is cautioned. One more like that and it's an early bath."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} é advertido. Mais uma destas e vai mais cedo para o duche."
+          }
+        }
+      }
+    },
+    "c.yellow.6": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Out comes the yellow. That had been coming."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sai o amarelo. Já se estava a adivinhar."
+          }
+        }
+      }
+    },
+    "c.yellow.7": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} protests, but the card stays up."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "{player} protesta, mas o cartão não volta para o bolso."
+          }
+        }
+      }
+    },
+    "c.yellow.8": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Booked! {player} is walking a tightrope now."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amarelado! {player} está agora no fio da navalha."
+          }
+        }
+      }
+    },
+    "c.yellow.9": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The referee has had enough and shows a yellow card."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O árbitro perdeu a paciência e mostra o cartão amarelo."
           }
         }
       }

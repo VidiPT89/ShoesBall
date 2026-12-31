@@ -260,9 +260,9 @@ struct AboutView: View {
             HStack(alignment: .top, spacing: Tokens.Space.l) {
                 Card {
                     VStack(spacing: Tokens.Space.m) {
-                        BallMark().frame(width: 84, height: 84)
+                        LogoView().frame(width: 120, height: 120)
                         Text(Credits.appName)
-                            .font(Tokens.display(40))
+                            .font(Tokens.display(30))
                             .foregroundStyle(Tokens.brandGradient)
                         Text(lang.t("about.version", Credits.version))
                             .font(Tokens.number(.subheadline))

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The opening presentation: a ball drops in, the name lands, and the author's credits appear in order.
+/// The opening presentation: the logo lands and the author's credits appear in order.
 /// It lasts about three seconds and loading carries on behind it.
 struct SplashView: View {
     let onFinish: () -> Void
@@ -21,13 +21,12 @@ struct SplashView: View {
                     Tokens.ink
                     RadialGradient(colors: [Tokens.orange.opacity(0.32 * ease(t, 0.2, 1.2)), .clear],
                                    center: .center, startRadius: 0, endRadius: unit * 0.75)
-                    VStack(spacing: unit * 0.035) {
-                        ball(t: t, unit: unit)
-                        Text(Credits.appName)
-                            .font(Tokens.display(unit * 0.15))
-                            .foregroundStyle(Tokens.brandGradient)
-                            .scaleEffect(reduceMotion ? 1 : 0.7 + 0.3 * spring(t, 0.75))
-                            .opacity(ease(t, 0.75, 1.05))
+                    VStack(spacing: unit * 0.04) {
+                        LogoView()
+                            .frame(width: unit * 0.5, height: unit * 0.5)
+                            .shadow(color: Tokens.orange.opacity(0.45), radius: unit * 0.05)
+                            .scaleEffect(reduceMotion ? 1 : 0.6 + 0.4 * spring(t, 0.1))
+                            .opacity(ease(t, 0.05, 0.45))
                             .accessibilityIdentifier("splash.title")
                         VStack(spacing: unit * 0.012) {
                             credit(Credits.developer, t: t, at: 1.25, size: unit * 0.042, weight: .semibold, id: "splash.developer")
@@ -45,34 +44,13 @@ struct SplashView: View {
         .task {
             start = Date()
             model.audio.play(.splashBall)
-            try? await Task.sleep(for: .seconds(0.75))
+            try? await Task.sleep(for: .seconds(0.3))
             model.audio.play(.splashLogo)
-            try? await Task.sleep(for: .seconds(max(0.1, duration - 0.75)))
+            try? await Task.sleep(for: .seconds(max(0.1, duration - 0.3)))
             guard !finished else { return }
             finished = true
             onFinish()
         }
-    }
-
-    private func ball(t: Double, unit: CGFloat) -> some View {
-        // Three bounces of falling height, then rest.
-        let drop: Double = {
-            guard !reduceMotion else { return 0 }
-            // Falls for 0.22 s, then bounces twice, each lower and shorter.
-            if t < 0.22 { return 1 - pow(t / 0.22, 2) }
-            for (from, length, height) in [(0.22, 0.34, 0.3), (0.56, 0.2, 0.09)] where t < from + length {
-                let p = (t - from) / length
-                return height * 4 * p * (1 - p)
-            }
-            return 0
-        }()
-        return BallMark()
-            .frame(width: unit * 0.2, height: unit * 0.2)
-            .rotationEffect(.degrees(reduceMotion ? 0 : min(t, 1.0) * 220))
-            .offset(y: -CGFloat(drop) * unit * 0.3)
-            .opacity(ease(t, 0, 0.12))
-            .shadow(color: Tokens.orange.opacity(0.5), radius: unit * 0.03)
-            .accessibilityHidden(true)
     }
 
     private func credit(_ text: String, t: Double, at: Double, size: CGFloat, weight: Font.Weight, id: String) -> some View {
@@ -127,5 +105,16 @@ struct BallMark: View {
                 context.fill(pentagon(CGPoint(x: c.x + cos(b) * r * 0.95, y: c.y + sin(b) * r * 0.95), r * 0.3, b + .pi), with: ink)
             }
         }
+    }
+}
+
+/// The game's logo.
+struct LogoView: View {
+    var body: some View {
+        Image("Logo")
+            .resizable()
+            .interpolation(.high)
+            .aspectRatio(1, contentMode: .fit)
+            .accessibilityLabel(Credits.appName)
     }
 }
