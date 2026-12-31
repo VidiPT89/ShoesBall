@@ -26,6 +26,7 @@ struct MatchView: View {
         made.commentary = match.commentator
         let context = match.context
         made.onCheckpoint = { [weak model] state in model?.checkpoint(state, context: context) }
+        if case .player(let slot) = context { made.coachObjectives = model.playerSession(slot: slot)?.career.pending?.objectives ?? [] }
         _session = State(initialValue: made)
         self.canAbandon = match.canAbandon
         self.onFinish = onFinish
@@ -116,6 +117,7 @@ struct MatchView: View {
                             .background(Tokens.amber, in: Capsule())
                     }
                     if session.phase == .shootout || session.period == .shootout { shootout }
+                    if session.liveRating != nil { PlayerMatchPanel(session: session) }
                 }
                 Spacer(minLength: 0)
                 if let banner = session.banner {

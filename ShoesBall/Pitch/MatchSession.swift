@@ -63,6 +63,25 @@ final class MatchSession {
         var finished = false
     }
 
+    // MARK: Shown by the HUD in a player career
+
+    /// One thing the footballer has just done, and what it did to his rating.
+    struct RatingNote: Equatable, Identifiable {
+        let id: Int
+        var reason: RatingReason
+        var delta: Double
+    }
+
+    /// The rating of the footballer the controller is locked to; nil in every other kind of match.
+    private(set) var liveRating: Double?
+    private(set) var ratingNotes: [RatingNote] = []
+    private(set) var lockedOnPitch = false
+    /// What the coach asked of him today, and which of it stands as met right now.
+    var coachObjectives: [CoachObjective] = [] {
+        didSet { refreshHUD(force: true) }
+    }
+    private(set) var objectivesMet: [Bool] = []
+
     struct RadarDot: Equatable {
         var pos: Vec2
         var team: Int
@@ -84,6 +103,8 @@ final class MatchSession {
     @ObservationIgnored var commentary: Commentator?
     /// The human's team, or nil when both sides are played by the game.
     @ObservationIgnored let humanTeam: Int?
+    /// The one footballer the user plays as, in a player career.
+    @ObservationIgnored let lockedPlayerID: Int?
 
     // MARK: Loop state
 
@@ -105,6 +126,8 @@ final class MatchSession {
     @ObservationIgnored private var snapCamera = true
     @ObservationIgnored private var lastInput = PadInput()
     @ObservationIgnored private var started = false
+    @ObservationIgnored private var ratingNoteTimer = 0.0
+    @ObservationIgnored private var ratingNoteCount = 0
 
     /// Called with the match state every time play stops for a restart or a break.
     @ObservationIgnored var onCheckpoint: ((MatchState) -> Void)?
@@ -123,6 +146,7 @@ final class MatchSession {
         self.haptics = model.haptics
         self.input = InputHub(keyboard: model.keyboard)
         self.humanTeam = setup.controllers.first?.team
+        self.lockedPlayerID = setup.controllers.first?.lockedPlayerID
         let engine = practice?.match ?? resume.map { MatchEngine(state: $0) } ?? MatchEngine(setup: setup)
         self.engine = engine
         if let practice {
@@ -181,15 +205,18 @@ final class MatchSession {
                     beginReplay()
                 }
             }
-            accumulator += min(dt, 0.1) * settings.data.gameSpeed
+            // On the bench, or after leaving the pitch, there is nothing to play: the match hurries along.
+            let waiting = lockedPlayerID != nil && !engine.state.controlled.contains { $0 >= 0 }
+            let limit = waiting ? 20 : 5
+            accumulator += min(dt, 0.1) * settings.data.gameSpeed * (waiting ? 4 : 1)
             var steps = 0
-            while accumulator >= MatchEngine.dt, steps < 5 {
+            while accumulator >= MatchEngine.dt, steps < limit {
                 accumulator -= MatchEngine.dt
                 steps += 1
                 step(pads)
                 if engine.state.phase == .halfTime || engine.state.phase == .periodBreak || engine.state.phase == .finished { break }
             }
-            if steps == 5 { accumulator = 0 }
+            if steps == limit { accumulator = 0 }
         }
 
         hudTimer -= dt
@@ -336,7 +363,13 @@ final class MatchSession {
                 zoom = 0.7
             }
         default:
-            break
+            // The Pro camera of a player career: it stays with the footballer and leans towards the ball.
+            if let me = lockedIndex(in: s) {
+                let position = s.players[me].pos
+                let toBall = s.ball.pos.xy - position
+                focus = position + toBall.normalized * min(toBall.length * 0.45, 13)
+                zoom = 0.84
+            }
         }
         focus.x = clamp(focus.x, -Pitch.halfLength - 4, Pitch.halfLength + 4)
         focus.y = clamp(focus.y, -Pitch.halfWidth - 2, Pitch.halfWidth + 2)
@@ -371,6 +404,12 @@ final class MatchSession {
             radarBall = s.ball.pos.xy
         }
         if let so = s.shootout, so.history != shootoutMarks { shootoutMarks = so.history }
+        if let id = lockedPlayerID, let team = humanTeam, let me = s.players.first(where: { $0.playerID == id && $0.team == team }) {
+            if liveRating != me.stats.rating { liveRating = me.stats.rating }
+            if lockedOnPitch != me.onPitch { lockedOnPitch = me.onPitch }
+            let met = coachObjectives.map { $0.isMet(stats: me.stats, conceded: s.score(1 - team)) }
+            if met != objectivesMet { objectivesMet = met }
+        }
         if s.phase == .finished, result == nil {
             result = engine.result()
             audio?.setCrowd(active: false, intensity: 0)
@@ -385,6 +424,31 @@ final class MatchSession {
         if commentaryTimer > 0 {
             commentaryTimer -= dt
             if commentaryTimer <= 0 { commentaryLine = "" }
+        }
+        if !ratingNotes.isEmpty {
+            ratingNoteTimer -= dt
+            if ratingNoteTimer <= 0 {
+                ratingNotes.removeFirst()
+                ratingNoteTimer = 1.4
+            }
+        }
+    }
+
+    /// Where the locked footballer is among the match's players, while he is on the pitch.
+    private func lockedIndex(in s: MatchState) -> Int? {
+        guard let id = lockedPlayerID, let team = humanTeam else { return nil }
+        return s.players.firstIndex { $0.playerID == id && $0.team == team && $0.onPitch }
+    }
+
+    /// Puts the reason for a change of the footballer's rating on screen. The same thing twice in a row adds up.
+    private func note(_ reason: RatingReason, _ delta: Double) {
+        if let last = ratingNotes.indices.last, ratingNotes[last].reason == reason {
+            ratingNotes[last].delta += delta
+        } else {
+            ratingNoteCount += 1
+            if ratingNotes.isEmpty { ratingNoteTimer = 2.2 }
+            ratingNotes.append(RatingNote(id: ratingNoteCount, reason: reason, delta: delta))
+            if ratingNotes.count > 3 { ratingNotes.removeFirst() }
         }
     }
 
@@ -484,7 +548,9 @@ final class MatchSession {
                 break
             case .controlChanged(_, _):
                 haptics?.play(.selection)
-            case .rating, .skill:
+            case .rating(let player, let delta, let reason):
+                if s.players[player].playerID == lockedPlayerID, s.players[player].team == humanTeam { note(reason, delta) }
+            case .skill:
                 break
             case .shootoutKick(let team, let player, let scored):
                 show(scored ? .goal : .info, lang.t(scored ? "match.shootout.scored" : "match.shootout.missed"), s.players[player].name,

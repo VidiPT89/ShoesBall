@@ -97,6 +97,67 @@ struct RadarView: View {
     }
 }
 
+/// Player career: the footballer's rating as it moves, why it moved, and what the coach asked for.
+struct PlayerMatchPanel: View {
+    let session: MatchSession
+    @Environment(LanguageManager.self) private var lang
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 6) {
+                Text(verbatim: String(format: "%.1f", session.liveRating ?? 6))
+                    .font(Tokens.number(.headline, weight: .heavy))
+                    .foregroundStyle(Tokens.ink)
+                    .padding(.horizontal, 8)
+                    .frame(minHeight: 26)
+                    .background(Tokens.brandGradient, in: RoundedRectangle(cornerRadius: 7, style: .continuous))
+                    .contentTransition(.numericText(value: session.liveRating ?? 6))
+                    .accessibilityLabel(lang.t("plr.rating"))
+                    .accessibilityValue(Text(verbatim: String(format: "%.1f", session.liveRating ?? 6)))
+                    .accessibilityIdentifier("hud.rating")
+                if !session.lockedOnPitch {
+                    Text(lang.t("plr.hud.offPitch"))
+                        .font(Tokens.body(.caption2, weight: .bold))
+                        .foregroundStyle(Tokens.warmWhite)
+                }
+            }
+            ForEach(session.ratingNotes) { note in
+                HStack(spacing: 4) {
+                    // The sign carries the meaning; the colour only repeats it.
+                    Image(systemName: note.delta >= 0 ? "arrow.up" : "arrow.down")
+                    Text(lang.t("plr.reason.\(note.reason.rawValue)"))
+                    Text(verbatim: String(format: "%+.1f", note.delta))
+                }
+                .font(Tokens.number(.caption2, weight: .bold))
+                .foregroundStyle(note.delta >= 0 ? Tokens.success : Tokens.danger)
+                .transition(reduceMotion ? .opacity : .move(edge: .leading).combined(with: .opacity))
+                .accessibilityElement(children: .combine)
+            }
+            ForEach(Array(session.coachObjectives.enumerated()), id: \.offset) { index, objective in
+                let met = session.objectivesMet.indices.contains(index) && session.objectivesMet[index]
+                HStack(spacing: 4) {
+                    Image(systemName: met ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(met ? Tokens.success : Tokens.warmWhite.opacity(0.6))
+                    Text(lang.t(objective.text))
+                        .foregroundStyle(Tokens.warmWhite.opacity(met ? 1 : 0.8))
+                        .lineLimit(1)
+                }
+                .font(Tokens.body(.caption2, weight: .semibold))
+                .accessibilityElement(children: .combine)
+                .accessibilityValue(lang.t(met ? "plr.objective.met" : "plr.objective.missed"))
+            }
+        }
+        .padding(6)
+        .frame(maxWidth: 250, alignment: .leading)
+        .background(Tokens.ink.opacity(0.72), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .animation(reduceMotion ? nil : Tokens.snappy, value: session.ratingNotes)
+        .animation(reduceMotion ? nil : Tokens.gentle, value: session.liveRating)
+        .allowsHitTesting(false)
+        .accessibilityIdentifier("hud.player")
+    }
+}
+
 struct BannerView: View {
     let banner: MatchBanner
 
