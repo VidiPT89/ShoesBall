@@ -13,13 +13,15 @@ struct RootView: View {
                 }
                 .transition(.opacity)
             } else if let match = model.activeMatch {
-                MatchView(setup: match.setup, model: model, commentator: match.commentator, canAbandon: match.canAbandon,
+                MatchView(match: match, model: model,
                           onFinish: { result in
                               model.activeMatch = nil
+                              model.complete(result, context: match.context, setup: match.setup)
                               match.onFinish(result)
                           },
                           onAbandon: {
                               model.activeMatch = nil
+                              model.clearInterruptedMatch()
                               match.onAbandon()
                           })
                     .id(match.id)
@@ -48,7 +50,7 @@ struct RootView: View {
             var setup = QuickMatchView.setup(world: world, home: world.clubs[0].id, away: world.clubs[1].id, settings: model.settings.data,
                                              side: screen == "watch" ? nil : 0, weather: .clear, time: .night, extraTime: false, seed: 11)
             setup.rules.halfMinutes = 2
-            model.play(setup)
+            model.play(setup, context: .demo)
         case "quickMatch": router.push(.quickMatch)
         case "settings": router.push(.settings)
         case "about": router.push(.about)

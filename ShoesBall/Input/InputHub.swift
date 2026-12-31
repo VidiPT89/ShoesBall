@@ -8,8 +8,8 @@ final class InputHub {
     /// True for one read after the pause control was used on a keyboard or controller.
     private var pauseRequested = false
     private var pauseWasDown = false
+    private var remotePauseWasDown = false
     private let keyboard: KeyboardMonitor
-    private var skillLatch = false
 
     init(keyboard: KeyboardMonitor) {
         self.keyboard = keyboard
@@ -27,16 +27,38 @@ final class InputHub {
         return pauseRequested
     }
 
+    /// One pad per human player. With two players, the first uses the screen or the keyboard and the second
+    /// a game controller; with two controllers connected, each player gets one.
+    func read(settings: SettingsData, players: Int) -> [PadInput] {
+        let pads = GCController.controllers().compactMap(\.extendedGamepad)
+        guard players > 1 else { return [read(settings: settings, gamepads: pads, local: true)] }
+        var out: [PadInput] = []
+        for player in 0..<players {
+            if player == 0 {
+                out.append(read(settings: settings, gamepads: pads.count >= players ? [pads[0]] : [], local: true))
+            } else {
+                let index = pads.count >= players ? player : player - 1
+                out.append(read(settings: settings, gamepads: pads.indices.contains(index) ? [pads[index]] : [], local: false))
+            }
+        }
+        return out
+    }
+
     func read(settings: SettingsData) -> PadInput {
-        var pad = touch
-        func key(_ action: GameAction) -> Bool { keyboard.isDown(settings.key(for: action)) }
+        read(settings: settings, players: 1)[0]
+    }
+
+    private func read(settings: SettingsData, gamepads: [GCExtendedGamepad], local: Bool) -> PadInput {
+        var pad = local ? touch : PadInput()
+        func key(_ action: GameAction) -> Bool { local && keyboard.isDown(settings.key(for: action)) }
+        func arrow(_ name: String) -> Bool { local && keyboard.isDown(name) }
 
         var move = pad.move
         var keyMove = Vec2.zero
-        if key(.up) || keyboard.isDown("up") { keyMove.y += 1 }
-        if key(.down) || keyboard.isDown("down") { keyMove.y -= 1 }
-        if key(.left) || keyboard.isDown("left") { keyMove.x -= 1 }
-        if key(.right) || keyboard.isDown("right") { keyMove.x += 1 }
+        if key(.up) || arrow("up") { keyMove.y += 1 }
+        if key(.down) || arrow("down") { keyMove.y -= 1 }
+        if key(.left) || arrow("left") { keyMove.x -= 1 }
+        if key(.right) || arrow("right") { keyMove.x += 1 }
         if keyMove != .zero { move = keyMove.normalized }
         pad.pass = pad.pass || key(.pass)
         pad.shoot = pad.shoot || key(.shoot)
@@ -48,8 +70,7 @@ final class InputHub {
         pad.callPress = pad.callPress || key(.press)
         var pauseDown = key(.pause)
 
-        for controller in GCController.controllers() {
-            guard let gamepad = controller.extendedGamepad else { continue }
+        for gamepad in gamepads {
             let stick = Vec2(Double(gamepad.leftThumbstick.xAxis.value), Double(gamepad.leftThumbstick.yAxis.value))
             let dpad = Vec2(Double(gamepad.dpad.xAxis.value), Double(gamepad.dpad.yAxis.value))
             if stick.length > 0.18 { move = stick } else if dpad.length > 0.5 { move = dpad.normalized }
@@ -66,13 +87,18 @@ final class InputHub {
             pauseDown = pauseDown || gamepad.buttonMenu.isPressed
         }
 
-        if pauseDown, !pauseWasDown { pauseRequested = true }
-        pauseWasDown = pauseDown
+        if local {
+            if pauseDown, !pauseWasDown { pauseRequested = true }
+            pauseWasDown = pauseDown
+        } else {
+            if pauseDown, !remotePauseWasDown { pauseRequested = true }
+            remotePauseWasDown = pauseDown
+        }
 
         // Sensitivity shapes the stick: above 1 it reaches full pace sooner.
         let length = move.length
         if length > 0.001 {
-            let shaped = min(1, pow(min(1, length), 1 / max(0.3, settings.stickSensitivity)) )
+            let shaped = min(1, pow(min(1, length), 1 / max(0.3, settings.stickSensitivity)))
             move = move.normalized * shaped
         }
         pad.move = move
@@ -80,4 +106,6 @@ final class InputHub {
         pad.slide = pad.through
         return pad
     }
+
+    var controllerCount: Int { GCController.controllers().filter { $0.extendedGamepad != nil }.count }
 }

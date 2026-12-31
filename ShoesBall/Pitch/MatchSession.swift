@@ -86,7 +86,10 @@ final class MatchSession {
     @ObservationIgnored private var lastInput = PadInput()
     @ObservationIgnored private var started = false
 
-    init(setup: MatchSetup, model: AppModel) {
+    /// Called with the match state every time play stops for a restart or a break.
+    @ObservationIgnored var onCheckpoint: ((MatchState) -> Void)?
+
+    init(setup: MatchSetup, model: AppModel, resume: MatchState? = nil) {
         self.setup = setup
         self.settings = model.settings
         self.lang = model.language
@@ -94,7 +97,7 @@ final class MatchSession {
         self.haptics = model.haptics
         self.input = InputHub(keyboard: model.keyboard)
         self.humanTeam = setup.controllers.first?.team
-        let engine = MatchEngine(setup: setup)
+        let engine = resume.map { MatchEngine(state: $0) } ?? MatchEngine(setup: setup)
         self.engine = engine
         strides = Array(repeating: 0, count: engine.state.players.count)
         let look = GroundPainter.Look(home: engine.state.teams[0].kit, away: engine.state.teams[1].kit, stadium: setup.stadium,
@@ -138,8 +141,8 @@ final class MatchSession {
             return replayFrame(dt)
         }
 
-        let pad = input.read(settings: settings.data)
-        lastInput = pad
+        let pads = input.read(settings: settings.data, players: max(1, setup.controllers.count))
+        lastInput = pads[0]
         if !isPaused, result == nil, phase != .halfTime, phase != .periodBreak {
             if let wait = replayPending {
                 replayPending = wait - dt
@@ -153,7 +156,7 @@ final class MatchSession {
             while accumulator >= MatchEngine.dt, steps < 5 {
                 accumulator -= MatchEngine.dt
                 steps += 1
-                step(pad)
+                step(pads)
                 if engine.state.phase == .halfTime || engine.state.phase == .periodBreak || engine.state.phase == .finished { break }
             }
             if steps == 5 { accumulator = 0 }
@@ -171,8 +174,8 @@ final class MatchSession {
         return (frame, overlay)
     }
 
-    private func step(_ pad: PadInput) {
-        let inputs = setup.controllers.isEmpty ? [] : [pad] + Array(repeating: PadInput.idle, count: setup.controllers.count - 1)
+    private func step(_ pads: [PadInput]) {
+        let inputs = setup.controllers.isEmpty ? [] : Array(pads.prefix(setup.controllers.count))
         let events = engine.step(inputs: inputs)
         previous = current
         current = snapshot()
@@ -380,6 +383,7 @@ final class MatchSession {
                 offsideLine = (lineX, 2.2)
                 show(.whistle, lang.t("match.offside"), s.players[player].name, colour: RGB(0xF7F3EA), seconds: 2)
             case .restart(let kind, _):
+                onCheckpoint?(engine.state)
                 if kind == .corner { show(.info, lang.t("match.corner"), "", colour: RGB(0xF7F3EA), seconds: 1.4) }
                 if kind == .penalty, s.shootout == nil { show(.info, lang.t("match.penalty"), "", colour: RGB(0xEF4444), seconds: 2.2) }
             case .whistle(let kind):
@@ -391,6 +395,7 @@ final class MatchSession {
                 show(.info, lang.t("match.injury"), s.players[player].name, colour: RGB(0xEF4444), seconds: 2.4)
                 sheetVersion += 1
             case .halfTime:
+                onCheckpoint?(engine.state)
                 refreshHUD(force: true)
                 audio?.setCrowd(active: false, intensity: 0)
             case .fullTime:

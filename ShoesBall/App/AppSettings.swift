@@ -116,6 +116,9 @@ struct SettingsData: Codable, Equatable {
         reduceFlashes = try c.decodeIfPresent(Bool.self, forKey: .reduceFlashes) ?? d.reduceFlashes
     }
 
+    /// Real minutes per half the game offers.
+    static let halfLengths = [4, 6, 8, 10, 15, 20]
+
     func key(for action: GameAction) -> String {
         keys[action.rawValue] ?? action.defaultKey
     }

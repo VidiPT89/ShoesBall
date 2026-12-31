@@ -14,6 +14,16 @@ struct QuickMatchView: View {
     @State private var time: TimeOfDay = .night
     @State private var knockout = false
     @State private var picking: Int?
+    @State private var awayInAwayKit = false
+    @State private var homeInAwayKit = false
+    @State private var halfMinutes = 6
+    @State private var difficulty: Difficulty = .professional
+    @State private var referee: RefereeProfile = .balanced
+    @State private var injuries = true
+    @State private var offside = true
+    @State private var neutralBoots = false
+    @State private var twoPlayers = false
+    @State private var loaded = false
 
     var body: some View {
         ScreenScaffold(title: lang.t("menu.quickMatch"), trailing: {
@@ -38,6 +48,28 @@ struct QuickMatchView: View {
                                 ChoiceBar(options: [(Optional(0), lang.t("quick.side.home")), (Optional(1), lang.t("quick.side.away")), (Optional<Int>.none, lang.t("quick.side.watch"))],
                                           selection: $side, identifier: "quick.side")
                             }
+                            if side != nil {
+                                Divider().overlay(Tokens.stroke)
+                                SettingRow(title: lang.t("quick.twoPlayers"), detail: lang.t("quick.twoPlayers.detail")) {
+                                    Toggle("", isOn: $twoPlayers).labelsHidden().tint(Tokens.orange).accessibilityLabel(lang.t("quick.twoPlayers"))
+                                }
+                            }
+                            Divider().overlay(Tokens.stroke)
+                            SettingRow(title: lang.t("settings.halfLength")) {
+                                ChoiceBar(options: SettingsData.halfLengths.map { ($0, lang.t("settings.minutes", $0)) }, selection: $halfMinutes)
+                            }
+                            Divider().overlay(Tokens.stroke)
+                            SettingRow(title: lang.t("settings.difficulty")) {
+                                Picker("", selection: $difficulty) {
+                                    ForEach(Difficulty.allCases, id: \.self) { Text(lang.t("difficulty.\($0.rawValue)")).tag($0) }
+                                }
+                                .labelsHidden()
+                                .accessibilityLabel(lang.t("settings.difficulty"))
+                            }
+                            Divider().overlay(Tokens.stroke)
+                            SettingRow(title: lang.t("quick.referee"), detail: lang.t("quick.referee.detail")) {
+                                ChoiceBar(options: RefereeProfile.allCases.map { ($0, lang.t("referee." + $0.rawValue)) }, selection: $referee)
+                            }
                             Divider().overlay(Tokens.stroke)
                             SettingRow(title: lang.t("quick.weather")) {
                                 ChoiceBar(options: Weather.allCases.map { ($0, lang.t("weather." + $0.rawValue)) }, selection: $weather)
@@ -50,10 +82,29 @@ struct QuickMatchView: View {
                             SettingRow(title: lang.t("quick.knockout"), detail: lang.t("quick.knockout.detail")) {
                                 Toggle("", isOn: $knockout).labelsHidden().tint(Tokens.orange).accessibilityLabel(lang.t("quick.knockout"))
                             }
+                            Divider().overlay(Tokens.stroke)
+                            SettingRow(title: lang.t("quick.offside")) {
+                                Toggle("", isOn: $offside).labelsHidden().tint(Tokens.orange).accessibilityLabel(lang.t("quick.offside"))
+                            }
+                            Divider().overlay(Tokens.stroke)
+                            SettingRow(title: lang.t("quick.injuries")) {
+                                Toggle("", isOn: $injuries).labelsHidden().tint(Tokens.orange).accessibilityLabel(lang.t("quick.injuries"))
+                            }
+                            Divider().overlay(Tokens.stroke)
+                            SettingRow(title: lang.t("quick.neutralBoots"), detail: lang.t("quick.neutralBoots.detail")) {
+                                Toggle("", isOn: $neutralBoots).labelsHidden().tint(Tokens.orange).accessibilityLabel(lang.t("quick.neutralBoots"))
+                            }
                         }
                     }
                 }
-                .onAppear { if home < 0 { reset(world) } }
+                .onAppear {
+                    if home < 0 { reset(world) }
+                    if !loaded {
+                        loaded = true
+                        halfMinutes = settings.data.halfMinutes
+                        difficulty = settings.data.difficulty
+                    }
+                }
                 .onChange(of: national) { _, _ in reset(world) }
                 .sheet(item: Binding(get: { picking.map(PickerTarget.init) }, set: { picking = $0?.team })) { target in
                     TeamPicker(world: world, national: national, selected: target.team == 0 ? home : away) { id in
@@ -92,7 +143,8 @@ struct QuickMatchView: View {
 
     private func teamCard(_ world: World, team: Int) -> some View {
         let id = team == 0 ? home : away
-        let info = TeamInfo(world: world, id: id, national: national)
+        var info = TeamInfo(world: world, id: id, national: national)
+        if !national, team == 0 ? homeInAwayKit : awayInAwayKit, let club = world.club(id) { info.kit = club.awayKit }
         return Button {
             model.audio.play(.uiTap)
             picking = team
@@ -128,14 +180,49 @@ struct QuickMatchView: View {
         }
         .buttonStyle(TileButtonStyle())
         .accessibilityIdentifier(team == 0 ? "quick.home" : "quick.away")
+        .overlay(alignment: .topTrailing) {
+            if !national {
+                Button {
+                    model.audio.play(.uiToggle)
+                    if team == 0 { homeInAwayKit.toggle() } else { awayInAwayKit.toggle() }
+                } label: {
+                    Label(lang.t((team == 0 ? homeInAwayKit : awayInAwayKit) ? "quick.kit.away" : "quick.kit.home"), systemImage: "tshirt.fill")
+                        .font(Tokens.body(.caption, weight: .semibold))
+                        .foregroundStyle(Tokens.text)
+                        .padding(.horizontal, 10)
+                        .frame(minHeight: 32)
+                        .background(Tokens.surfaceStrong, in: Capsule())
+                        .contentShape(Capsule())
+                }
+                .buttonStyle(.plain)
+                .padding(8)
+            }
+        }
     }
 
     private func start() {
         guard let world = model.world else { return }
         model.audio.play(.uiConfirm)
-        let setup = QuickMatchView.setup(world: world, home: home, away: away, national: national, settings: settings.data, side: side,
+        var setup = QuickMatchView.setup(world: world, home: home, away: away, national: national, settings: settings.data, side: side,
                                          weather: weather, time: time, extraTime: knockout, seed: UInt64.random(in: 1...UInt64.max / 2))
-        model.play(setup)
+        setup.rules.halfMinutes = halfMinutes
+        setup.rules.injuries = injuries
+        setup.rules.offside = offside
+        setup.rules.neutralBoots = neutralBoots
+        setup.difficulty = difficulty
+        setup.referee = referee
+        if !national {
+            if homeInAwayKit, let club = world.club(home) { setup.home.kit = club.awayKit }
+            if awayInAwayKit, let club = world.club(away) { setup.away.kit = club.awayKit }
+            setup.home.keeperKit = World.keeperKit(avoiding: setup.home.kit)
+            setup.away.keeperKit = World.keeperKit(avoiding: setup.away.kit)
+        }
+        if twoPlayers, let side, let first = setup.controllers.first {
+            var second = first
+            second.team = 1 - side
+            setup.controllers.append(second)
+        }
+        model.play(setup, context: .quick)
     }
 
     /// Builds a friendly between two clubs or two national teams.

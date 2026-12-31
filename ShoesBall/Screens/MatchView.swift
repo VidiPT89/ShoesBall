@@ -16,12 +16,13 @@ struct MatchView: View {
     @State private var showControls = false
     @State private var confirmQuit = false
 
-    init(setup: MatchSetup, model: AppModel, commentator: Commentator? = nil, canAbandon: Bool = true,
-         onFinish: @escaping (MatchResult) -> Void, onAbandon: @escaping () -> Void) {
-        let made = MatchSession(setup: setup, model: model)
-        made.commentary = commentator
+    init(match: ActiveMatch, model: AppModel, onFinish: @escaping (MatchResult) -> Void, onAbandon: @escaping () -> Void) {
+        let made = MatchSession(setup: match.setup, model: model, resume: match.resume)
+        made.commentary = match.commentator
+        let context = match.context
+        made.onCheckpoint = { [weak model] state in model?.checkpoint(state, context: context) }
         _session = State(initialValue: made)
-        self.canAbandon = canAbandon
+        self.canAbandon = match.canAbandon
         self.onFinish = onFinish
         self.onAbandon = onAbandon
     }

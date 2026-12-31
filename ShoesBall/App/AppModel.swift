@@ -90,15 +90,62 @@ final class AppModel {
             return World.generate()
         }.value
         world = made
+        loadInterruptedMatch()
         haptics.prepare()
         isReady = true
     }
 
-    func play(_ setup: MatchSetup, canAbandon: Bool = true, commentator: Commentator? = nil,
+    /// A match that was left at a stoppage and can be picked up again.
+    private(set) var interruptedMatch: SavedMatch?
+
+    private var interruptedMatchURL: URL { storage.appendingPathComponent("match.json") }
+
+    func play(_ setup: MatchSetup, context: MatchContext, canAbandon: Bool = true,
               onFinish: @escaping (MatchResult) -> Void = { _ in }, onAbandon: @escaping () -> Void = {}) {
-        activeMatch = ActiveMatch(setup: setup, canAbandon: canAbandon, commentator: commentator ?? MatchCommentator(lang: language, seed: setup.seed),
-                                  onFinish: onFinish, onAbandon: onAbandon)
+        activeMatch = ActiveMatch(setup: setup, context: context, resume: nil, canAbandon: canAbandon,
+                                  commentator: MatchCommentator(lang: language, seed: setup.seed), onFinish: onFinish, onAbandon: onAbandon)
     }
+
+    /// Carries on with the match that was interrupted.
+    func resumeInterruptedMatch() {
+        guard let saved = interruptedMatch else { return }
+        activeMatch = ActiveMatch(setup: saved.state.setup, context: saved.context, resume: saved.state, canAbandon: saved.context.canAbandon,
+                                  commentator: MatchCommentator(lang: language, seed: saved.state.setup.seed), onFinish: { _ in }, onAbandon: {})
+    }
+
+    /// Called by the match at every stoppage, so that closing the app loses at most the current passage of play.
+    func checkpoint(_ state: MatchState, context: MatchContext) {
+        guard context.isResumable else { return }
+        let saved = SavedMatch(context: context, state: state)
+        interruptedMatch = saved
+        let url = interruptedMatchURL
+        Task.detached(priority: .utility) {
+            if let data = try? JSONEncoder().encode(saved) { try? data.write(to: url, options: .atomic) }
+        }
+    }
+
+    func clearInterruptedMatch() {
+        interruptedMatch = nil
+        try? FileManager.default.removeItem(at: interruptedMatchURL)
+    }
+
+    private func loadInterruptedMatch() {
+        guard let data = try? Data(contentsOf: interruptedMatchURL) else { return }
+        // A snapshot from an older version that no longer decodes is simply dropped: it is only a convenience.
+        if let saved = try? JSONDecoder().decode(SavedMatch.self, from: data), saved.state.phase != .finished {
+            interruptedMatch = saved
+        } else {
+            try? FileManager.default.removeItem(at: interruptedMatchURL)
+        }
+    }
+
+    /// Every finished match comes through here, whichever mode it belonged to.
+    func complete(_ result: MatchResult, context: MatchContext, setup: MatchSetup) {
+        clearInterruptedMatch()
+        completion.handle(result, context: context, setup: setup, model: self)
+    }
+
+    @ObservationIgnored lazy var completion = MatchCompletion()
 
     func applySettings() {
         let data = settings.data
@@ -111,8 +158,43 @@ final class AppModel {
 struct ActiveMatch: Identifiable {
     let id = UUID()
     var setup: MatchSetup
+    var context: MatchContext
+    /// Set when the match continues from a saved stoppage.
+    var resume: MatchState?
     var canAbandon: Bool
     var commentator: Commentator?
     var onFinish: (MatchResult) -> Void
     var onAbandon: () -> Void
+}
+
+/// What a match is being played for. Stored with an interrupted match so that its result still counts.
+enum MatchContext: Codable, Hashable {
+    case quick
+    case competition
+    case manager(slot: Int)
+    case player(slot: Int)
+    case daily(year: Int, month: Int, day: Int)
+    case shootout
+    case trial
+    case demo
+
+    /// Leaving a career fixture is not allowed: the calendar needs a result.
+    var canAbandon: Bool {
+        switch self {
+        case .manager, .player, .competition: return false
+        default: return true
+        }
+    }
+
+    var isResumable: Bool {
+        switch self {
+        case .trial, .demo: return false
+        default: return true
+        }
+    }
+}
+
+struct SavedMatch: Codable {
+    var context: MatchContext
+    var state: MatchState
 }

@@ -61,6 +61,7 @@
 		CED681134EB27A6253675809 /* Projection.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFC2194DB0C50BB220680DBC /* Projection.swift */; };
 		CF90DBA496A50E9D88E07B7F /* Engine+Players.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20048DA4C6F6DFEA6215977D /* Engine+Players.swift */; };
 		DB9FCF00099C73D0C4165AF2 /* SeasonRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2C6ED84AA0FEF3800626EA19 /* SeasonRunner.swift */; };
+		DC2D21CD9155FEBC66A7F7A0 /* MatchCompletion.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3489FBF6C6D7E47A3C42498B /* MatchCompletion.swift */; };
 		E49792FF46AE2C343BF8D647 /* MatchSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B0FBE7204AE76D4885A903B /* MatchSession.swift */; };
 		EF880E9B003454564F0E5BF6 /* Squads.swift in Sources */ = {isa = PBXBuildFile; fileRef = 636896344E50C95380B4269B /* Squads.swift */; };
 		F0E49CA8A80628FCA1ED65C2 /* KeeperAI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C2327A32E86EFDC5BB8CA3A /* KeeperAI.swift */; };
@@ -98,6 +99,7 @@
 		2405326F4E02E8C30B057BE6 /* TouchControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchControls.swift; sourceTree = "<group>"; };
 		2C6ED84AA0FEF3800626EA19 /* SeasonRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasonRunner.swift; sourceTree = "<group>"; };
 		32C413CE3170FF19142974C0 /* Tokens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tokens.swift; sourceTree = "<group>"; };
+		3489FBF6C6D7E47A3C42498B /* MatchCompletion.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchCompletion.swift; sourceTree = "<group>"; };
 		366E01D735494EB854C1293E /* PlayerFactory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerFactory.swift; sourceTree = "<group>"; };
 		385B78C0BC9CEF121CBE198D /* PlayerNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerNode.swift; sourceTree = "<group>"; };
 		3B0FBE7204AE76D4885A903B /* MatchSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchSession.swift; sourceTree = "<group>"; };
@@ -357,6 +359,7 @@
 				018DE1184460EB678511C513 /* AppSettings.swift */,
 				B77392B6C63EB6D6430C7422 /* Credits.swift */,
 				D28F2F1E5640CD691AADEBDD /* LanguageManager.swift */,
+				3489FBF6C6D7E47A3C42498B /* MatchCompletion.swift */,
 				EB19CB660177A4F9B2BEF76D /* Router.swift */,
 				0B3E7B56E948771855AF7F82 /* ShoesBallApp.swift */,
 			);
@@ -484,6 +487,7 @@
 				ACAC04CBC102B2EA5D03760D /* LanguageManager.swift in Sources */,
 				60B7243321550156E9DA9E1F /* MainMenuView.swift in Sources */,
 				72FE23946F031A77A1098292 /* MatchCommentator.swift in Sources */,
+				DC2D21CD9155FEBC66A7F7A0 /* MatchCompletion.swift in Sources */,
 				86BDD63ABD88BB37D4411B43 /* MatchEngine.swift in Sources */,
 				531A510BB891E98F97C56185 /* MatchHUD.swift in Sources */,
 				E49792FF46AE2C343BF8D647 /* MatchSession.swift in Sources */,
