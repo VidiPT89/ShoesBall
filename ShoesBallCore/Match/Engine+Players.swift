@@ -236,10 +236,10 @@ extension MatchEngine {
                 state.players[weaker].vel *= 0.55
                 state.players[stronger].vel *= 0.85
                 emit(.collision(a: i, b: j, force: closing))
-                // Charging a player who is nowhere near the ball is a foul.
-                let ballFar = ballXY.distance(to: state.players[weaker].pos) > 3.0
-                if closing > 6.2, ballFar, state.restartImmunity <= 0 {
-                    let severity = 0.3 + (closing - 6.2) * 0.07 + state.random.double(0, 0.12)
+                // Flattening a player who is nowhere near the ball is a foul, when the referee sees it.
+                let ballFar = ballXY.distance(to: state.players[weaker].pos) > 4.0
+                if closing > 8.5, ballFar, state.restartImmunity <= 0, state.random.chance(0.12) {
+                    let severity = 0.4 + (closing - 8.5) * 0.06 + state.random.double(0, 0.12)
                     judgeContact(by: stronger, on: weaker, severity: severity, wonBall: false)
                 } else if closing > 6.5 {
                     begin(.stumble, for: weaker, duration: 0.35)
@@ -255,6 +255,9 @@ extension MatchEngine {
         let aim = point ?? ballXY
         var dir = (aim - state.players[i].pos).normalized
         if dir == .zero { dir = Vec2(angle: state.players[i].facing) }
+        // Timing a tackle is a skill: poorer tacklers lunge a little off line.
+        let skill = Double(state.players[i].attributes.tackling) / 99 * (1 + state.players[i].effects.tackling)
+        dir = dir.rotated(by: state.random.gaussian() * lerp(0.42, 0.1, clamp(skill, 0, 1)))
         begin(sliding ? .slide : .tackle, for: i, duration: sliding ? 0.78 : 0.4, direction: dir)
         state.players[i].stats.tackles += 1
         state.teams[state.players[i].team].stats.tackles += 1
@@ -268,12 +271,18 @@ extension MatchEngine {
         let (ballDistance, _) = distanceToSegment(ball.pos.xy, p.pos, foot)
         let ballReachable = ball.pos.z < (sliding ? 0.45 : 0.7)
         let skill = Double(p.attributes.tackling) / 99 * (1 + p.effects.tackling)
-        let window = (sliding ? 0.5 : 0.42) + skill * 0.22
+        let window = (sliding ? 0.32 : 0.2) + skill * 0.1
 
         // Did the lunge find the ball?
         var wonBall = false
         if ballReachable, ballDistance < window {
             wonBall = true
+            // A carrier with his body in the way cannot be tackled through.
+            if let o = state.owner, state.players[o].team != p.team {
+                let body = state.players[o].pos
+                let (blocked, t) = distanceToSegment(body, p.pos, ball.pos.xy)
+                if blocked < 0.3, t > 0.1, t < 0.92 { wonBall = false }
+            }
         }
 
         // Did it find a man?
@@ -283,7 +292,7 @@ extension MatchEngine {
             let q = state.players[j]
             if q.action == .down { continue }
             let (d, _) = distanceToSegment(q.pos, p.pos, foot)
-            if d < 0.5, d < victimDistance {
+            if d < 0.44, d < victimDistance {
                 victim = j
                 victimDistance = d
             }
@@ -318,7 +327,7 @@ extension MatchEngine {
         let q = state.players[v]
         let closing = max(0, (p.vel - q.vel).dot(p.actionDirection))
         let fromBehind = max(0, Vec2(angle: q.facing).dot(p.actionDirection))
-        var severity = (sliding ? 0.36 : 0.2)
+        var severity = (sliding ? 0.34 : 0.21)
         severity += closing / 12 * 0.3
         severity += fromBehind * (sliding ? 0.34 : 0.2)
         severity += Double(p.attributes.aggression) / 99 * 0.06

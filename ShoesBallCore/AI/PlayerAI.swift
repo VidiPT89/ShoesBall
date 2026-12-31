@@ -87,16 +87,15 @@ extension MatchEngine {
         let reach = distance
         let tackling = Double(p.attributes.tackling) / 99
         // The moment to go in is when the ball is off his foot and within reach.
-        if reach < 1.55 {
-            let open = unlerp(0.45, 1.3, gap)
-            let facingUs = max(0, Vec2(angle: carrier.facing).dot((p.pos - carrier.pos).normalized))
-            var urge = 0.1 + open * 0.5 + tackling * 0.2 + (reach < 1.0 ? 0.25 : 0)
+        if reach < 1.45 {
+            let open = unlerp(0.6, 1.4, gap)
+            var urge = open * 0.75 + tackling * 0.12 + (reach < 0.9 ? 0.2 : 0)
             urge *= aggression
-            urge -= facingUs * 0.05
-            if carrier.action == .shield { urge *= 0.35 }
-            if state.random.chance(clamp(urge, 0, 0.95) * 0.35) {
+            if carrier.action == .shield { urge *= 0.3 }
+            if carrier.action == .skill { urge *= 0.5 }
+            if state.random.chance(clamp(urge, 0, 0.95) * 2.4 * MatchEngine.dt) {
                 startTackle(i, sliding: false)
-                state.players[i].reactionTimer = level.reaction * 2.2
+                state.players[i].reactionTimer = level.reaction * 3 + 0.35
                 return
             }
         } else if reach < 3.4, reach > 1.9 {
@@ -104,7 +103,7 @@ extension MatchEngine {
             let nearGoal = relX(ball, team: team) < -22
             let losing = (carrier.vel.length > p.vel.length + 0.4) && goalSide.dot((p.pos - carrier.pos).normalized) < 0.2
             let aggressive = Double(p.attributes.aggression) / 99
-            if nearGoal, losing, state.random.chance(0.02 + aggressive * 0.05) {
+            if nearGoal, losing, state.random.chance((0.25 + aggressive * 0.6) * MatchEngine.dt) {
                 startTackle(i, sliding: true, towards: ball + carrier.vel * 0.25)
                 state.players[i].reactionTimer = level.reaction * 3
             }
@@ -126,6 +125,7 @@ extension MatchEngine {
         let nearest = nearestOpponent(to: p.pos, team: team)
         let pressured = (nearest?.1 ?? 10) < 2.6
 
+        steerCarrier(i)
         if p.intent != nil { return }
         // A point-blank chance is taken without a second thought.
         let xgNow = shotChance(from: ball, team: team)
@@ -144,20 +144,23 @@ extension MatchEngine {
         // Shot.
         var shotScore = -1.0
         if goalDistance < 33, relX(ball, team: team) > 14 {
-            shotScore = xgNow * 1.0 - (1 - xgNow) * 0.025 + (xgNow > 0.1 ? 0.06 : 0) + noise()
+            shotScore = xgNow * 1.6 + (xgNow > 0.04 ? 0.1 : 0) + noise()
             if state.teams[team].requestKind == .shot, state.teams[team].requestTimer > 0 { shotScore += 0.1 }
-            if goalDistance > 24 { shotScore -= 0.05 }
+            if goalDistance > 25 { shotScore -= 0.04 }
         }
 
         // Pass.
-        let option = bestPass(for: i, minDistance: 3.5, maxDistance: 58, allowLob: true, forRestart: false)
+        // Going long is for when he is being closed down in his own half, or for teams told to play direct.
+        let mayGoLong = (pressured && relX(ball, team: team) < 5) || tactic.tempo >= 75
+        let option = bestPass(for: i, minDistance: 3.5, maxDistance: 58, allowLob: mayGoLong, forRestart: false)
         var passScore = -1.0
         if let o = option {
             passScore = o.score + noise()
             // Quick, direct teams value ground gained; patient ones value the safe ball.
             let gain = relX(o.point, team: team) - relX(ball, team: team)
-            passScore += gain * 0.0012 * Double(tactic.tempo) / 50
-            if pressured { passScore += 0.03 }
+            passScore += gain * 0.004 * Double(tactic.tempo) / 50
+            let closing = nearest?.1 ?? 10
+            passScore += 0.05 * unlerp(6, 2, closing)
         }
 
         // Carry it.
@@ -186,13 +189,13 @@ extension MatchEngine {
         dribbleScore -= (here * 0.08)
 
         // Under real pressure near our own goal: get rid.
-        if pressured, relX(ball, team: team) < -30, passScore < 0.02 {
+        if pressured, relX(ball, team: team) < -34, passScore < 0.0 {
             let out = Vec2(d, ball.y >= 0 ? 0.55 : -0.55).normalized
             requestKick(i, KickIntent(kind: .clearance, direction: out, power: 0.8))
             return
         }
 
-        if shotScore >= passScore, shotScore >= dribbleScore, shotScore > 0.035 {
+        if shotScore >= passScore, shotScore >= dribbleScore, shotScore > 0.12 {
             requestKick(i, aiShot(i))
             return
         }
@@ -206,19 +209,36 @@ extension MatchEngine {
         }
 
         // Dribble: sprint into open grass, keep it tighter with a defender close.
-        state.players[i].target = Pitch.clampInside(ball + dribbleDir * 9, margin: -1)
         var effort = dribbleSpace > 8 ? 0.95 : (dribbleSpace > 4 ? 0.78 : 0.6)
         if relX(ball, team: team) < -25, !pressured { effort = min(effort, 0.7) }
-        state.players[i].effort = effort
-        state.players[i].faceTarget = nil
+        state.players[i].carry = dribbleDir * effort
+        steerCarrier(i)
 
         // Better players try something when a defender squares up.
         if let (j, dist) = nearest, dist < 2.3, dist > 1.1, state.players[i].action == .none,
-           state.random.chance(0.05 + dribbling * 0.1 * quality) {
+           state.random.chance(0.02 + dribbling * 0.05 * quality) {
             let away = (p.pos - state.players[j].pos).normalized
             let side = dribbleDir.cross(away) >= 0 ? 1.0 : -1.0
             performSkill(i, direction: dribbleDir.rotated(by: side * 0.9))
         }
+    }
+
+    /// Keeps the carrier on the ball: he runs where he wants to take it, but goes to meet it when it is off his foot.
+    private mutating func steerCarrier(_ i: Int) {
+        let p = state.players[i]
+        let ball = ballXY
+        let carry = p.carry
+        if p.pos.distance(to: ball) > 0.72 {
+            state.players[i].target = ball + state.ball.vel.xy * 0.12
+            state.players[i].effort = max(carry.length, 0.62)
+        } else if carry.length > 0.05 {
+            state.players[i].target = Pitch.clampInside(p.pos + carry.normalized * 9, margin: -0.5)
+            state.players[i].effort = carry.length
+        } else {
+            state.players[i].target = p.pos
+            state.players[i].effort = 0
+        }
+        state.players[i].faceTarget = nil
     }
 
     /// Distance along a direction before an opponent could step in.
@@ -332,14 +352,15 @@ extension MatchEngine {
                 consider(PassOption(receiver: j, kind: kind, point: q.pos, safety: safe, value: value,
                                     score: safe * value - (1 - safe) * lossCost))
 
-                if allowLob, safe < 0.55, dist > 17 {
+                if allowLob, safe < 0.3, dist > 20 {
+                    // Going long is a gamble: it is only worth it when the ground route is shut.
                     let inBox = Pitch.isInPenaltyArea(q.pos, goalSide: d)
                     let crossing = attackingThird && abs(origin.y) > 13 && inBox
-                    var lofted = lerp(0.42, 0.8, longSkill) * (0.5 + 0.5 * unlerp(1.0, 4.5, space))
-                    lofted *= 1 - unlerp(35, 60, dist) * 0.3
-                    let v = value + (crossing ? 0.05 : 0)
+                    var lofted = lerp(0.26, 0.6, longSkill) * (0.45 + 0.55 * unlerp(1.0, 5.0, space))
+                    lofted *= 1 - unlerp(35, 60, dist) * 0.35
+                    let v = value + (crossing ? 0.06 : -0.015)
                     consider(PassOption(receiver: j, kind: crossing ? .cross : .lob, point: q.pos, safety: lofted, value: v,
-                                        score: lofted * v - (1 - lofted) * lossCost * 0.8))
+                                        score: lofted * v - (1 - lofted) * lossCost))
                 }
             }
 
@@ -357,7 +378,7 @@ extension MatchEngine {
                     if across < 1.0 + t * 1.5, t < 0.9 { rival = min(rival, 0) }
                 }
                 let ballTime = origin.distance(to: point) / 13
-                if runner < rival - 0.1, runner < ballTime + 1.3 {
+                if runner < rival - 0.3, runner < ballTime + 1.3, origin.distance(to: point) < 34 {
                     let safe = lerp(0.4, 0.74, (shortSkill + vision) / 2) * unlerp(0, 0.9, rival - runner)
                     let v = zoneValue(point, team: team) + 0.06 + (request == j ? 0.15 : 0)
                     consider(PassOption(receiver: j, kind: .through, point: point, safety: safe, value: v,

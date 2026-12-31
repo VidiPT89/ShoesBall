@@ -261,6 +261,8 @@ struct MatchPlayer: Codable, Hashable {
     var charge = 0.0
     var charging: KickKind?
     var touchCooldown = 0.0
+    /// Direction the player wants to take the ball in, scaled by effort (0 = stand on it).
+    var carry = Vec2.zero
 
     // AI
     var role: AIRole = .hold

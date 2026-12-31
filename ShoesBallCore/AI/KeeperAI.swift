@@ -169,7 +169,7 @@ extension MatchEngine {
         }
         if intent == nil, release {
             let counter = state.teams[team].tactic.tempo > 65
-            if let o = bestPass(for: k, minDistance: 9, maxDistance: counter ? 55 : 38, allowLob: true, forRestart: true), o.safety > 0.5 {
+            if let o = bestPass(for: k, minDistance: 9, maxDistance: counter ? 50 : 32, allowLob: counter, forRestart: true), o.safety > 0.4 {
                 intent = KickIntent(kind: o.kind == .pass ? .pass : .goalKick, direction: (o.point - p.pos).normalized,
                                     power: o.kind == .pass ? 0.45 : 0.8, targetIndex: o.receiver, targetPoint: o.kind == .pass ? nil : o.point)
             } else {
@@ -242,7 +242,10 @@ extension MatchEngine {
                 let away = -(ownGoal(team).x > 0 ? 1.0 : -1.0)
                 let control = lerp(0.5, 1.0, handling)
                 var out = Vec2(away * state.random.double(0.25, 0.8), side * state.random.double(0.5, 1.0) * control).normalized
-                if state.random.chance((1 - handling) * 0.3) {
+                if diving, abs(ball.pos.y) > 2.3, state.random.chance(0.6) {
+                    // Turned round the post for a corner.
+                    out = Vec2(-away * state.random.double(0.15, 0.3), (ball.pos.y > 0 ? 1 : -1)).normalized
+                } else if state.random.chance((1 - handling) * 0.3) {
                     // A poor parry drops it in front of goal.
                     out = Vec2(away, state.random.double(-0.3, 0.3)).normalized
                 }

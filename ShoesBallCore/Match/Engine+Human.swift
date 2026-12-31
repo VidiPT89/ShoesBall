@@ -172,6 +172,7 @@ extension MatchEngine {
             }
             var effort = move == .zero ? 0 : (sprint ? 1.0 : min(1, move.length) * 0.72)
             var dir = move == .zero ? Vec2.zero : move.normalized
+            state.players[i].carry = dir * effort
 
             if hasBall, distance > 0.7 {
                 // The ball is out of his feet: he has to go and meet it before it does what he wants.

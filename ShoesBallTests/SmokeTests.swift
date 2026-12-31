@@ -9,7 +9,7 @@ final class SmokeTests: XCTestCase {
     func testProbeMatches() {
         var totals = TeamMatchStats()
         var goals = 0
-        let n = 6
+        let n = 16
         for seed in 1...n {
             var engine = MatchEngine(setup: TestSquads.match(seed: UInt64(seed)))
             let start = Date()
@@ -22,7 +22,7 @@ final class SmokeTests: XCTestCase {
                 totals.offsides += s.offsides; totals.yellowCards += s.yellowCards; totals.redCards += s.redCards
                 totals.saves += s.saves; totals.tackles += s.tackles; totals.xg += s.xg
             }
-            print("seed \(seed): \(r.homeGoals)-\(r.awayGoals) shots \(r.homeStats.shots)/\(r.awayStats.shots) poss \(Int(r.possession(of: 0) * 100))% ticks \(engine.state.tick) in \(String(format: "%.1f", Date().timeIntervalSince(start)))s")
+            if seed <= 4 { print("seed \(seed): \(r.homeGoals)-\(r.awayGoals) shots \(r.homeStats.shots)/\(r.awayStats.shots) poss \(Int(r.possession(of: 0) * 100))% ticks \(engine.state.tick) in \(String(format: "%.1f", Date().timeIntervalSince(start)))s") }
         }
         let m = Double(n)
         print(String(format: "AVG per match: goals %.2f shots %.1f onT %.1f xg %.2f passes %.0f (%.0f%%) fouls %.1f corners %.1f offs %.1f yel %.1f red %.2f saves %.1f tackles %.0f",

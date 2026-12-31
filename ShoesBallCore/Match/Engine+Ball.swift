@@ -171,8 +171,7 @@ extension MatchEngine {
     /// The carrier pushes the ball ahead of himself. How far depends on his speed and his dribbling.
     private mutating func dribbleTouch(_ i: Int) {
         let p = state.players[i]
-        let to = p.target - p.pos
-        let wantsToMove = to.length > 0.3 && p.effort > 0.05
+        let wantsToMove = p.carry.length > 0.05
 
         if p.action == .shield {
             // Keep the ball on the far side of the nearest opponent.
@@ -198,18 +197,19 @@ extension MatchEngine {
             return
         }
 
-        let dir = to.normalized
+        let dir = p.carry.normalized
         let maxSpeed = topSpeed(i)
-        let wanted = maxSpeed * clamp(p.effort, 0, 1)
-        let fraction = clamp(wanted / 9.2, 0, 1)
+        let wanted = maxSpeed * clamp(p.carry.length, 0, 1)
         let dribbling = Double(p.attributes.dribbling) / 99 * (1 + p.effects.dribbling)
+        // The touch is sized for the speed he is actually moving at: small while getting going, long at full tilt.
+        let along = max(p.vel.dot(dir), 0)
+        let pace = max(along, wanted * 0.4)
+        let fraction = clamp(pace / 9.2, 0, 1)
         var lead = lerp(0.4, 2.2, fraction * fraction) * (1.3 - 0.6 * dribbling)
-        // A sharp change of direction is a shorter, slower touch.
         let turning = p.vel.length > 1 ? max(0, 1 - p.vel.normalized.dot(dir)) : 0
         lead *= 1 - 0.45 * min(1, turning)
         if p.action == .skill { lead *= 0.6 }
-        let carry = max(p.vel.dot(dir), wanted * (0.55 - 0.25 * min(1, turning)))
-        let speed = carry + (2 * weather.rollingDeceleration * lead).squareRoot()
+        let speed = pace + (2 * weather.rollingDeceleration * lead).squareRoot()
         // Tired or clumsy feet do not always send it exactly where intended.
         let wobble = (1 - dribbling) * 0.09 * (1 + fatigue(i)) * fraction
         let actual = dir.rotated(by: state.random.gaussian() * wobble)
@@ -227,13 +227,22 @@ extension MatchEngine {
         let relative = ball.vel.xy - p.vel
         let relSpeed = relative.length + abs(ball.vel.z) * 0.4
 
-        // Up in the air at head height: it is a header.
+        // Up in the air at head height: head it when there is a reason to, otherwise bring it down.
         if ball.pos.z > 1.3 {
-            let intent = p.intent ?? headerIntent(i)
-            state.players[i].intent = intent
-            if p.action != .jump { begin(.jump, for: i, duration: 0.42) }
-            state.players[i].intent = intent
-            strike(i)
+            if let intent = p.intent ?? headerIntent(i) {
+                state.players[i].intent = intent
+                if p.action != .jump { begin(.jump, for: i, duration: 0.42) }
+                state.players[i].intent = intent
+                strike(i)
+                return
+            }
+            let touch = Double(p.attributes.firstTouch) / 99 * (1 + p.effects.firstTouch)
+            let spill = (1 - touch * 0.8) * min(relSpeed, 20) * 0.16
+            let loose = Vec2(angle: state.random.double(0, 2 * .pi), length: spill)
+            state.ball.vel = Vec3(p.vel * 0.9 + loose, -1.5)
+            state.ball.spin = 0
+            state.players[i].touchCooldown = 0.3
+            touched(by: i, controlled: true)
             return
         }
 
@@ -255,8 +264,17 @@ extension MatchEngine {
 
         let difficulty = unlerp(4, limit * 1.2, relSpeed)
         let error = difficulty * (1 - touch * 0.8) * (1 + fatigue(i) * 0.6)
-        let to = p.target - p.pos
-        var dir = to.length > 0.5 && p.effort > 0.1 ? to.normalized : Vec2(angle: p.facing)
+        // The first touch goes where the stick asks, or for the AI away from the nearest opponent and upfield.
+        var dir: Vec2
+        if isHuman(i) {
+            dir = p.carry.length > 0.1 ? p.carry.normalized : Vec2(angle: p.facing)
+        } else {
+            var away = Vec2.zero
+            if let (j, d) = nearestOpponent(to: p.pos, team: p.team), d < 6 {
+                away = (p.pos - state.players[j].pos).normalized
+            }
+            dir = (Vec2(direction(p.team), 0) * 0.6 + away * 0.8).normalized
+        }
         if dir == .zero { dir = Vec2(direction(p.team), 0) }
         let loose = relative.normalized.rotated(by: state.random.double(-0.9, 0.9)) * (relSpeed * error * 0.4)
         let base = dir * (p.vel.length * 0.9 + 1.4)
@@ -284,7 +302,12 @@ extension MatchEngine {
         state.players[i].charging = nil
         let p = state.players[i]
         let d = p.pos.distance(to: ballXY)
-        let reachable = intent.kind == .header ? (d < 1.0 && state.ball.pos.z < 2.7) : (d < 1.4 && state.ball.pos.z < 1.4)
+        let reachable: Bool
+        switch intent.kind {
+        case .header: reachable = d < 1.0 && state.ball.pos.z < 2.7
+        case .throwIn: reachable = d < 1.4 && state.ball.pos.z < 2.4
+        default: reachable = d < 1.4 && state.ball.pos.z < 1.4
+        }
         guard reachable else { return }
 
         let wasRestart = state.firstTouchAfterRestart
@@ -435,7 +458,7 @@ extension MatchEngine {
                 receiver = r
                 let q = state.players[r]
                 let d0 = q.pos.distance(to: origin)
-                let v0 = clamp(BallPhysics.groundSpeed(forDistance: d0, arrivalSpeed: 7 + 4 * intent.power, weather: weather), 8, 19)
+                let v0 = clamp(BallPhysics.groundSpeed(forDistance: d0, arrivalSpeed: 9.5 + 4 * intent.power, weather: weather), 9, 19)
                 aim = q.pos + q.vel * (d0 / v0 * 0.85)
             } else if let point = intent.targetPoint {
                 aim = point
@@ -445,7 +468,7 @@ extension MatchEngine {
             if intent.kind == .lowCross {
                 speed = 17
             } else {
-                speed = clamp(BallPhysics.groundSpeed(forDistance: dist, arrivalSpeed: 7 + 4 * intent.power, weather: weather), 8, 19 + 2 * intent.power)
+                speed = clamp(BallPhysics.groundSpeed(forDistance: dist, arrivalSpeed: 9.5 + 4 * intent.power, weather: weather), 9, 19 + 2 * intent.power)
             }
             if intent.kind == .throwIn { speed = min(speed, 12) }
             var dir = (aim - origin).normalized
@@ -605,8 +628,8 @@ extension MatchEngine {
         return point
     }
 
-    /// What a player does with a ball arriving at head height when nobody told him.
-    func headerIntent(_ i: Int) -> KickIntent {
+    /// What a player does with a ball arriving at head height when nobody told him. Nil means he takes it down.
+    func headerIntent(_ i: Int) -> KickIntent? {
         let p = state.players[i]
         let team = p.team
         let goal = targetGoal(team)
@@ -619,12 +642,14 @@ extension MatchEngine {
             intent.height = 1
             return intent
         }
-        if relX(p.pos, team: team) < -22 {
-            // Defending: get it away.
+        let challenger = nearestOpponent(to: p.pos, team: team)?.1 ?? 20
+        if relX(p.pos, team: team) < -26, challenger < 6 {
+            // Defending with company: get it away.
             let out = Vec2(direction(team), p.pos.y >= 0 ? 0.6 : -0.6).normalized
             return KickIntent(kind: .header, direction: out, power: 0.8)
         }
-        // Otherwise nod it to the nearest free team-mate ahead.
+        guard challenger < 2.2 else { return nil }
+        // Contested: nod it to the nearest free team-mate.
         var best: Int?
         var bestScore = -1e9
         for j in onPitch(team) where j != i && state.players[j].slot != 0 {

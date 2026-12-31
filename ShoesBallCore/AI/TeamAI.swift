@@ -18,8 +18,8 @@ extension MatchEngine {
         var back: Double
         var stretch: Double
         if inPossession {
-            back = ballRel - 31 + depth * 0.12 + mentality * 3
-            stretch = 43 + mentality * 1.5
+            back = ballRel - 27 + depth * 0.12 + mentality * 3
+            stretch = 46 + mentality * 1.5
             if phase == .counter { stretch += 6 }
             if phase == .buildUp { back -= 3 }
             back = clamp(back, -39, 12)
@@ -131,7 +131,7 @@ extension MatchEngine {
         } else {
             let pressing = Double(t.tactic.pressing) * setup.difficultyFor(team: team, engine: self).pressAggression
             let chasing = state.score(team) < state.score(1 - team) && state.period == .secondHalf && state.clock > 25 * 60
-            if t.phaseTime < 4, pressing > 45 {
+            if t.phaseTime < 3.5, pressing > 62 {
                 phase = .transition
             } else if (pressing > 66 || chasing), ballRel > -8 {
                 phase = .highPress
@@ -178,7 +178,7 @@ extension MatchEngine {
                 .sorted { state.players[$0].pos.distance(to: focus) < state.players[$1].pos.distance(to: focus) }
             var wanted = 1
             let ballRel = relX(ball, team: team)
-            if phase == .highPress || phase == .transition || ballRel < -27 { wanted = 2 }
+            if phase == .highPress || ballRel < -30 { wanted = 2 }
             if state.teams[team].extraPress > 0 { wanted = 2 }
             // A human defender does the pressing himself unless he is far from it.
             let humans = ranked.filter { isHuman($0) && setup.controllers[controller(of: $0) ?? 0].lockedPlayerID == nil }
@@ -228,7 +228,7 @@ extension MatchEngine {
                 // Forwards look to run in behind when the ball is where it can be played to them.
                 if attacker, p.runTimer <= 0, ownerMine, ballRel > -22, myRel > ballRel - 4, myRel < offside + 1.5,
                    offside - myRel < 9, tactic.instruction(for: p.slot) != .holdPosition {
-                    let urge = phase == .counter ? 0.3 : 0.11 + Double(tactic.tempo) * 0.001
+                    let urge = phase == .counter ? 0.4 : 0.16 + Double(tactic.tempo) * 0.0015
                     if state.random.chance(urge) { p.runTimer = state.random.double(1.6, 2.6) }
                 }
 
@@ -256,8 +256,10 @@ extension MatchEngine {
                     var rel = relX(home, team: team)
                     rel = min(rel, offside - margin)
                     target = Vec2(rel * d, home.y)
-                    effort = p.pos.distance(to: target) > 10 ? 0.8 : 0.55
-                    if phase == .counter, slotInfo.position.line != .defence { effort = 0.95 }
+                    let gap = p.pos.distance(to: target)
+                    effort = gap > 12 ? 1 : (gap > 6 ? 0.85 : 0.55)
+                    if slotInfo.position.line == .defence { effort = min(effort, 0.8) }
+                    if phase == .counter, slotInfo.position.line != .defence { effort = max(effort, 0.95) }
                 }
             } else {
                 // Defending: hold the shape, lean towards the nearest opponent in the zone.
