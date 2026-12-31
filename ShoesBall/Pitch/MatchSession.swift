@@ -34,6 +34,8 @@ final class MatchSession {
     private(set) var shootoutMarks: [[Bool]] = [[], []]
     private(set) var result: MatchResult?
     private(set) var advantage = false
+    /// Set while a practice drill is running instead of a match.
+    private(set) var drill: DrillStatus?
     /// Changes whenever something on the team sheet does, so open sheets refresh.
     private(set) var sheetVersion = 0
     var isPaused = false {
@@ -42,6 +44,23 @@ final class MatchSession {
             input.reset()
             audio?.setCrowd(active: !isPaused, intensity: 0.2)
         }
+    }
+
+    /// What the practice HUD shows.
+    struct DrillStatus: Equatable {
+        var kind: PracticeKind
+        var score = 0
+        var attempt = 1
+        var attempts = 0
+        var timeLeft = 0.0
+        var lastOutcome: PracticeOutcome?
+        var lastPoints = 0
+        /// Counts scoring moments, so the HUD can animate each one.
+        var feedback = 0
+        var step: PracticeTutorialStep?
+        var stepProgress = 0.0
+        var completedSteps: [PracticeTutorialStep] = []
+        var finished = false
     }
 
     struct RadarDot: Equatable {
@@ -57,6 +76,7 @@ final class MatchSession {
     @ObservationIgnored let input: InputHub
     @ObservationIgnored let scene: PitchScene
     @ObservationIgnored private(set) var engine: MatchEngine
+    @ObservationIgnored private var practice: PracticeEngine?
     @ObservationIgnored private let settings: AppSettings
     @ObservationIgnored private let lang: LanguageManager
     @ObservationIgnored weak var audio: AudioDirector?
@@ -89,16 +109,26 @@ final class MatchSession {
     /// Called with the match state every time play stops for a restart or a break.
     @ObservationIgnored var onCheckpoint: ((MatchState) -> Void)?
 
-    init(setup: MatchSetup, model: AppModel, resume: MatchState? = nil) {
+    /// A practice drill, drawn and controlled like a match.
+    convenience init(practice: PracticeEngine, model: AppModel) {
+        self.init(setup: practice.match.setup, model: model, practice: practice)
+    }
+
+    init(setup: MatchSetup, model: AppModel, resume: MatchState? = nil, practice: PracticeEngine? = nil) {
         self.setup = setup
+        self.practice = practice
         self.settings = model.settings
         self.lang = model.language
         self.audio = model.audio
         self.haptics = model.haptics
         self.input = InputHub(keyboard: model.keyboard)
         self.humanTeam = setup.controllers.first?.team
-        let engine = resume.map { MatchEngine(state: $0) } ?? MatchEngine(setup: setup)
+        let engine = practice?.match ?? resume.map { MatchEngine(state: $0) } ?? MatchEngine(setup: setup)
         self.engine = engine
+        if let practice {
+            drill = DrillStatus(kind: practice.kind, attempts: practice.attempts, timeLeft: practice.timeLeft,
+                                step: practice.prompt?.step)
+        }
         strides = Array(repeating: 0, count: engine.state.players.count)
         let look = GroundPainter.Look(home: engine.state.teams[0].kit, away: engine.state.teams[1].kit, stadium: setup.stadium,
                                       weather: setup.weather, time: setup.timeOfDay, seed: setup.seed)
@@ -176,7 +206,12 @@ final class MatchSession {
 
     private func step(_ pads: [PadInput]) {
         let inputs = setup.controllers.isEmpty ? [] : Array(pads.prefix(setup.controllers.count))
-        let events = engine.step(inputs: inputs)
+        let events: [MatchEvent]
+        if practice != nil {
+            events = stepPractice(pads[0])
+        } else {
+            events = engine.step(inputs: inputs)
+        }
         previous = current
         current = snapshot()
         if engine.state.tick % 2 == 0 {
@@ -188,6 +223,49 @@ final class MatchSession {
         }
         if !events.isEmpty { handle(events) }
         audio?.setCrowd(active: true, intensity: engine.state.danger)
+    }
+
+    /// One step of a drill: the wrapped match moves on, and the drill's own events update the practice HUD.
+    private func stepPractice(_ pad: PadInput) -> [MatchEvent] {
+        guard var running = practice, !running.isFinished else { return [] }
+        let happened = running.step(input: pad)
+        practice = running
+        engine = running.match
+        var status = drill ?? DrillStatus(kind: running.kind)
+        var matchEvents: [MatchEvent] = []
+        for event in happened {
+            switch event {
+            case .match(let inner): matchEvents.append(inner)
+            case .scored(let points, _, let outcome):
+                status.lastOutcome = outcome
+                status.lastPoints = points
+                status.feedback += 1
+                audio?.play(.uiConfirm)
+                haptics?.play(.selection)
+            case .penalty(let points, let outcome):
+                status.lastOutcome = outcome
+                status.lastPoints = -points
+                status.feedback += 1
+            case .missed(let outcome):
+                status.lastOutcome = outcome
+                status.lastPoints = 0
+                status.feedback += 1
+            case .stepCompleted(let step):
+                status.completedSteps.append(step)
+                audio?.play(.uiConfirm)
+                haptics?.play(.selection)
+            case .attemptStarted, .finished:
+                break
+            }
+        }
+        status.score = running.score
+        status.attempt = running.attempt
+        status.timeLeft = running.timeLeft
+        status.step = running.prompt?.step
+        status.stepProgress = running.prompt?.progress ?? 0
+        status.finished = running.isFinished
+        if status != drill { drill = status }
+        return matchEvents
     }
 
     private func snapshot() -> RenderFrame {
@@ -216,6 +294,7 @@ final class MatchSession {
         overlay.ballSpeed = s.ball.speed
         overlay.trail = trail
         overlay.offsideLineX = offsideLine?.x
+        if let practice { overlay.targets = practice.targets }
         for (c, index) in s.controlled.enumerated() where index >= 0 && s.players.indices.contains(index) {
             let p = s.players[index]
             let colour = c == 0 ? RGB(0xFCBB00) : RGB(0x38BDF8)
@@ -356,7 +435,7 @@ final class MatchSession {
                 haptics?.play(.goal)
                 scene.flashScreen()
                 scene.shakeCamera(0.8)
-                if settings.data.replays { replayPending = 2.4 }
+                if settings.data.replays, practice == nil { replayPending = 2.4 }
             case .shot:
                 break
             case .save(let keeper, _, _):

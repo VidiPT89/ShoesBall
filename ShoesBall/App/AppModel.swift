@@ -49,6 +49,8 @@ final class AppModel {
     @ObservationIgnored private var baseWorld: World?
     /// The match being played right now, shown over everything else.
     var activeMatch: ActiveMatch?
+    /// A practice drill being played right now, shown over everything else like a match.
+    var activePractice: ActivePractice?
     let router = Router()
     let competitions: CompetitionStore
     let profile: ProfileStore
@@ -130,6 +132,15 @@ final class AppModel {
                                   commentator: MatchCommentator(lang: language, seed: setup.seed), onFinish: onFinish, onAbandon: onAbandon)
     }
 
+    /// Starts a drill of the training centre with a footballer of the user's choice, or a stock one.
+    func practise(_ kind: PracticeKind, player: Player? = nil, team: MatchTeamSetup? = nil, onFinish: @escaping (Int) -> Void) {
+        guard let world else { return }
+        let side = team ?? world.matchTeam(for: world.clubs[0].id)
+        // A forward by default: most drills are about what happens around the opposition's goal.
+        guard let chosen = player ?? side.starters.last ?? side.starters.first else { return }
+        activePractice = ActivePractice(kind: kind, player: chosen, team: side, onFinish: onFinish)
+    }
+
     /// Carries on with the match that was interrupted.
     func resumeInterruptedMatch() {
         guard let saved = interruptedMatch else { return }
@@ -181,6 +192,13 @@ final class AppModel {
                 self?.resumeInterruptedMatch()
             })
         }
+        // Somebody who has never played is pointed at the tutorial before anything else.
+        if interruptedMatch == nil, profile.profile.tutorialSteps.isEmpty, profile.profile.stats.matches == 0 {
+            items.append(ContinueItem(id: "tutorial", icon: "graduationcap.fill", title: language.t("practice.tutorial"),
+                                      detail: language.t("menu.tutorial.detail")) { [weak self] in
+                self?.startTutorial()
+            })
+        }
         if let running = competitions.current, !running.competition.isFinished {
             items.append(ContinueItem(id: "competition", icon: "trophy.fill", title: language.t("menu.continue.competition"),
                                       detail: running.competition.name) { [weak self] in
@@ -196,6 +214,16 @@ final class AppModel {
         haptics.enabled = data.haptics
         audio.setVolumes(music: data.musicVolume, crowd: data.crowdVolume, effects: data.effectsVolume)
     }
+}
+
+struct ActivePractice: Identifiable {
+    let id = UUID()
+    var kind: PracticeKind
+    /// The footballer doing the drill and the squad his helpers come from.
+    var player: Player
+    var team: MatchTeamSetup
+    /// Called with the final score when the drill was played to the end.
+    var onFinish: (Int) -> Void
 }
 
 struct ActiveMatch: Identifiable {

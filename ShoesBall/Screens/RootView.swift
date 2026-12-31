@@ -32,6 +32,10 @@ struct RootView: View {
                           } : nil)
                     .id(match.id)
                     .transition(.opacity)
+            } else if let practice = model.activePractice {
+                PracticeView(practice: practice, model: model)
+                    .id(practice.id)
+                    .transition(.opacity)
             } else if !model.isReady {
                 ProgressView()
                     .controlSize(.large)
@@ -42,7 +46,7 @@ struct RootView: View {
             }
         }
         .overlay(alignment: .top) {
-            if !model.showSplash, model.activeMatch == nil, let toast = model.profile.toasts.first {
+            if !model.showSplash, model.activeMatch == nil, model.activePractice == nil, let toast = model.profile.toasts.first {
                 ToastView(toast: toast)
                     .id(toast.id)
                     .transition(.move(edge: .top).combined(with: .opacity))
@@ -66,6 +70,10 @@ struct RootView: View {
     private func openRequestedScreen() {
         guard let screen = model.options.screen, let world = model.world else { return }
         switch screen {
+        case "tutorial":
+            model.startTutorial()
+        case let name where name.hasPrefix("drill."):
+            if let drill = Challenges.drill(String(name.dropFirst(6))) { model.startDrill(drill) }
         case "match", "watch":
             var setup = QuickMatchView.setup(world: world, home: world.clubs[0].id, away: world.clubs[1].id, settings: model.settings.data,
                                              side: screen == "watch" ? nil : 0, weather: .clear, time: .night, extraTime: false, seed: 11)
@@ -89,6 +97,8 @@ struct RootView: View {
             case .quickMatch: QuickMatchView()
             case .shootout: QuickMatchView(shootoutOnly: true)
             case .competitions: CompetitionsView()
+            case .training: TrainingCentreView()
+            case .daily: DailyChallengeView()
             case .settings: SettingsView()
             case .about: AboutView()
             default: MainMenuView()

@@ -23,6 +23,8 @@ struct SceneOverlay {
     var snapCamera = false
     var trail: RGB?
     var ballSpeed = 0.0
+    /// Zones, gates and goal targets of a practice drill.
+    var targets: [PracticeTarget] = []
 }
 
 struct SceneOptions: Equatable {
@@ -59,6 +61,8 @@ final class PitchScene: SKScene {
     private let aimLine = SKShapeNode()
     private let reticle = SKSpriteNode(texture: Textures.ring)
     private let offsideLine = SKShapeNode()
+    private let targetLayer = SKNode()
+    private var drawnTargets: [PracticeTarget] = []
     private var nets: [SKShapeNode] = []
     private let flash = SKSpriteNode(color: .white, size: CGSize(width: 10, height: 10))
     private var lastTime: TimeInterval = 0
@@ -106,6 +110,8 @@ final class PitchScene: SKScene {
         offsideLine.zPosition = -50
         offsideLine.isHidden = true
         world.addChild(offsideLine)
+        targetLayer.zPosition = -40
+        world.addChild(targetLayer)
 
         receiverRing.colorBlendFactor = 1
         receiverRing.color = PlatformColor(hex: 0xF7F3EA)
@@ -403,6 +409,7 @@ final class PitchScene: SKScene {
     }
 
     private func draw(_ frame: RenderFrame, _ overlay: SceneOverlay, dt: Double) {
+        drawTargets(overlay.targets)
         for (i, node) in playerNodes.enumerated() {
             guard frame.players.indices.contains(i), frame.players[i].onPitch else {
                 node.isHidden = true
@@ -530,6 +537,58 @@ final class PitchScene: SKScene {
             offsideLine.isHidden = false
         } else {
             offsideLine.isHidden = true
+        }
+    }
+
+    /// Redraws the practice targets, but only when one of them changed.
+    private func drawTargets(_ targets: [PracticeTarget]) {
+        guard targets != drawnTargets else { return }
+        drawnTargets = targets
+        targetLayer.removeAllChildren()
+        for target in targets {
+            let live = PlatformColor(hex: 0xFCBB00, alpha: 1)
+            let done = PlatformColor(hex: 0x22C55E, alpha: 1)
+            let missed = PlatformColor(hex: 0xEF4444, alpha: 1)
+            let colour = target.isHit ? done : (target.isMissed ? missed : live)
+            let path = CGMutablePath()
+            let shape = SKShapeNode()
+            switch target.kind {
+            case .zone, .area, .marker:
+                // A circle on the grass, flattened by the camera angle.
+                let centre = Projection.point(target.position)
+                let rx = CGFloat(target.radius) * Projection.ppm, ry = rx * Projection.tilt
+                path.addEllipse(in: CGRect(x: centre.x - rx, y: centre.y - ry, width: rx * 2, height: ry * 2))
+                shape.fillColor = colour.withAlphaComponent(target.kind == .area ? 0.05 : 0.16)
+                shape.lineWidth = target.kind == .area ? 1.5 : 3
+            case .gate:
+                for post in [target.posts.0, target.posts.1] {
+                    let base = Projection.point(post)
+                    path.move(to: CGPoint(x: base.x - 5, y: base.y))
+                    path.addLine(to: CGPoint(x: base.x, y: base.y + 13))
+                    path.addLine(to: CGPoint(x: base.x + 5, y: base.y))
+                    path.closeSubpath()
+                }
+                shape.fillColor = colour
+                shape.lineWidth = 1
+            case .goalZone:
+                // An upright rectangle in the goal mouth.
+                let low = Projection.point(Vec2(target.position.x, target.position.y - target.radius), height: target.height - target.rise)
+                let high = Projection.point(Vec2(target.position.x, target.position.y + target.radius), height: target.height + target.rise)
+                let lowTop = Projection.point(Vec2(target.position.x, target.position.y - target.radius), height: target.height + target.rise)
+                let highBottom = Projection.point(Vec2(target.position.x, target.position.y + target.radius), height: target.height - target.rise)
+                path.move(to: low)
+                path.addLine(to: lowTop)
+                path.addLine(to: high)
+                path.addLine(to: highBottom)
+                path.closeSubpath()
+                shape.fillColor = colour.withAlphaComponent(0.22)
+                shape.lineWidth = 2
+                shape.zPosition = 9000
+            }
+            shape.path = path
+            shape.strokeColor = colour.withAlphaComponent(target.isActive || target.isHit || target.isMissed ? 0.95 : 0.4)
+            shape.alpha = target.isActive || target.isHit || target.isMissed ? 1 : 0.55
+            targetLayer.addChild(shape)
         }
     }
 

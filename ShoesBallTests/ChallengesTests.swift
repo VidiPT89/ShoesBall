@@ -241,22 +241,10 @@ final class ChallengesTests: XCTestCase {
         XCTAssertEqual(Challenges.genericMedal(for: 90), .gold)
     }
 
-    func testTutorialStepsAndConditions() {
-        XCTAssertEqual(Tutorial.steps.map(\.id), ["move", "sprint", "pass", "throughBall", "shoot", "tackle", "switchPlayer"])
-        var progress = TutorialProgress()
-        XCTAssertTrue(Tutorial.steps.allSatisfy { !$0.condition.isMet(by: progress) })
-        progress.distance = 40
-        progress.sprintSeconds = 4
-        progress.passesCompleted = 5
-        progress.throughBallsCompleted = 2
-        progress.shotsOnTarget = 3
-        progress.tacklesWon = 2
-        progress.switches = 3
-        XCTAssertTrue(Tutorial.steps.allSatisfy { $0.condition.isMet(by: progress) })
-        progress.passesCompleted = 4
-        XCTAssertFalse(TutorialCondition.completePasses(5).isMet(by: progress))
+    func testTutorialTeachesEveryStepThePracticeEnginePlays() {
+        XCTAssertEqual(Tutorial.steps.map(\.id), PracticeTutorialStep.allCases.map(\.rawValue))
         XCTAssertEqual(Tutorial.nextStep(after: []), 0)
-        XCTAssertEqual(Tutorial.nextStep(after: ["move", "sprint"]), 2)
+        XCTAssertEqual(Tutorial.nextStep(after: ["move"]), 1)
         XCTAssertNil(Tutorial.nextStep(after: Set(Tutorial.steps.map(\.id))))
     }
 

@@ -313,45 +313,9 @@ struct Drill: Codable, Hashable, Identifiable {
 
 // MARK: - Tutorial
 
-/// What the player has to do for a tutorial step to count, in terms the match layer can measure.
-enum TutorialCondition: Codable, Hashable {
-    case moveDistance(metres: Double)
-    case sprint(seconds: Double)
-    case completePasses(Int)
-    case completeThroughBalls(Int)
-    case shotsOnTarget(Int)
-    case winTackles(Int)
-    case switchPlayer(Int)
-}
-
-/// What the match layer has counted since the current step began.
-struct TutorialProgress: Codable, Hashable {
-    var distance = 0.0
-    var sprintSeconds = 0.0
-    var passesCompleted = 0
-    var throughBallsCompleted = 0
-    var shotsOnTarget = 0
-    var tacklesWon = 0
-    var switches = 0
-}
-
-extension TutorialCondition {
-    func isMet(by progress: TutorialProgress) -> Bool {
-        switch self {
-        case .moveDistance(let metres): return progress.distance >= metres
-        case .sprint(let seconds): return progress.sprintSeconds >= seconds
-        case .completePasses(let n): return progress.passesCompleted >= n
-        case .completeThroughBalls(let n): return progress.throughBallsCompleted >= n
-        case .shotsOnTarget(let n): return progress.shotsOnTarget >= n
-        case .winTackles(let n): return progress.tacklesWon >= n
-        case .switchPlayer(let n): return progress.switches >= n
-        }
-    }
-}
-
+/// One lesson of the playable tutorial. The practice engine decides when it has been done.
 struct TutorialStep: Codable, Hashable, Identifiable {
     var id: String
-    var condition: TutorialCondition
 
     var titleKey: String { "ch.tutorial.\(id)" }
     var instructionKey: String { "ch.tutorial.\(id).body" }
@@ -359,15 +323,7 @@ struct TutorialStep: Codable, Hashable, Identifiable {
 
 enum Tutorial {
     /// In the order they are taught: each step builds on the one before.
-    static let steps: [TutorialStep] = [
-        TutorialStep(id: "move", condition: .moveDistance(metres: 40)),
-        TutorialStep(id: "sprint", condition: .sprint(seconds: 4)),
-        TutorialStep(id: "pass", condition: .completePasses(5)),
-        TutorialStep(id: "throughBall", condition: .completeThroughBalls(2)),
-        TutorialStep(id: "shoot", condition: .shotsOnTarget(3)),
-        TutorialStep(id: "tackle", condition: .winTackles(2)),
-        TutorialStep(id: "switchPlayer", condition: .switchPlayer(3)),
-    ]
+    static let steps: [TutorialStep] = PracticeTutorialStep.allCases.map { TutorialStep(id: $0.rawValue) }
 
     /// Index of the first step still to be done, or nil when the tutorial is complete.
     static func nextStep(after completed: Set<String>) -> Int? {

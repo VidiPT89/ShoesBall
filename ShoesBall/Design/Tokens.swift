@@ -45,6 +45,9 @@ enum Tokens {
     static let crowdDot = Color(light: 0xFFFDF8, dark: 0xFCBB00)
     static let floodlight = Color(light: 0xFFFFFF, dark: 0xFFF4D6)
 
+    static let medalBronze = Color(hex: 0xC27A3E)
+    static let medalSilver = Color(hex: 0xC3CBD6)
+
     static let brandGradient = LinearGradient(colors: [burnt, orange, amber], startPoint: .bottomLeading, endPoint: .topTrailing)
 
     // MARK: - Metrics
