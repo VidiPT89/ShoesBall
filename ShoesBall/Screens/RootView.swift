@@ -12,13 +12,48 @@ struct RootView: View {
                     withAnimation(Tokens.gentle) { model.showSplash = false }
                 }
                 .transition(.opacity)
+            } else if let match = model.activeMatch {
+                MatchView(setup: match.setup, model: model, commentator: match.commentator, canAbandon: match.canAbandon,
+                          onFinish: { result in
+                              model.activeMatch = nil
+                              match.onFinish(result)
+                          },
+                          onAbandon: {
+                              model.activeMatch = nil
+                              match.onAbandon()
+                          })
+                    .id(match.id)
+                    .transition(.opacity)
+            } else if !model.isReady {
+                ProgressView()
+                    .controlSize(.large)
+                    .tint(Tokens.orange)
             } else {
                 screens
                     .transition(.opacity)
             }
         }
         .environment(router)
-        .task { await model.bootstrap() }
+        .task {
+            await model.bootstrap()
+            openRequestedScreen()
+        }
+    }
+
+    /// Lets tests and the screenshot script start on a given screen.
+    private func openRequestedScreen() {
+        guard let screen = model.options.screen, let world = model.world else { return }
+        switch screen {
+        case "match", "watch":
+            var setup = QuickMatchView.setup(world: world, home: world.clubs[0].id, away: world.clubs[1].id, settings: model.settings.data,
+                                             side: screen == "watch" ? nil : 0, weather: .clear, time: .night, extraTime: false, seed: 11)
+            setup.rules.halfMinutes = 2
+            model.play(setup)
+        case "quickMatch": router.push(.quickMatch)
+        case "settings": router.push(.settings)
+        case "about": router.push(.about)
+        default: break
+        }
     }
 
     @ViewBuilder
@@ -27,6 +62,8 @@ struct RootView: View {
             switch router.current {
             case nil:
                 MainMenuView()
+            case .quickMatch:
+                QuickMatchView()
             case .settings:
                 SettingsView()
             case .about:

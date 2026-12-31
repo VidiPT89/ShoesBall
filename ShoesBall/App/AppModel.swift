@@ -43,6 +43,10 @@ final class AppModel {
 
     var showSplash: Bool
     var isReady = false
+    /// The invented football world: nations, leagues, clubs and players. The same on every device.
+    private(set) var world: World?
+    /// The match being played right now, shown over everything else.
+    var activeMatch: ActiveMatch?
 
     init(options: LaunchOptions = .parse()) {
         self.options = options
@@ -78,14 +82,21 @@ final class AppModel {
         let audio = self.audio
         let data = settings.data
         let muted = options.uiTesting
-        await Task.detached(priority: .userInitiated) {
+        let made = await Task.detached(priority: .userInitiated) { () -> World in
             if !muted {
                 audio.setVolumes(music: data.musicVolume, crowd: data.crowdVolume, effects: data.effectsVolume)
                 audio.start()
             }
+            return World.generate()
         }.value
+        world = made
         haptics.prepare()
         isReady = true
+    }
+
+    func play(_ setup: MatchSetup, canAbandon: Bool = true, commentator: Commentator? = nil,
+              onFinish: @escaping (MatchResult) -> Void = { _ in }, onAbandon: @escaping () -> Void = {}) {
+        activeMatch = ActiveMatch(setup: setup, canAbandon: canAbandon, commentator: commentator, onFinish: onFinish, onAbandon: onAbandon)
     }
 
     func applySettings() {
@@ -94,4 +105,13 @@ final class AppModel {
         haptics.enabled = data.haptics
         audio.setVolumes(music: data.musicVolume, crowd: data.crowdVolume, effects: data.effectsVolume)
     }
+}
+
+struct ActiveMatch: Identifiable {
+    let id = UUID()
+    var setup: MatchSetup
+    var canAbandon: Bool
+    var commentator: Commentator?
+    var onFinish: (MatchResult) -> Void
+    var onAbandon: () -> Void
 }

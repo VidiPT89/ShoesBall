@@ -2,6 +2,7 @@ import Foundation
 import Observation
 
 enum Route: Hashable {
+    case quickMatch
     case settings
     case about
 }

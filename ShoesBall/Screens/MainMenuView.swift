@@ -13,6 +13,7 @@ struct MainMenuView: View {
 
     private var entries: [MenuEntry] {
         [
+            MenuEntry(id: "quickMatch", icon: "sportscourt.fill") { router.push(.quickMatch) },
             MenuEntry(id: "settings", icon: "gearshape.fill") { router.push(.settings) },
             MenuEntry(id: "about", icon: "info.circle.fill") { router.push(.about) },
         ]
