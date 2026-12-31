@@ -49,6 +49,8 @@ final class AppModel {
     var activeMatch: ActiveMatch?
     let router = Router()
     let competitions: CompetitionStore
+    /// Career saves: three slots per kind, written atomically with a backup of the previous one.
+    let saves: SaveStore
 
     init(options: LaunchOptions = .parse()) {
         self.options = options
@@ -70,6 +72,7 @@ final class AppModel {
         try? FileManager.default.createDirectory(at: storage, withIntermediateDirectories: true)
 
         competitions = CompetitionStore(folder: storage)
+        saves = SaveStore(directory: storage.appendingPathComponent("saves", isDirectory: true), currentVersion: 1)
         settings = AppSettings(defaults: defaults)
         if let forced = options.language { settings.data.language = forced }
         if let forced = options.appearance { settings.data.appearance = forced }
