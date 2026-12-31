@@ -128,13 +128,14 @@ struct Scouting: Codable, Hashable {
 extension ManagerCareer {
     // MARK: Staff
 
-    func makeScout() -> Scout {
+    mutating func makeScout() -> Scout {
         // Scouts are named from the pools of the club's country; the draw depends only on the seed and their number.
         var rng = SeededRandom(seed: seed ^ 0x5C0_07).fork(UInt64(scouting.nextID))
         var names = NameGenerator()
         let nation = Nations.all[club.league % Nations.count]
         let name = names.next(nation: nation, rng: &rng)
-        return Scout(id: scouting.nextID, firstName: name.first, lastName: name.last, ability: rng.int(1...3))
+        scouting.nextID += 1
+        return Scout(id: scouting.nextID - 1, firstName: name.first, lastName: name.last, ability: rng.int(1...3))
     }
 
     /// What taking on one more scout costs today.
@@ -146,7 +147,6 @@ extension ManagerCareer {
         guard status == .employed, scouting.scouts.count < Scouting.maximumScouts, club.balance >= scoutHiringCost else { return nil }
         let cost = scoutHiringCost
         let scout = makeScout()
-        scouting.nextID += 1
         scouting.scouts.append(scout)
         world.updateClub(clubID) { $0.balance -= cost }
         return scout

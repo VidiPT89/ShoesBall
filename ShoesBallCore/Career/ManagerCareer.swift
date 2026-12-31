@@ -191,7 +191,8 @@ struct ManagerCareer: Codable {
         // The clubs and players are the same in every career; the seed decides how the seasons unfold.
         world.seed = seed
         var career = ManagerCareer(managerName: managerName, clubID: clubID, seed: seed, world: world)
-        career.scouting.scouts = [career.makeScout()]
+        let scout = career.makeScout()
+        career.scouting.scouts = [scout]
         career.settleIntoClub()
         career.post(.board, title: "mc.inbox.welcome.title", body: "mc.inbox.welcome.body", [career.club.name, managerName])
         return career
@@ -230,7 +231,8 @@ struct ManagerCareer: Codable {
         ManagerCareer.buildSquad(clubID: weakest.id, world: &world, rng: &rng)
 
         var career = ManagerCareer(managerName: managerName, clubID: weakest.id, seed: seed, world: world)
-        career.scouting.scouts = [career.makeScout()]
+        let scout = career.makeScout()
+        career.scouting.scouts = [scout]
         career.settleIntoClub()
         career.post(.board, title: "mc.inbox.welcome.title", body: "mc.inbox.welcome.body", [clubName, managerName])
         return career
@@ -411,8 +413,9 @@ struct ManagerCareer: Codable {
         return SeasonRunner.simulate(item, world: copy.world, season: season)
     }
 
-    /// True when this score at the final whistle leaves the pending knockout tie level:
-    /// the match has to go on to extra time and, if needed, penalties before it can be recorded.
+    /// True when this score leaves the pending knockout tie level, on the day or over two legs.
+    /// The match set-up carries the first leg's score, so the engine plays extra time and penalties
+    /// by itself; this is for a result that comes from somewhere else.
     func pendingFixtureNeedsExtraTime(homeGoals: Int, awayGoals: Int) -> Bool {
         guard let item = pendingFixture, let competition = season.competition(item.slot) else { return false }
         return competition.needsExtraTime(item.fixture, homeGoals: homeGoals, awayGoals: awayGoals)
