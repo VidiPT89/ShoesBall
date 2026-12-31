@@ -133,8 +133,25 @@ struct DailyChallenge: Codable, Hashable {
     }
 
     static func make(for date: DailyDate, world: World) -> DailyChallenge {
-        let kind = DailyChallenge.kind(for: date)
-        var rng = SeededRandom(seed: seed(for: date))
+        make(kind: DailyChallenge.kind(for: date), seed: seed(for: date), date: date, world: world)
+    }
+
+    /// The same scenario every time, whatever the day: the classic version of a kind, there to be mastered.
+    static func classic(_ kind: DailyScenarioKind, world: World) -> DailyChallenge {
+        make(kind: kind, seed: stableHash("classic-scenario-\(kind.rawValue)"), date: DailyDate(year: 2026, month: 1, day: 1), world: world)
+    }
+
+    /// Stars a classic scenario is worth when beaten on a difficulty: harder opposition, more stars.
+    static func stars(for difficulty: Difficulty) -> Int {
+        switch difficulty {
+        case .beginner, .amateur: return 1
+        case .professional: return 2
+        case .worldClass, .legend: return 3
+        }
+    }
+
+    private static func make(kind: DailyScenarioKind, seed: UInt64, date: DailyDate, world: World) -> DailyChallenge {
+        var rng = SeededRandom(seed: seed)
         let clubs = world.clubs.sorted { $0.id < $1.id }
         let byReputation = clubs.sorted { ($0.reputation, $0.id) < ($1.reputation, $1.id) }
 

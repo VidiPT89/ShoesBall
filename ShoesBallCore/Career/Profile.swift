@@ -236,6 +236,8 @@ struct Profile: Codable {
     var drillBest: [String: Int]
     var tutorialSteps: [String]
     var lastDaily: DailyDate?
+    /// Best stars earned in each classic scenario, by kind.
+    var scenarioStars: [String: Int] = [:]
     var dailyStreak: Int
     var bestDailyStreak: Int
 
@@ -271,6 +273,7 @@ struct Profile: Codable {
         drillBest = c.lenient(.drillBest, or: [:])
         tutorialSteps = c.lenient(.tutorialSteps, or: [])
         lastDaily = c.lenient(.lastDaily, or: nil)
+        scenarioStars = c.lenient(.scenarioStars, or: [:])
         dailyStreak = c.lenient(.dailyStreak, or: 0)
         bestDailyStreak = c.lenient(.bestDailyStreak, or: 0)
     }
@@ -361,6 +364,16 @@ struct Profile: Codable {
     mutating func completeTutorialStep(_ id: String, date: Date = Date()) -> ProfileUpdate {
         guard Tutorial.steps.contains(where: { $0.id == id }), !tutorialSteps.contains(id) else { return ProfileUpdate() }
         tutorialSteps.append(id)
+        return settle(ProfileUpdate(), date: date)
+    }
+
+    // MARK: Classic scenarios
+
+    /// Keeps the best stars earned in a classic scenario. Fewer stars than before change nothing.
+    @discardableResult
+    mutating func completeScenario(_ kind: DailyScenarioKind, stars: Int, date: Date = Date()) -> ProfileUpdate {
+        guard stars > (scenarioStars[kind.rawValue] ?? 0) else { return ProfileUpdate() }
+        scenarioStars[kind.rawValue] = min(3, stars)
         return settle(ProfileUpdate(), date: date)
     }
 

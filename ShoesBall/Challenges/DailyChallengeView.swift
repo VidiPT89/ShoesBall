@@ -58,8 +58,66 @@ struct DailyChallengeView: View {
                 .font(Tokens.body(.footnote))
                 .foregroundStyle(Tokens.textFaint)
                 .fixedSize(horizontal: false, vertical: true)
+            if let world = model.world { classics(world) }
         }
         .frame(maxWidth: 720, alignment: .leading)
+    }
+
+    /// The same scenarios, fixed and always there, with up to three stars each for beating them on harder levels.
+    private func classics(_ world: World) -> some View {
+        let earned = model.profile.profile.scenarioStars
+        let total = DailyScenarioKind.allCases.reduce(0) { $0 + (earned[$1.rawValue] ?? 0) }
+        return VStack(alignment: .leading, spacing: Tokens.Space.s) {
+            HStack {
+                SectionHeader(text: lang.t("daily.classics"))
+                Spacer()
+                Label(lang.t("daily.classics.total", total, DailyScenarioKind.allCases.count * 3), systemImage: "star.fill")
+                    .font(Tokens.number(.caption, weight: .bold))
+                    .foregroundStyle(Tokens.amber)
+            }
+            Text(lang.t("daily.classics.detail"))
+                .font(Tokens.body(.footnote))
+                .foregroundStyle(Tokens.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            Card(padding: Tokens.Space.m) {
+                VStack(spacing: 0) {
+                    ForEach(Array(DailyScenarioKind.allCases.enumerated()), id: \.element) { index, kind in
+                        if index > 0 { Divider().overlay(Tokens.stroke) }
+                        classicRow(DailyChallenge.classic(kind, world: world), stars: earned[kind.rawValue] ?? 0)
+                    }
+                }
+            }
+        }
+        .padding(.top, Tokens.Space.m)
+    }
+
+    private func classicRow(_ challenge: DailyChallenge, stars: Int) -> some View {
+        HStack(spacing: Tokens.Space.m) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(lang.t(challenge.title))
+                    .font(Tokens.body(.subheadline, weight: .bold))
+                    .foregroundStyle(Tokens.text)
+                Text(lang.t(challenge.description))
+                    .font(Tokens.body(.caption))
+                    .foregroundStyle(Tokens.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: Tokens.Space.s)
+            HStack(spacing: 2) {
+                ForEach(0..<3, id: \.self) { index in
+                    Image(systemName: index < stars ? "star.fill" : "star")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(index < stars ? Tokens.amber : Tokens.textFaint)
+                }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(lang.t("daily.classics.stars", stars))
+            Button(lang.t("daily.play")) { play(challenge, context: .scenario(kind: challenge.kind.rawValue)) }
+                .buttonStyle(SecondaryButtonStyle(compact: true))
+                .fixedSize()
+                .accessibilityIdentifier("daily.classic.\(challenge.kind.rawValue)")
+        }
+        .padding(.vertical, Tokens.Space.s)
     }
 
     private func scoreline(_ challenge: DailyChallenge) -> some View {
@@ -102,6 +160,10 @@ struct DailyChallengeView: View {
     }
 
     private func play(_ challenge: DailyChallenge) {
+        play(challenge, context: .daily(year: today.year ?? 0, month: today.month ?? 0, day: today.day ?? 0))
+    }
+
+    private func play(_ challenge: DailyChallenge, context: MatchPurpose) {
         model.audio.play(.uiConfirm)
         let data = settings.data
         var setup = challenge.matchSetup(halfMinutes: data.halfMinutes, difficulty: data.difficulty)
@@ -111,6 +173,6 @@ struct DailyChallengeView: View {
             setup.controllers[i].autoSwitch = data.autoSwitch
             setup.controllers[i].twoButton = data.twoButton
         }
-        model.play(setup, context: .daily(year: today.year ?? 0, month: today.month ?? 0, day: today.day ?? 0))
+        model.play(setup, context: context)
     }
 }

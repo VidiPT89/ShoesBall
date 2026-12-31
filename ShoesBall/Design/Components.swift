@@ -35,6 +35,25 @@ struct Card<Content: View>: View {
     }
 }
 
+/// Lifts a control slightly while the pointer is over it, on the Mac and on a tablet with a mouse or trackpad.
+private struct PointerLift: ViewModifier {
+    @State private var hovering = false
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .brightness(hovering && isEnabled ? 0.05 : 0)
+            .scaleEffect(hovering && isEnabled && !reduceMotion ? 1.02 : 1)
+            .animation(Tokens.snappy, value: hovering)
+            .onHover { hovering = $0 }
+    }
+}
+
+extension View {
+    func pointerLift() -> some View { modifier(PointerLift()) }
+}
+
 struct PrimaryButtonStyle: ButtonStyle {
     var compact = false
     @Environment(\.isEnabled) private var isEnabled
@@ -52,6 +71,7 @@ struct PrimaryButtonStyle: ButtonStyle {
             .opacity(isEnabled ? 1 : 0.4)
             .animation(Tokens.snappy, value: configuration.isPressed)
             .contentShape(Capsule())
+            .pointerLift()
     }
 }
 
@@ -72,6 +92,7 @@ struct SecondaryButtonStyle: ButtonStyle {
             .opacity(isEnabled ? 1 : 0.4)
             .animation(Tokens.snappy, value: configuration.isPressed)
             .contentShape(Capsule())
+            .pointerLift()
     }
 }
 

@@ -183,6 +183,17 @@ final class PlayerCareerTests: XCTestCase {
         XCTAssertEqual(career.book.reduce(0) { $0 + $1.appearances }, career.feats.appearances)
         XCTAssertEqual(career.player?.career.appearances, career.feats.appearances)
         XCTAssertEqual(career.season.year, World.firstSeasonYear + 10)
+        // An individual prize in the book is one the league really gave him that year.
+        for entry in career.book {
+            let summary = career.world.history.first { $0.year == entry.seasonYear }
+            let prizes = summary?.leagues.flatMap { [$0.topScorer, $0.bestPlayer, $0.bestYoungPlayer] }.compactMap { $0 } ?? []
+            XCTAssertEqual(entry.awards.count, Set(entry.awards).count)
+            if !entry.awards.isEmpty { XCTAssertTrue(prizes.contains { $0.playerID == career.playerID }) }
+        }
+        // A page written before the prizes existed still opens.
+        let old = try JSONDecoder().decode(CareerBookEntry.self, from: Data(#"{"seasonYear":2026,"goals":3}"#.utf8))
+        XCTAssertEqual(old.awards, [])
+        XCTAssertEqual(old.goals, 3)
         XCTAssertTrue(career.events.contains { $0.text.key == "pc.event.decline" })
 
         // Every moment happens once.

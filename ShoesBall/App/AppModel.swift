@@ -284,6 +284,7 @@ enum MatchPurpose: Codable, Hashable {
     case manager(slot: Int)
     case player(slot: Int)
     case daily(year: Int, month: Int, day: Int)
+    case scenario(kind: String)
     case shootout
     case trial
     case demo
@@ -311,7 +312,7 @@ enum MatchPurpose: Codable, Hashable {
 
     var wearsProfileBoots: Bool {
         switch self {
-        case .quick, .competition, .daily, .shootout: return true
+        case .quick, .competition, .daily, .scenario, .shootout: return true
         default: return false
         }
     }

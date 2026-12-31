@@ -208,6 +208,11 @@ struct CareerTrophy: Codable, Hashable {
 }
 
 /// One season of the career book.
+/// An individual prize of the league the footballer played in.
+enum PlayerAward: String, Codable, Hashable, CaseIterable {
+    case topScorer, bestPlayer, bestYoungPlayer
+}
+
 struct CareerBookEntry: Codable, Hashable {
     var seasonYear = 0
     var clubID = -1
@@ -223,6 +228,7 @@ struct CareerBookEntry: Codable, Hashable {
     var averageRating = 0.0
     var caps = 0
     var trophies: [CareerTrophy] = []
+    var awards: [PlayerAward] = []
     var bootID = 0
     var onLoan = false
 
@@ -243,6 +249,7 @@ struct CareerBookEntry: Codable, Hashable {
         averageRating = c.lenient(.averageRating, or: 0)
         caps = c.lenient(.caps, or: 0)
         trophies = c.lenient(.trophies, or: [])
+        awards = c.lenient(.awards, or: [])
         bootID = c.lenient(.bootID, or: 0)
         onLoan = c.lenient(.onLoan, or: false)
     }

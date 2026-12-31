@@ -252,17 +252,27 @@ extension PlayerCareer {
         if summary.continentalWinnerID == clubBefore.id { add(.continental, .continental) }
         if calledUp && summary.nationsCupWinnerID == before.nation { add(.nationsCup, .nations) }
         entry.trophies = trophies
+        // The league's individual prizes, when one of them is his.
+        var awards: [PlayerAward] = []
+        if let league = summary.leagues.first(where: { $0.league == clubBefore.league }) {
+            if league.topScorer?.playerID == playerID { awards.append(.topScorer) }
+            if league.bestPlayer?.playerID == playerID { awards.append(.bestPlayer) }
+            if league.bestYoungPlayer?.playerID == playerID { awards.append(.bestYoungPlayer) }
+        }
+        entry.awards = awards
         book.append(entry)
 
         feats.bestSeasonGoals = max(feats.bestSeasonGoals, before.season.goals)
         feats.bestSeasonAssists = max(feats.bestSeasonAssists, before.season.assists)
         feats.trophies += trophies.count
-        let bonus = 50 + before.season.appearances * 2 + trophies.count * 100
+        let bonus = 50 + before.season.appearances * 2 + trophies.count * 100 + awards.count * 120
         gainXP(bonus)
 
         season = world.makeSeason()
         log("pc.event.seasonEnded", [.text(clubBefore.name), .number(entry.appearances), .number(entry.goals)])
         for trophy in trophies { log("pc.event.trophy", [.text(trophy.competition)]) }
+        for award in awards { log("pc.event.award." + award.rawValue) }
+        if !awards.isEmpty { relationships.change(teammates: 2, fans: 5) }
         if let first = trophies.first { addMoment(.firstTrophy, [.text(first.competition), .text(clubBefore.name)]) }
         if promoted {
             log("pc.event.promoted", [.text(clubBefore.name)])
@@ -375,7 +385,8 @@ extension PlayerCareer {
         "pc.event.signed", "pc.event.traitEarned", "pc.event.skillUnlocked", "pc.event.calledUp", "pc.event.injured",
         "pc.event.suspended", "pc.event.offerReceived", "pc.event.offerWithdrawn", "pc.event.transferCompleted",
         "pc.event.loanStarted", "pc.event.loanEnded", "pc.event.captaincyOffered", "pc.event.captaincyAccepted",
-        "pc.event.captaincyDeclined", "pc.event.seasonEnded", "pc.event.trophy", "pc.event.promoted", "pc.event.relegated",
+        "pc.event.captaincyDeclined", "pc.event.seasonEnded", "pc.event.trophy", "pc.event.award.topScorer", "pc.event.award.bestPlayer",
+        "pc.event.award.bestYoungPlayer", "pc.event.promoted", "pc.event.relegated",
         "pc.event.contractRenewed", "pc.event.decline", "pc.event.retired",
     ]
 }

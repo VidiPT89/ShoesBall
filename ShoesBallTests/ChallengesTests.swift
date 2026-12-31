@@ -186,6 +186,23 @@ final class ChallengesTests: XCTestCase {
         }
     }
 
+    func testClassicScenariosAreFixedAndKeepTheBestStars() {
+        let world = ChallengesTests.world
+        for kind in DailyScenarioKind.allCases {
+            let first = DailyChallenge.classic(kind, world: world)
+            XCTAssertEqual(first, DailyChallenge.classic(kind, world: world))
+            XCTAssertEqual(first.kind, kind)
+        }
+        XCTAssertEqual(Difficulty.allCases.map(DailyChallenge.stars(for:)), [1, 1, 2, 3, 3])
+
+        var profile = Profile()
+        profile.completeScenario(.trailingLate, stars: 2)
+        profile.completeScenario(.trailingLate, stars: 1)
+        XCTAssertEqual(profile.scenarioStars[DailyScenarioKind.trailingLate.rawValue], 2)
+        profile.completeScenario(.trailingLate, stars: 5)
+        XCTAssertEqual(profile.scenarioStars[DailyScenarioKind.trailingLate.rawValue], 3)
+    }
+
     func testChallengeSetupRunsInTheQuickModel() {
         for (_, challenge) in ChallengesTests.onePerKind {
             let setup = challenge.matchSetup()

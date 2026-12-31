@@ -92,6 +92,11 @@ struct PlayerBookRow: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(Text(verbatim: "\(lang.t("menu.boots")): \(boot.name)"))
                 }
+                ForEach(entry.awards, id: \.self) { award in
+                    Label(lang.t("plr.award." + award.rawValue), systemImage: "medal.fill")
+                        .font(Tokens.body(.footnote, weight: .semibold))
+                        .foregroundStyle(Tokens.amber)
+                }
                 ForEach(entry.trophies, id: \.self) { trophy in
                     Label {
                         Text(verbatim: "\(lang.t("pc.trophy.\(trophy.kind.rawValue)")): \(trophy.competition)")

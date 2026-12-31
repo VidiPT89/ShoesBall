@@ -7940,6 +7940,74 @@
         }
       }
     },
+    "daily.classics": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Classic scenarios"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cenários clássicos"
+          }
+        }
+      }
+    },
+    "daily.classics.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Always the same, always here. One star for beating a scenario on Beginner or Amateur, two on Professional, three on World class or Legend."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sempre iguais, sempre aqui. Uma estrela por cumprir um cenário em Principiante ou Amador, duas em Profissional, três em Classe mundial ou Lenda."
+          }
+        }
+      }
+    },
+    "daily.classics.stars": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stars: %d of 3"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estrelas: %d de 3"
+          }
+        }
+      }
+    },
+    "daily.classics.total": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$d of %2$d"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$d de %2$d"
+          }
+        }
+      }
+    },
     "daily.done": {
       "extractionState": "manual",
       "localizations": {
@@ -24685,6 +24753,57 @@
         }
       }
     },
+    "pc.event.award.bestPlayer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You were voted the league's player of the season."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foste eleito o melhor jogador do campeonato."
+          }
+        }
+      }
+    },
+    "pc.event.award.bestYoungPlayer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You were voted the league's best young player."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foste eleito o melhor jovem do campeonato."
+          }
+        }
+      }
+    },
+    "pc.event.award.topScorer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You finished as the league's top scorer."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foste o melhor marcador do campeonato."
+          }
+        }
+      }
+    },
     "pc.event.calledUp": {
       "extractionState": "manual",
       "localizations": {
@@ -30325,6 +30444,57 @@
           "stringUnit": {
             "state": "translated",
             "value": "Idade"
+          }
+        }
+      }
+    },
+    "plr.award.bestPlayer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "League player of the season"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melhor jogador do campeonato"
+          }
+        }
+      }
+    },
+    "plr.award.bestYoungPlayer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "League best young player"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melhor jovem do campeonato"
+          }
+        }
+      }
+    },
+    "plr.award.topScorer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "League top scorer"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melhor marcador do campeonato"
           }
         }
       }

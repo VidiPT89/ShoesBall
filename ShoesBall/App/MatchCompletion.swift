@@ -31,6 +31,11 @@ final class MatchCompletion {
             if DailyChallenge.make(for: date, world: world).isWon(result) {
                 model.profile.update { $0.completeDaily(date: date) }
             }
+        case .scenario(let name):
+            record(result, mode: .dailyChallenge, setup: setup, userTeam: userTeam, model: model)
+            if let kind = DailyScenarioKind(rawValue: name), DailyChallenge.classic(kind, world: world).isWon(result) {
+                model.profile.update { $0.completeScenario(kind, stars: DailyChallenge.stars(for: setup.difficulty)) }
+            }
         case .player(let slot):
             model.completePlayerMatch(result, slot: slot, setup: setup)
         case .trial:

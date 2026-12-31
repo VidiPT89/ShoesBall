@@ -302,5 +302,6 @@ struct TileButtonStyle: ButtonStyle {
         configuration.label
             .scaleEffect(configuration.isPressed ? 0.97 : 1)
             .animation(Tokens.snappy, value: configuration.isPressed)
+            .pointerLift()
     }
 }
