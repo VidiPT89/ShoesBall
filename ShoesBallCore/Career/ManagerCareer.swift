@@ -154,7 +154,7 @@ struct ManagerCareer: Codable {
         if board.objectives.isEmpty { board.objectives = makeObjectives() }
     }
 
-    private init(managerName: String, clubID: Int, seed: UInt64, world: World) {
+    init(managerName: String, clubID: Int, seed: UInt64, world: World) {
         self.managerName = managerName
         self.clubID = clubID
         self.seed = seed
