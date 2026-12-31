@@ -23,11 +23,6 @@ enum Pitch {
 
     static let ballRadius = 0.11
 
-    /// Centre of the goal a team attacking in `direction` (+1 or -1) shoots at.
-    static func goalCentre(attacking direction: Double) -> Vec2 {
-        Vec2(halfLength * direction, 0)
-    }
-
     static func isInside(_ p: Vec2, margin: Double = 0) -> Bool {
         abs(p.x) <= halfLength + margin && abs(p.y) <= halfWidth + margin
     }
@@ -36,11 +31,6 @@ enum Pitch {
     static func isInPenaltyArea(_ p: Vec2, goalSide: Double) -> Bool {
         let fromLine = halfLength - p.x * goalSide
         return fromLine >= 0 && fromLine <= penaltyAreaDepth && abs(p.y) <= penaltyAreaHalfWidth
-    }
-
-    static func isInGoalArea(_ p: Vec2, goalSide: Double) -> Bool {
-        let fromLine = halfLength - p.x * goalSide
-        return fromLine >= 0 && fromLine <= goalAreaDepth && abs(p.y) <= goalAreaHalfWidth
     }
 
     static func clampInside(_ p: Vec2, margin: Double = 0) -> Vec2 {

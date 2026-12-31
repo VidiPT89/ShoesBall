@@ -195,18 +195,17 @@ final class ChallengesTests: XCTestCase {
         }
     }
 
-    func testStandaloneShootoutSetup() throws {
+    func testAMatchCanStartAtTheShootout() throws {
         let world = ChallengesTests.world
         let clubs = world.clubs(inLeague: 2, division: 0)
-        let setup = Challenges.shootoutSetup(home: clubs[0].id, away: clubs[1].id, world: world, userSide: 1, seed: 99)
-        XCTAssertEqual(setup.home.clubID, clubs[0].id)
-        XCTAssertEqual(setup.away.clubID, clubs[1].id)
-        XCTAssertEqual(setup.scenario?.startWithShootout, true)
-        XCTAssertTrue(setup.rules.shootout)
-        XCTAssertEqual(setup.controllers, [ControllerSetup(team: 1)])
-        XCTAssertEqual(setup.seed, 99)
-        XCTAssertEqual(setup.home.starters.count, 11)
-        XCTAssertEqual(Challenges.shootoutSetup(home: clubs[0].id, away: clubs[1].id, world: world, userSide: 7, seed: 1).controllers[0].team, 1)
+        var setup = MatchSetup()
+        let teams = world.matchTeams(home: clubs[0].id, away: clubs[1].id)
+        setup.home = teams.home
+        setup.away = teams.away
+        setup.rules.shootout = true
+        setup.seed = 99
+        setup.scenario = MatchScenario(minute: 120, startWithShootout: true)
+        setup.controllers = [ControllerSetup(team: 1)]
         // The engine takes it straight to the kicks and finds a winner.
         var engine = MatchEngine(setup: setup)
         XCTAssertEqual(engine.state.phase, .shootout)

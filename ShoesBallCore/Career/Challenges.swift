@@ -352,21 +352,6 @@ enum Challenges {
         score >= 85 ? .gold : (score >= 65 ? .silver : (score >= 40 ? .bronze : .none))
     }
 
-    /// A penalty shootout on its own between two clubs of the world.
-    static func shootoutSetup(home: Int, away: Int, world: World, userSide: Int, seed: UInt64) -> MatchSetup {
-        var setup = MatchSetup()
-        let teams = world.matchTeams(home: home, away: away)
-        setup.home = teams.home
-        setup.away = teams.away
-        setup.stadium = world.club(home)?.stadium ?? Stadium()
-        setup.rules.shootout = true
-        setup.rules.injuries = false
-        setup.seed = seed
-        setup.scenario = MatchScenario(minute: 120, startWithShootout: true)
-        setup.controllers = [ControllerSetup(team: clamp(userSide, 0, 1))]
-        return setup
-    }
-
     /// Every localisation key the challenges can hand to the interface.
     static var allTextKeys: [String] {
         var keys = DailyScenarioKind.allCases.flatMap { [$0.titleKey, $0.descriptionKey] }

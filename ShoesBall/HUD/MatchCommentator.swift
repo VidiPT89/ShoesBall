@@ -16,7 +16,6 @@ final class MatchCommentator: Commentator {
     private var recent: [String: [Int]] = [:]
     private var lastTick = -10_000
     private var lastFillerTick = 0
-    private var pendingShot: (player: Int, onTarget: Bool)?
 
     init(lang: LanguageManager, seed: UInt64) {
         self.lang = lang

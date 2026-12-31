@@ -70,7 +70,6 @@ enum Tokens {
         static let m: CGFloat = 12
         static let l: CGFloat = 16
         static let xl: CGFloat = 24
-        static let xxl: CGFloat = 36
     }
 
     enum Radius {
@@ -151,9 +150,6 @@ extension PlatformColor {
 }
 
 extension RGB {
-    var cgColor: CGColor {
-        CGColor(srgbRed: CGFloat(r) / 255, green: CGFloat(g) / 255, blue: CGFloat(b) / 255, alpha: 1)
-    }
 
     /// Black or white, whichever reads better on this colour.
     var contrasting: RGB { luminance > 0.6 ? RGB(0x0A0A0F) : RGB(0xF7F3EA) }

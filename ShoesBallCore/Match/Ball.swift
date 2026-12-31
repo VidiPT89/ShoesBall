@@ -202,20 +202,6 @@ enum BallPhysics {
 
     // MARK: - Prediction
 
-    /// Where the ball will be after `time` seconds if nobody touches it. Used by the AI and the aiming aids.
-    static func predict(_ ball: Ball, time: Double, weather: Weather, step: Double = 0.05) -> Ball {
-        var copy = ball
-        var contacts: [BallContact] = []
-        var t = 0.0
-        while t < time {
-            let h = min(step, time - t)
-            self.step(&copy, dt: h, weather: weather, contacts: &contacts)
-            t += h
-            if copy.vel.length < 0.05, !copy.isAirborne { break }
-        }
-        return copy
-    }
-
     /// Samples of the free path of the ball every `interval` seconds.
     static func path(_ ball: Ball, duration: Double, interval: Double, weather: Weather) -> [Ball] {
         var copy = ball

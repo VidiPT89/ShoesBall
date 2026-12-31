@@ -67,8 +67,6 @@ final class LanguageManager {
         String(format: t(key), locale: locale, arguments: arguments)
     }
 
-    func callAsFunction(_ key: String) -> String { t(key) }
-
     /// A sentence the careers hand over as a key plus arguments, some of which are keys themselves.
     func t(_ text: KeyedText) -> String {
         String(format: t(text.key), locale: locale, arguments: text.formatArguments(resolving: { t($0) }))

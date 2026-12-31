@@ -85,13 +85,4 @@ final class PhysicsTests: XCTestCase {
             XCTAssertFalse(BallPhysics.isInsideGoal(ball.pos))
         }
     }
-
-    func testPredictionMatchesSimulation() {
-        let start = Ball(pos: Vec3(0, 0, 0.3), vel: Vec3(14, 5, 7), spin: 0.4)
-        var simulated = start
-        _ = run(&simulated, seconds: 1.5)
-        let predicted = BallPhysics.predict(start, time: 1.5, weather: .clear, step: 1.0 / 60)
-        XCTAssertEqual(predicted.pos.x, simulated.pos.x, accuracy: 0.2)
-        XCTAssertEqual(predicted.pos.y, simulated.pos.y, accuracy: 0.2)
-    }
 }

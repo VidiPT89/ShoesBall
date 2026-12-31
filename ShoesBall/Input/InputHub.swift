@@ -106,6 +106,4 @@ final class InputHub {
         pad.slide = pad.through
         return pad
     }
-
-    var controllerCount: Int { GCController.controllers().filter { $0.extendedGamepad != nil }.count }
 }

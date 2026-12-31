@@ -244,8 +244,6 @@ struct KnockoutTie: Codable, Hashable, Identifiable {
         fixtures = try c.decodeIfPresent([Int].self, forKey: .fixtures) ?? []
         winner = try c.decodeIfPresent(Int.self, forKey: .winner) ?? KnockoutTie.open
     }
-
-    var isDecided: Bool { winner >= 0 }
 }
 
 /// What a fixture needs beyond ninety minutes.
@@ -301,7 +299,6 @@ struct CompetitionSettings: Codable, Hashable {
 /// A league, a knockout cup or a tournament with groups, for 4 to 32 teams.
 /// It hands out the next fixtures, takes their results and moves itself forward until there is a champion.
 struct Competition: Codable, Hashable, Identifiable {
-    static let teamRange = 4...32
 
     var id: Int
     var name: String

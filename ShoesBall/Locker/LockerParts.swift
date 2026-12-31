@@ -59,11 +59,6 @@ struct LockerFigure: View {
     }
 }
 
-/// Wraps an optional id so that it can drive `sheet(item:)`.
-struct LockerSelection: Identifiable {
-    let id: Int
-}
-
 /// One change a pair of boots makes, ready to be put into words.
 struct BootEffectLine: Identifiable {
     /// Name of the property in `BootEffects`, which is also the stem of its text key.

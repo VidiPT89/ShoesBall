@@ -246,7 +246,6 @@ final class AudioDirector {
     private let core = SynthCore()
     private var engine: AVAudioEngine?
     private var started = false
-    private var crowdActive = false
 
     /// Builds the audio graph. Safe to call from a background thread; the first call does the work.
     func start() {

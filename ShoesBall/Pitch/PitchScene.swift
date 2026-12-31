@@ -368,12 +368,6 @@ final class PitchScene: SKScene {
 
     // MARK: - Effects called by the match
 
-    func updateStyle(_ style: PlayerNode.Style, for index: Int) {
-        guard playerNodes.indices.contains(index) else { return }
-        styles[index] = style
-        playerNodes[index].apply(style)
-    }
-
     func shakeCamera(_ amount: Double) {
         guard !options.reduceFlashes else { return }
         shake = max(shake, amount)

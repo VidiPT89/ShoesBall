@@ -73,41 +73,6 @@ struct SplashView: View {
     }
 }
 
-/// The ball drawn by code: a warm-white sphere with dark panels.
-struct BallMark: View {
-    var body: some View {
-        Canvas { context, size in
-            let r = min(size.width, size.height) / 2
-            let c = CGPoint(x: size.width / 2, y: size.height / 2)
-            let circle = Path(ellipseIn: CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2))
-            context.fill(circle, with: .radialGradient(Gradient(colors: [.white, Color(hex: 0xE9E2D2), Color(hex: 0xB9B09B)]),
-                                                       center: CGPoint(x: c.x - r * 0.35, y: c.y - r * 0.4), startRadius: 0, endRadius: r * 1.5))
-            context.clip(to: circle)
-            func pentagon(_ centre: CGPoint, _ radius: CGFloat, _ rotation: CGFloat) -> Path {
-                var path = Path()
-                for k in 0..<5 {
-                    let a = rotation + CGFloat(k) * 2 * .pi / 5
-                    let p = CGPoint(x: centre.x + cos(a) * radius, y: centre.y + sin(a) * radius)
-                    if k == 0 { path.move(to: p) } else { path.addLine(to: p) }
-                }
-                path.closeSubpath()
-                return path
-            }
-            let ink = GraphicsContext.Shading.color(Tokens.ink)
-            context.fill(pentagon(c, r * 0.34, -.pi / 2), with: ink)
-            for k in 0..<5 {
-                let a = -.pi / 2 + CGFloat(k) * 2 * .pi / 5
-                var seam = Path()
-                seam.move(to: CGPoint(x: c.x + cos(a) * r * 0.34, y: c.y + sin(a) * r * 0.34))
-                seam.addLine(to: CGPoint(x: c.x + cos(a) * r * 0.75, y: c.y + sin(a) * r * 0.75))
-                context.stroke(seam, with: .color(Tokens.ink.opacity(0.55)), lineWidth: max(1, r * 0.05))
-                let b = a + .pi / 5
-                context.fill(pentagon(CGPoint(x: c.x + cos(b) * r * 0.95, y: c.y + sin(b) * r * 0.95), r * 0.3, b + .pi), with: ink)
-            }
-        }
-    }
-}
-
 /// The game's logo.
 struct LogoView: View {
     var body: some View {

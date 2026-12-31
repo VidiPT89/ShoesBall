@@ -636,7 +636,6 @@ struct MatchState: Codable, Hashable {
     var kickoffTeam = 0
     var firstKickoffTeam = 0
     var pendingSubstitutions: [PendingSubstitution] = []
-    var penaltyPending = false
     /// The ball as it was when the AI's sampled path was last worked out.
     var pathBall = Ball()
 
