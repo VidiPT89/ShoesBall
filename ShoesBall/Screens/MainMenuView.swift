@@ -28,7 +28,13 @@ struct MainMenuView: View {
             StadiumBackdrop()
             if usesSidebar { sidebarLayout } else { cardsLayout }
         }
-        .onAppear { model.audio.setMusic(.menu) }
+        .onAppear {
+            model.audio.setMusic(.menu)
+            let today = DailyDate(Calendar.current.dateComponents([.year, .month, .day], from: Date()))
+            if WeeklyObjectives.week(of: today) > (model.profile.profile.weekly?.week ?? Int.min) {
+                model.profile.mutate { $0.refreshWeekly(on: today) }
+            }
+        }
     }
 
     private var continueItems: [ContinueItem] { model.continueItems() }
@@ -107,6 +113,7 @@ struct MainMenuView: View {
                             .accessibilityIdentifier(route.key)
                         }
                     }
+                    WeeklyCard().frame(maxWidth: 520)
                 }
                 .padding(Tokens.Space.xl)
                 .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -180,6 +187,7 @@ struct MainMenuView: View {
                         .buttonStyle(TileButtonStyle())
                         .accessibilityIdentifier("menu.continue." + item.id)
                     }
+                    WeeklyCard(compact: true).frame(width: 300).frame(maxHeight: 240)
                     ForEach(MenuSection.allCases) { section in
                         Button {
                             // A group with a single screen opens it straight away.
@@ -235,6 +243,56 @@ private struct BigCard: View {
         }
         .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.l, style: .continuous).strokeBorder(Tokens.stroke))
         .contentShape(Rectangle())
+    }
+}
+
+/// The three objectives of the calendar week, with how far each has come.
+struct WeeklyCard: View {
+    var compact = false
+    @Environment(LanguageManager.self) private var lang
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let profile = model.profile.profile
+        if let weekly = profile.weekly {
+            VStack(alignment: .leading, spacing: compact ? Tokens.Space.s : Tokens.Space.m) {
+                HStack {
+                    SectionHeader(text: lang.t("weekly.title"))
+                    Spacer()
+                    if profile.weeklyAllDone {
+                        Label(lang.t("weekly.done"), systemImage: "checkmark.seal.fill")
+                            .font(Tokens.body(.caption, weight: .bold))
+                            .foregroundStyle(Tokens.success)
+                    } else {
+                        Text(lang.t("weekly.count", profile.weeksCompleted))
+                            .font(Tokens.number(.caption))
+                            .foregroundStyle(Tokens.textSecondary)
+                    }
+                }
+                ForEach(weekly.objectives) { objective in
+                    let made = profile.progress(of: objective)
+                    VStack(alignment: .leading, spacing: 4) {
+                        HStack {
+                            Text(lang.t(objective.text))
+                                .font(Tokens.body(.subheadline, weight: .semibold))
+                                .foregroundStyle(Tokens.text)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.75)
+                            Spacer(minLength: Tokens.Space.s)
+                            Text(verbatim: "\(made)/\(objective.target)")
+                                .font(Tokens.number(.caption, weight: .bold))
+                                .foregroundStyle(made >= objective.target ? Tokens.success : Tokens.textSecondary)
+                        }
+                        MeterBar(value: Double(made) / Double(max(1, objective.target)), tint: made >= objective.target ? Tokens.success : Tokens.amber)
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+            .padding(compact ? Tokens.Space.l : Tokens.Space.xl)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Tokens.Radius.l, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.l, style: .continuous).strokeBorder(Tokens.stroke))
+            .accessibilityIdentifier("menu.weekly")
+        }
     }
 }
 

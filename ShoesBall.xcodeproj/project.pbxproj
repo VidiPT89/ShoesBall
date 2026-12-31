@@ -118,6 +118,7 @@
 		CEBE92B2A0F5324B65FEA93D /* Textures.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3962F658A31D6BF2B8409F5 /* Textures.swift */; };
 		CED681134EB27A6253675809 /* Projection.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFC2194DB0C50BB220680DBC /* Projection.swift */; };
 		CF90DBA496A50E9D88E07B7F /* Engine+Players.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20048DA4C6F6DFEA6215977D /* Engine+Players.swift */; };
+		D0143696469F50893817E069 /* WeeklyObjectives.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B113B9890A5CE709EB8DD98 /* WeeklyObjectives.swift */; };
 		D2644A26C6D1BE9F7A9FF0D8 /* ManagerScoutingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 939DB3BD4BF39D0815930A49 /* ManagerScoutingView.swift */; };
 		D2AC28E25EC06568D8FD7824 /* StadiumBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A458CB72617E73B934532FE /* StadiumBackdrop.swift */; };
 		D42FEDB97D91DFD1A4930AC5 /* Money.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA7884852CDAB43A141292F7 /* Money.swift */; };
@@ -191,6 +192,7 @@
 		2405326F4E02E8C30B057BE6 /* TouchControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TouchControls.swift; sourceTree = "<group>"; };
 		24E7CD7266D48678AA5B570F /* CompetitionsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CompetitionsView.swift; sourceTree = "<group>"; };
 		2575176BBC79AFC747054608 /* CareerFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareerFormat.swift; sourceTree = "<group>"; };
+		2B113B9890A5CE709EB8DD98 /* WeeklyObjectives.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeeklyObjectives.swift; sourceTree = "<group>"; };
 		2C6ED84AA0FEF3800626EA19 /* SeasonRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasonRunner.swift; sourceTree = "<group>"; };
 		2C8655F4C86AB6C4AF457E30 /* ProfileAchievements.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileAchievements.swift; sourceTree = "<group>"; };
 		2ECE1F0B5D52484576F394CF /* PlayerComponents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerComponents.swift; sourceTree = "<group>"; };
@@ -523,6 +525,7 @@
 				F47EBF2E01DE37191E8ECA9C /* Training.swift */,
 				A52DED43734820D03518265D /* TransferMarket.swift */,
 				B1D0CA952D0448633EA093A9 /* Transfers.swift */,
+				2B113B9890A5CE709EB8DD98 /* WeeklyObjectives.swift */,
 			);
 			path = Career;
 			sourceTree = "<group>";
@@ -889,6 +892,7 @@
 				ACC8FB6DECA30E0534768FB1 /* TrainingCentreView.swift in Sources */,
 				DB47AF7B694F1AEACDE8AB3A /* TransferMarket.swift in Sources */,
 				CB8B98373B4C6FC97F9E4694 /* Transfers.swift in Sources */,
+				D0143696469F50893817E069 /* WeeklyObjectives.swift in Sources */,
 				4825EEF5726631C67FE9D677 /* World.swift in Sources */,
 				1F3389ED0EF2B51DD0A70E99 /* WorldGenerator.swift in Sources */,
 			);

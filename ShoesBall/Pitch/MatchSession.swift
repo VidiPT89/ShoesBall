@@ -7,6 +7,24 @@ import AppKit
 import UIKit
 #endif
 
+/// Counts of where something was on the pitch, in cells, with the attack running towards the last column.
+struct HeatGrid {
+    static let columns = 21
+    static let rows = 14
+    private(set) var cells = [Int](repeating: 0, count: HeatGrid.columns * HeatGrid.rows)
+    private(set) var samples = 0
+
+    var peak: Int { cells.max() ?? 0 }
+
+    subscript(column: Int, row: Int) -> Int { cells[row * HeatGrid.columns + column] }
+
+    mutating func add(column: Int, row: Int) {
+        let c = min(max(column, 0), HeatGrid.columns - 1), r = min(max(row, 0), HeatGrid.rows - 1)
+        cells[r * HeatGrid.columns + c] += 1
+        samples += 1
+    }
+}
+
 /// A short message shown across the top of the pitch.
 struct MatchBanner: Equatable, Identifiable {
     enum Kind { case goal, card, info, whistle }
@@ -111,6 +129,8 @@ final class MatchSession {
     @ObservationIgnored let humanTeam: Int?
     /// The one footballer the user plays as, in a player career.
     @ObservationIgnored let lockedPlayerID: Int?
+    /// Where the match was played, for the map shown at full time.
+    @ObservationIgnored private(set) var heat = HeatGrid()
 
     // MARK: Loop state
 
@@ -261,11 +281,29 @@ final class MatchSession {
             history.append(current)
             if history.count > 300 { history.removeFirst(history.count - 300) }
         }
+        sampleHeat()
         if let line = offsideLine {
             offsideLine = line.timer > MatchEngine.dt ? (line.x, line.timer - MatchEngine.dt) : nil
         }
         if !events.isEmpty { handle(events) }
         audio?.setCrowd(active: true, intensity: engine.state.danger)
+    }
+
+    /// Twice a second in open play, notes where the footballer the user follows is, or the ball when he follows nobody.
+    /// Turned so that the user's team (the home side when nobody plays) always attacks to the right.
+    private func sampleHeat() {
+        let s = engine.state
+        guard practice == nil, s.phase == .play, s.tick % 30 == 0 else { return }
+        let team = humanTeam ?? 0
+        var point = s.ball.pos.xy
+        if let id = lockedPlayerID {
+            guard let me = s.players.first(where: { $0.playerID == id && $0.team == team && $0.onPitch }) else { return }
+            point = me.pos
+        }
+        let side = s.direction(of: team)
+        let column = Int(((point.x * side + Pitch.halfLength) / Pitch.length * Double(HeatGrid.columns)).rounded(.down))
+        let row = Int(((point.y * side + Pitch.halfWidth) / Pitch.width * Double(HeatGrid.rows)).rounded(.down))
+        heat.add(column: column, row: row)
     }
 
     /// One step of a drill: the wrapped match moves on, and the drill's own events update the practice HUD.

@@ -378,10 +378,20 @@ struct FullTimePanel: View {
                         .frame(width: 190, alignment: .leading)
                         StatsTable(home: result.homeStats, away: result.awayStats, possession: result.possession(of: 0))
                             .frame(width: 330)
-                        if !result.shots.isEmpty {
-                            ShotMap(shots: result.shots, home: Color(session.state.teams[0].kit.primary), away: Color(session.state.teams[1].kit.primary))
-                                .frame(width: 190, height: 124)
-                                .accessibilityLabel(lang.t("match.shotMap"))
+                        VStack(spacing: Tokens.Space.s) {
+                            if !result.shots.isEmpty {
+                                ShotMap(shots: result.shots, home: Color(session.state.teams[0].kit.primary), away: Color(session.state.teams[1].kit.primary))
+                                    .frame(width: 180, height: 110)
+                                    .accessibilityLabel(lang.t("match.shotMap"))
+                            }
+                            if session.heat.samples >= 20 {
+                                HeatMap(grid: session.heat)
+                                    .frame(width: 180, height: 110)
+                                    .accessibilityLabel(lang.t(session.lockedPlayerID == nil ? "match.heat.ball" : "match.heat.you"))
+                                Text(lang.t(session.lockedPlayerID == nil ? "match.heat.ball" : "match.heat.you"))
+                                    .font(Tokens.body(.caption2))
+                                    .foregroundStyle(Tokens.textSecondary)
+                            }
                         }
                     }
                     HStack(spacing: Tokens.Space.m) {
@@ -446,6 +456,41 @@ struct ControlsHelp: View {
 
 /// Where every shot of the match came from. The home side attacks the right-hand goal, the away side the left.
 /// Goals are filled discs, shots on target rings, the rest crosses: readable without relying on colour.
+/// Where the ball, or the user's footballer, spent the match: the warmer the cell, the longer it was there.
+struct HeatMap: View {
+    let grid: HeatGrid
+
+    var body: some View {
+        Canvas { context, size in
+            let frame = CGRect(origin: .zero, size: size).insetBy(dx: 1, dy: 1)
+            context.fill(Path(roundedRect: frame, cornerRadius: 6), with: .color(Tokens.pitchDeep))
+            let peak = Double(max(1, grid.peak))
+            let cw = frame.width / Double(HeatGrid.columns), ch = frame.height / Double(HeatGrid.rows)
+            context.clip(to: Path(roundedRect: frame, cornerRadius: 6))
+            for row in 0..<HeatGrid.rows {
+                for column in 0..<HeatGrid.columns where grid[column, row] > 0 {
+                    // The square root keeps the quieter parts of the pitch visible beside the busiest one.
+                    let share = (Double(grid[column, row]) / peak).squareRoot()
+                    let cell = CGRect(x: frame.minX + Double(column) * cw, y: frame.maxY - Double(row + 1) * ch, width: cw + 0.5, height: ch + 0.5)
+                    context.fill(Path(cell), with: .color(Tokens.amber.opacity(0.15 + share * 0.5)))
+                    if share > 0.6 { context.fill(Path(cell), with: .color(Tokens.orange.opacity((share - 0.6) * 1.6))) }
+                }
+            }
+            var lines = Path(roundedRect: frame, cornerRadius: 6)
+            lines.move(to: CGPoint(x: size.width / 2, y: 1))
+            lines.addLine(to: CGPoint(x: size.width / 2, y: size.height - 1))
+            context.stroke(lines, with: .color(Tokens.warmWhite.opacity(0.45)), lineWidth: 1)
+            // The way the team attacks.
+            var arrow = Path()
+            let y = size.height - 8
+            arrow.move(to: CGPoint(x: size.width / 2 - 14, y: y)); arrow.addLine(to: CGPoint(x: size.width / 2 + 14, y: y))
+            arrow.move(to: CGPoint(x: size.width / 2 + 9, y: y - 4)); arrow.addLine(to: CGPoint(x: size.width / 2 + 14, y: y))
+            arrow.addLine(to: CGPoint(x: size.width / 2 + 9, y: y + 4))
+            context.stroke(arrow, with: .color(Tokens.warmWhite.opacity(0.8)), lineWidth: 1.4)
+        }
+    }
+}
+
 struct ShotMap: View {
     let shots: [ShotRecord]
     let home: Color

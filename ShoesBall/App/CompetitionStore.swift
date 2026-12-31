@@ -11,6 +11,8 @@ struct CustomCompetition: Codable {
     var scorers: [Int: Int] = [:]
     var scorerNames: [Int: String] = [:]
     var scorerTeams: [Int: Int] = [:]
+    /// Assists per player. The names and teams are kept with those of the scorers.
+    var assists: [Int: Int] = [:]
 
     init(competition: Competition, halfMinutes: Int, difficulty: Difficulty, seed: UInt64) {
         self.competition = competition
@@ -28,6 +30,7 @@ struct CustomCompetition: Codable {
         scorers = try c.decodeIfPresent([Int: Int].self, forKey: .scorers) ?? [:]
         scorerNames = try c.decodeIfPresent([Int: String].self, forKey: .scorerNames) ?? [:]
         scorerTeams = try c.decodeIfPresent([Int: Int].self, forKey: .scorerTeams) ?? [:]
+        assists = try c.decodeIfPresent([Int: Int].self, forKey: .assists) ?? [:]
     }
 }
 
@@ -133,6 +136,11 @@ final class CompetitionStore {
             saved.scorers[goal.scorerID, default: 0] += 1
             saved.scorerNames[goal.scorerID] = goal.scorerName
             saved.scorerTeams[goal.scorerID] = goal.team == 0 ? fixture.home : fixture.away
+            if let maker = goal.assistID, let line = result.lines.first(where: { $0.playerID == maker && $0.team == goal.team }) {
+                saved.assists[maker, default: 0] += 1
+                saved.scorerNames[maker] = line.name
+                saved.scorerTeams[maker] = goal.team == 0 ? fixture.home : fixture.away
+            }
         }
     }
 }

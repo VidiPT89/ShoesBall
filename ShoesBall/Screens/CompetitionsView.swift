@@ -498,33 +498,41 @@ private struct CompetitionHubView: View {
 
     // MARK: Scorers
 
-    @ViewBuilder
     private func scorers(_ saved: CustomCompetition) -> some View {
-        let list = saved.scorers.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.prefix(20)
-        if list.isEmpty {
-            Card {
-                Text(lang.t("comp.scorers.empty"))
-                    .font(Tokens.body(.subheadline))
-                    .foregroundStyle(Tokens.textSecondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        } else {
+        HStack(alignment: .top, spacing: Tokens.Space.l) {
+            ranking(lang.t("comp.scorers.goals"), counts: saved.scorers, saved: saved)
+            ranking(lang.t("comp.scorers.assists"), counts: saved.assists, saved: saved)
+        }
+    }
+
+    private func ranking(_ title: String, counts: [Int: Int], saved: CustomCompetition) -> some View {
+        let list = counts.sorted { ($0.value, $1.key) > ($1.value, $0.key) }.prefix(20)
+        return VStack(alignment: .leading, spacing: Tokens.Space.s) {
+            SectionHeader(text: title)
             Card(padding: Tokens.Space.m) {
-                VStack(spacing: 0) {
-                    ForEach(Array(list.enumerated()), id: \.element.key) { index, entry in
-                        if index > 0 { Divider().overlay(Tokens.stroke) }
-                        HStack(spacing: Tokens.Space.m) {
-                            Text(verbatim: "\(index + 1)").font(Tokens.number(.subheadline)).foregroundStyle(Tokens.textSecondary).frame(width: 28)
-                            if let club = saved.scorerTeams[entry.key].flatMap(world.club) { CrestView(crest: club.crest).frame(width: 24, height: 24) }
-                            Text(saved.scorerNames[entry.key] ?? "").font(Tokens.body(.subheadline, weight: .semibold)).foregroundStyle(Tokens.text).lineLimit(1)
-                            Spacer()
-                            Text(verbatim: "\(entry.value)").font(Tokens.number(.headline, weight: .bold)).foregroundStyle(Tokens.text)
+                if list.isEmpty {
+                    Text(lang.t("comp.scorers.empty"))
+                        .font(Tokens.body(.subheadline))
+                        .foregroundStyle(Tokens.textSecondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    VStack(spacing: 0) {
+                        ForEach(Array(list.enumerated()), id: \.element.key) { index, entry in
+                            if index > 0 { Divider().overlay(Tokens.stroke) }
+                            HStack(spacing: Tokens.Space.m) {
+                                Text(verbatim: "\(index + 1)").font(Tokens.number(.subheadline)).foregroundStyle(Tokens.textSecondary).frame(width: 28)
+                                if let club = saved.scorerTeams[entry.key].flatMap(world.club) { CrestView(crest: club.crest).frame(width: 24, height: 24) }
+                                Text(saved.scorerNames[entry.key] ?? "").font(Tokens.body(.subheadline, weight: .semibold)).foregroundStyle(Tokens.text).lineLimit(1)
+                                Spacer()
+                                Text(verbatim: "\(entry.value)").font(Tokens.number(.headline, weight: .bold)).foregroundStyle(Tokens.text)
+                            }
+                            .frame(minHeight: 40)
                         }
-                        .frame(minHeight: 40)
                     }
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 }
 

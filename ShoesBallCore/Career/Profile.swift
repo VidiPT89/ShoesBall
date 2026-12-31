@@ -238,6 +238,9 @@ struct Profile: Codable {
     var lastDaily: DailyDate?
     /// Best stars earned in each classic scenario, by kind.
     var scenarioStars: [String: Int] = [:]
+    /// The objectives of the current week, once the app has been opened in it.
+    var weekly: WeeklyObjectives?
+    var weeksCompleted = 0
     var dailyStreak: Int
     var bestDailyStreak: Int
 
@@ -274,6 +277,8 @@ struct Profile: Codable {
         tutorialSteps = c.lenient(.tutorialSteps, or: [])
         lastDaily = c.lenient(.lastDaily, or: nil)
         scenarioStars = c.lenient(.scenarioStars, or: [:])
+        weekly = c.lenient(.weekly, or: nil)
+        weeksCompleted = c.lenient(.weeksCompleted, or: 0)
         dailyStreak = c.lenient(.dailyStreak, or: 0)
         bestDailyStreak = c.lenient(.bestDailyStreak, or: 0)
     }
@@ -662,6 +667,7 @@ struct Profile: Codable {
             unlockedAchievements[definition.id] = date
             update.newAchievements.append(definition.id)
         }
+        settleWeekly()
         return update
     }
 

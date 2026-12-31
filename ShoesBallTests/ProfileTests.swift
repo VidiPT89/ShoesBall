@@ -463,4 +463,42 @@ final class ProfileTests: XCTestCase {
         XCTAssertEqual(empty.ownedBoots, Profile().ownedBoots)
         XCTAssertEqual(empty.stats, AllTimeStats())
     }
+
+    func testWeeklyObjectivesAreTheSameForAWeekAndCountOnce() {
+        let monday = DailyDate(year: 2027, month: 1, day: 4), sunday = DailyDate(year: 2027, month: 1, day: 10)
+        XCTAssertEqual(WeeklyObjectives.week(of: monday), WeeklyObjectives.week(of: sunday))
+        XCTAssertEqual(WeeklyObjectives.week(of: DailyDate(year: 2027, month: 1, day: 11)), WeeklyObjectives.week(of: monday) + 1)
+        XCTAssertEqual(WeeklyObjectives.week(of: DailyDate(year: 2027, month: 1, day: 3)), WeeklyObjectives.week(of: monday) - 1)
+
+        var profile = Profile()
+        profile.refreshWeekly(on: monday)
+        let first = profile.weekly
+        XCTAssertEqual(first?.objectives.count, 3)
+        XCTAssertEqual(Set(first?.objectives.map(\.metric) ?? []).count, 3)
+        profile.refreshWeekly(on: sunday)
+        XCTAssertEqual(profile.weekly, first, "the same week keeps its objectives and their progress")
+        XCTAssertFalse(profile.weeklyAllDone)
+
+        // Every objective reached: the week counts, and counts once.
+        var reached = first?.objectives ?? []
+        for index in reached.indices {
+            XCTAssertEqual(profile.progress(of: reached[index]), 0)
+            reached[index].baseline = -reached[index].target
+        }
+        profile.weekly?.objectives = reached
+        XCTAssertTrue(profile.weeklyAllDone)
+        profile.settleWeekly()
+        profile.settleWeekly()
+        XCTAssertEqual(profile.weeksCompleted, 1)
+
+        // A clock set back does not start an older week; the next week starts afresh.
+        profile.refreshWeekly(on: DailyDate(year: 2026, month: 12, day: 1))
+        XCTAssertEqual(profile.weekly?.week, first?.week)
+        profile.refreshWeekly(on: DailyDate(year: 2027, month: 1, day: 11))
+        XCTAssertEqual(profile.weekly?.counted, false)
+        XCTAssertEqual(profile.weekly?.week, (first?.week ?? 0) + 1)
+
+        // A profile saved before the objectives existed still opens.
+        XCTAssertNil((try? JSONDecoder().decode(Profile.self, from: Data("{}".utf8)))?.weekly)
+    }
 }
