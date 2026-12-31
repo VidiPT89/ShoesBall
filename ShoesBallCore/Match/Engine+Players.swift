@@ -292,7 +292,7 @@ extension MatchEngine {
             let q = state.players[j]
             if q.action == .down { continue }
             let (d, _) = distanceToSegment(q.pos, p.pos, foot)
-            if d < 0.44, d < victimDistance {
+            if d < 0.5, d < victimDistance {
                 victim = j
                 victimDistance = d
             }
@@ -327,7 +327,7 @@ extension MatchEngine {
         let q = state.players[v]
         let closing = max(0, (p.vel - q.vel).dot(p.actionDirection))
         let fromBehind = max(0, Vec2(angle: q.facing).dot(p.actionDirection))
-        var severity = (sliding ? 0.34 : 0.21)
+        var severity = (sliding ? 0.36 : 0.25)
         severity += closing / 12 * 0.3
         severity += fromBehind * (sliding ? 0.34 : 0.2)
         severity += Double(p.attributes.aggression) / 99 * 0.06

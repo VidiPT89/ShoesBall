@@ -253,8 +253,12 @@ extension MatchEngine {
         if relSpeed > limit * 1.2 {
             // Too hot to handle: a block or a ricochet.
             let incoming = relative.normalized
-            let out = (-incoming).rotated(by: state.random.double(-1.1, 1.1))
-            let speed = relSpeed * state.random.double(0.22, 0.4)
+            // Most blocks only take the pace off and turn the ball aside, which is where corners come from;
+            // the rest come straight back off the body.
+            let glancing = state.random.chance(0.62)
+            let out = glancing ? incoming.rotated(by: state.random.double(0.35, 1.15) * (state.random.chance(0.5) ? 1 : -1))
+                               : (-incoming).rotated(by: state.random.double(-1.1, 1.1))
+            let speed = relSpeed * (glancing ? state.random.double(0.4, 0.62) : state.random.double(0.22, 0.4))
             state.ball.vel = Vec3(out * speed + p.vel * 0.5, state.random.double(0.5, 3))
             state.ball.spin = 0
             state.players[i].touchCooldown = 0.35

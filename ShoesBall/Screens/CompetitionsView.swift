@@ -122,6 +122,8 @@ private struct CompetitionSetupView: View {
                 replace(at: box.value, with: picked)
                 replacing = nil
             }
+            .environment(lang)
+            .environment(model)
         }
         .onAppear {
             guard !loaded else { return }

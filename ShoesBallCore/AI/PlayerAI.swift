@@ -190,7 +190,11 @@ extension MatchEngine {
 
         // Under real pressure near our own goal: get rid.
         if pressured, relX(ball, team: team) < -34, passScore < 0.0 {
-            let out = Vec2(d, ball.y >= 0 ? 0.55 : -0.55).normalized
+            var out = Vec2(d, ball.y >= 0 ? 0.55 : -0.55).normalized
+            // Deep in the area with a man on his back, a defender takes no risks and concedes the corner.
+            if relX(ball, team: team) < -44, abs(ball.y) > 6, state.random.chance(0.45) {
+                out = Vec2(-d * 0.8, ball.y >= 0 ? 1 : -1).normalized
+            }
             requestKick(i, KickIntent(kind: .clearance, direction: out, power: 0.8))
             return
         }

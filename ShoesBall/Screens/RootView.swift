@@ -67,6 +67,7 @@ struct RootView: View {
             case nil: MainMenuView()
             case .hub(let section): HubView(section: section)
             case .quickMatch: QuickMatchView()
+            case .shootout: QuickMatchView(shootoutOnly: true)
             case .competitions: CompetitionsView()
             case .settings: SettingsView()
             case .about: AboutView()

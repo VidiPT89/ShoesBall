@@ -242,15 +242,20 @@ extension MatchEngine {
                 let away = -(ownGoal(team).x > 0 ? 1.0 : -1.0)
                 let control = lerp(0.5, 1.0, handling)
                 var out = Vec2(away * state.random.double(0.25, 0.8), side * state.random.double(0.5, 1.0) * control).normalized
-                if diving, abs(ball.pos.y) > 2.3, state.random.chance(0.6) {
+                var over = false
+                if diving, abs(ball.pos.y) > 1.8, state.random.chance(0.7) {
                     // Turned round the post for a corner.
-                    out = Vec2(-away * state.random.double(0.15, 0.3), (ball.pos.y > 0 ? 1 : -1)).normalized
+                    out = Vec2(-away * state.random.double(0.55, 0.9), (ball.pos.y > 0 ? 1 : -1)).normalized
+                } else if ball.pos.z > 1.7, state.random.chance(0.65) {
+                    // Tipped over the bar.
+                    out = Vec2(-away, state.random.double(-0.3, 0.3)).normalized
+                    over = true
                 } else if state.random.chance((1 - handling) * 0.3) {
                     // A poor parry drops it in front of goal.
                     out = Vec2(away, state.random.double(-0.3, 0.3)).normalized
                 }
                 let keep = state.random.double(0.25, 0.42)
-                state.ball.vel = Vec3(out * (speed * keep), state.random.double(1.5, 5))
+                state.ball.vel = Vec3(out * max(speed * keep, 6.5), over ? state.random.double(6, 8.5) : state.random.double(1.5, 5))
                 state.ball.spin = 0
                 state.players[k].touchCooldown = 0.45
                 touched(by: k, controlled: false)

@@ -2,6 +2,8 @@ import SwiftUI
 
 /// Pick two sides and the conditions, and play.
 struct QuickMatchView: View {
+    /// Skips the match and goes straight to the kicks from the spot.
+    var shootoutOnly = false
     @Environment(AppModel.self) private var model
     @Environment(AppSettings.self) private var settings
     @Environment(LanguageManager.self) private var lang
@@ -26,7 +28,7 @@ struct QuickMatchView: View {
     @State private var loaded = false
 
     var body: some View {
-        ScreenScaffold(title: lang.t("menu.quickMatch"), trailing: {
+        ScreenScaffold(title: lang.t(shootoutOnly ? "menu.shootout" : "menu.quickMatch"), trailing: {
             Button(lang.t("quick.play")) { start() }
                 .buttonStyle(PrimaryButtonStyle())
                 .keyboardShortcut(.defaultAction)
@@ -54,9 +56,11 @@ struct QuickMatchView: View {
                                     Toggle("", isOn: $twoPlayers).labelsHidden().tint(Tokens.orange).accessibilityLabel(lang.t("quick.twoPlayers"))
                                 }
                             }
-                            Divider().overlay(Tokens.stroke)
-                            SettingRow(title: lang.t("settings.halfLength")) {
-                                ChoiceBar(options: SettingsData.halfLengths.map { ($0, lang.t("settings.minutes", $0)) }, selection: $halfMinutes)
+                            if !shootoutOnly {
+                                Divider().overlay(Tokens.stroke)
+                                SettingRow(title: lang.t("settings.halfLength")) {
+                                    ChoiceBar(options: SettingsData.halfLengths.map { ($0, lang.t("settings.minutes", $0)) }, selection: $halfMinutes)
+                                }
                             }
                             Divider().overlay(Tokens.stroke)
                             SettingRow(title: lang.t("settings.difficulty")) {
@@ -66,6 +70,7 @@ struct QuickMatchView: View {
                                 .labelsHidden()
                                 .accessibilityLabel(lang.t("settings.difficulty"))
                             }
+                            if !shootoutOnly {
                             Divider().overlay(Tokens.stroke)
                             SettingRow(title: lang.t("quick.referee"), detail: lang.t("quick.referee.detail")) {
                                 ChoiceBar(options: RefereeProfile.allCases.map { ($0, lang.t("referee." + $0.rawValue)) }, selection: $referee)
@@ -74,10 +79,12 @@ struct QuickMatchView: View {
                             SettingRow(title: lang.t("quick.weather")) {
                                 ChoiceBar(options: Weather.allCases.map { ($0, lang.t("weather." + $0.rawValue)) }, selection: $weather)
                             }
+                            }
                             Divider().overlay(Tokens.stroke)
                             SettingRow(title: lang.t("quick.time")) {
                                 ChoiceBar(options: TimeOfDay.allCases.map { ($0, lang.t("time." + $0.rawValue)) }, selection: $time)
                             }
+                            if !shootoutOnly {
                             Divider().overlay(Tokens.stroke)
                             SettingRow(title: lang.t("quick.knockout"), detail: lang.t("quick.knockout.detail")) {
                                 Toggle("", isOn: $knockout).labelsHidden().tint(Tokens.orange).accessibilityLabel(lang.t("quick.knockout"))
@@ -93,6 +100,7 @@ struct QuickMatchView: View {
                             Divider().overlay(Tokens.stroke)
                             SettingRow(title: lang.t("quick.neutralBoots"), detail: lang.t("quick.neutralBoots.detail")) {
                                 Toggle("", isOn: $neutralBoots).labelsHidden().tint(Tokens.orange).accessibilityLabel(lang.t("quick.neutralBoots"))
+                            }
                             }
                         }
                     }
@@ -222,7 +230,11 @@ struct QuickMatchView: View {
             second.team = 1 - side
             setup.controllers.append(second)
         }
-        model.play(setup, context: .quick)
+        if shootoutOnly {
+            setup.scenario = MatchScenario(homeGoals: 0, awayGoals: 0, minute: 0, startWithShootout: true)
+            setup.rules.shootout = true
+        }
+        model.play(setup, context: shootoutOnly ? .shootout : .quick)
     }
 
     /// Builds a friendly between two clubs or two national teams.
