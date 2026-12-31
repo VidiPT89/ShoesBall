@@ -10,9 +10,11 @@ enum TransferWindow {
     }
 }
 
-enum TransferError: String, Error, Codable {
+enum TransferError: String, Error, Codable, CaseIterable {
     case notEmployed, windowClosed, playerUnavailable, transferBudget, wageBudget, balance, squadFull, squadTooSmall,
          sellerRefuses, cooldown, notNegotiating, invalidOffer
+
+    static var allKeys: [String] { allCases.map(\.key) }
 
     /// Catalogue key of the sentence that explains the refusal.
     var key: String {
