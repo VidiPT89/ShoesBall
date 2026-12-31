@@ -7,6 +7,8 @@ struct PlayerFigureView: View {
     let kit: Kit
     /// Shown on the shirt when there is one.
     var number: Int?
+    /// The pair on his feet; plain dark boots when none is given.
+    var boot: BootModel?
     /// Only the head, for choosing a hair style.
     var portrait = false
 
@@ -49,7 +51,8 @@ struct PlayerFigureView: View {
             let x = side < 0 ? -15 : 4 as CGFloat
             context.fill(block(x, -80, 11, 32), with: .color(skin))
             context.fill(block(x, -52, 11, 44), with: .color(Color(kit.socks)))
-            context.fill(block(side < 0 ? -18 : 3, -9, 15, 9, radius: 4), with: .color(Tokens.ink))
+            context.fill(block(side < 0 ? -18 : 3, -9, 15, 9, radius: 4), with: .color(boot.map { Color($0.primary) } ?? Tokens.ink))
+            if let boot { context.fill(block(side < 0 ? -18 : 3, -3, 15, 3, radius: 1.5), with: .color(Color(boot.secondary))) }
             context.stroke(block(side < 0 ? -18 : 3, -9, 15, 9, radius: 4), with: .color(Tokens.edge), lineWidth: 0.7)
             var arm = Path()
             arm.move(to: CGPoint(x: side * 29, y: -134))

@@ -65,7 +65,7 @@ struct ClubDraft: Equatable {
     }
 }
 
-struct PlayerDraft: Equatable {
+struct PlayerEdit: Equatable {
     var firstName: String
     var lastName: String
     /// Kept as typed, so that an empty or half-written number can be explained rather than silently replaced.

@@ -129,8 +129,8 @@ struct PlayerSeasonReviewView: View {
 
     private var notes: [(icon: String, text: String, tint: Color)] {
         var out: [(icon: String, text: String, tint: Color)] = []
-        if review.promoted { out.append(("arrow.up.circle.fill", lang.t("plr.review.promoted", review.entry.clubName), Tokens.gain)) }
-        if review.relegated { out.append(("arrow.down.circle.fill", lang.t("plr.review.relegated", review.entry.clubName), Tokens.loss)) }
+        if review.promoted { out.append(("arrow.up.circle.fill", lang.t("plr.review.promoted", review.entry.clubName), Tokens.positive)) }
+        if review.relegated { out.append(("arrow.down.circle.fill", lang.t("plr.review.relegated", review.entry.clubName), Tokens.negative)) }
         out.append(("star.circle.fill", lang.t("plr.review.xp", review.xpBonus), Tokens.accent))
         if review.loanEnded { out.append(("arrow.left.arrow.right", lang.t("plr.review.loanEnded", session.career.club?.name ?? ""), Tokens.text)) }
         if review.contractRenewed, let contract = session.career.contract {
@@ -319,7 +319,7 @@ struct PlayerRetirementView: View {
                         }
                     }
                     .font(Tokens.body(.caption))
-                    .foregroundStyle(failed && session.managerSlot == nil ? Tokens.loss : Tokens.textSecondary)
+                    .foregroundStyle(failed && session.managerSlot == nil ? Tokens.negative : Tokens.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)

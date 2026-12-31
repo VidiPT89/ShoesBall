@@ -161,7 +161,7 @@ struct PlayerHubView: View {
     private func noticeBanner(_ notice: PlayerSaveNotice) -> some View {
         Card(padding: Tokens.Space.m) {
             HStack(spacing: Tokens.Space.m) {
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Tokens.loss)
+                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(Tokens.negative)
                 Text(lang.t("plr.notice.\(notice.rawValue)"))
                     .font(Tokens.body(.footnote, weight: .semibold))
                     .foregroundStyle(Tokens.text)

@@ -89,7 +89,7 @@ struct PlayerLifeTab: View {
                 HStack {
                     SectionHeader(text: lang.t("plr.offers"))
                     TagLabel(text: lang.t(career.isTransferWindowOpen ? "plr.offers.windowOpen" : "plr.offers.windowClosed"),
-                             tint: career.isTransferWindowOpen ? Tokens.gain : Tokens.textSecondary)
+                             tint: career.isTransferWindowOpen ? Tokens.positive : Tokens.textSecondary)
                 }
                 if let answer = session.offerAnswer {
                     Label(text(answer), systemImage: "bubble.left.fill")
@@ -240,7 +240,7 @@ struct PlayerLifeTab: View {
                     }
                     Text(lang.t(nationalStatus))
                         .font(Tokens.body(.footnote))
-                        .foregroundStyle(career.calledUp ? Tokens.gain : Tokens.textSecondary)
+                        .foregroundStyle(career.calledUp ? Tokens.positive : Tokens.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityIdentifier("plr.national.status")
                 }

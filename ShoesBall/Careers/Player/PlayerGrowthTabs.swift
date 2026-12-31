@@ -43,7 +43,7 @@ struct PlayerTrainingTab: View {
                     .foregroundStyle(Tokens.text)
                 Text(lang.t(blocked ?? "plr.training.detail"))
                     .font(Tokens.body(.caption))
-                    .foregroundStyle(blocked == nil ? Tokens.textSecondary : Tokens.loss)
+                    .foregroundStyle(blocked == nil ? Tokens.textSecondary : Tokens.negative)
                     .fixedSize(horizontal: false, vertical: true)
                 if let result = session.trainingResult { outcome(result) }
                 if let drill = session.onPlayDrill {
@@ -67,7 +67,7 @@ struct PlayerTrainingTab: View {
 
     private func outcome(_ result: PlayerTrainingResult) -> some View {
         HStack(spacing: Tokens.Space.m) {
-            Image(systemName: "checkmark.seal.fill").foregroundStyle(Tokens.gain)
+            Image(systemName: "checkmark.seal.fill").foregroundStyle(Tokens.positive)
             VStack(alignment: .leading, spacing: 1) {
                 Text(lang.t("plr.training.gained", result.xp))
                     .font(Tokens.body(.subheadline, weight: .bold))
@@ -75,7 +75,7 @@ struct PlayerTrainingTab: View {
                 if let raised = result.raised {
                     Text(lang.t("plr.training.raised", lang.t("pc.attr.\(raised.rawValue)")))
                         .font(Tokens.body(.caption, weight: .semibold))
-                        .foregroundStyle(Tokens.gain)
+                        .foregroundStyle(Tokens.positive)
                 }
             }
         }
@@ -279,7 +279,7 @@ struct PlayerSkillsTab: View {
                                 .foregroundStyle(Tokens.text)
                             Text(effectsText(trait.effects(for: career.player?.position ?? .st)))
                                 .font(Tokens.body(.caption))
-                                .foregroundStyle(Tokens.gain)
+                                .foregroundStyle(Tokens.positive)
                         }
                     }
                     .accessibilityElement(children: .combine)
@@ -352,7 +352,7 @@ private struct SkillDetail: View {
                     Image(systemName: "arrow.up.circle.fill")
                 }
                 .font(Tokens.body(.body, weight: .semibold))
-                .foregroundStyle(Tokens.gain)
+                .foregroundStyle(Tokens.positive)
             }
             Text(lang.t("plr.skills.cost", node.cost, session.career.xp))
                 .font(Tokens.number(.subheadline))

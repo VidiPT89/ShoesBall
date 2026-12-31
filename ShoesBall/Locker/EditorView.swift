@@ -20,7 +20,7 @@ private struct EditorScreen: View {
     @State private var clubID = -1
     @State private var club: ClubDraft?
     @State private var playerID = -1
-    @State private var player: PlayerDraft?
+    @State private var player: PlayerEdit?
     @State private var picking: Picking?
     @State private var prompt: Prompt?
     @State private var justSaved = false
@@ -41,7 +41,7 @@ private struct EditorScreen: View {
     private var squad: [Player] { world.players(of: clubID).sorted { ($0.number, $0.id) < ($1.number, $1.id) } }
 
     private var clubDirty: Bool { worldClub.map { ClubDraft($0) != club } ?? false }
-    private var playerDirty: Bool { worldPlayer.map { PlayerDraft($0) != player } ?? false }
+    private var playerDirty: Bool { worldPlayer.map { PlayerEdit($0) != player } ?? false }
 
     private var clubIssues: [String] {
         guard let club, let original = worldClub else { return [] }
@@ -73,7 +73,7 @@ private struct EditorScreen: View {
                     restoreButton(.restoreClub, enabled: model.profile.profile.clubOverrides[clubID] != nil)
                 } else if mode == "player", let original = worldPlayer, player != nil, let kit = club?.homeKit {
                     playerButton(original)
-                    EditorPlayerForm(draft: Binding(get: { player ?? PlayerDraft(original) }, set: { player = $0 }),
+                    EditorPlayerForm(draft: Binding(get: { player ?? PlayerEdit(original) }, set: { player = $0 }),
                                      original: original, squad: squad, kit: kit)
                     restoreButton(.restorePlayer, enabled: model.profile.profile.playerOverrides[playerID] != nil)
                 }
@@ -245,7 +245,7 @@ private struct EditorScreen: View {
 
     private func open(player id: Int) {
         playerID = id
-        player = world.player(id).map(PlayerDraft.init)
+        player = world.player(id).map(PlayerEdit.init)
     }
 
     /// Opens a picker, after asking when it would throw away what has not been saved.
@@ -256,7 +256,7 @@ private struct EditorScreen: View {
 
     private func discard(for target: Picking) {
         if target == .club { club = worldClub.map(ClubDraft.init) }
-        player = worldPlayer.map(PlayerDraft.init)
+        player = worldPlayer.map(PlayerEdit.init)
     }
 
     private func save() {
@@ -290,7 +290,7 @@ private struct EditorScreen: View {
         if target == .restoreClub {
             club = model.world?.club(clubID).map(ClubDraft.init)
         } else {
-            player = model.world?.player(playerID).map(PlayerDraft.init)
+            player = model.world?.player(playerID).map(PlayerEdit.init)
         }
         model.audio.play(.uiConfirm)
     }

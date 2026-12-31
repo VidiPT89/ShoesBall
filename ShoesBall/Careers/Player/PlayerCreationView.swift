@@ -115,8 +115,8 @@ struct PlayerCreationView: View {
     private var preview: some View {
         Card(padding: Tokens.Space.m) {
             VStack(spacing: Tokens.Space.s) {
-                PlayerFigureView(appearance: figureAppearance, kit: previewKit, boot: BootCatalog.model(draft.creation.bootID),
-                                 number: draft.creation.shirtNumber)
+                PlayerFigureView(appearance: figureAppearance, kit: previewKit, number: draft.creation.shirtNumber,
+                                 boot: BootCatalog.model(draft.creation.bootID))
                     .frame(maxHeight: 210)
                     .animation(Tokens.snappy, value: draft.creation.appearance)
                 HStack(spacing: Tokens.Space.s) {
@@ -178,7 +178,7 @@ struct PlayerCreationView: View {
                 if !draft.hasName {
                     Text(lang.t("plr.create.name.missing"))
                         .font(Tokens.body(.caption))
-                        .foregroundStyle(Tokens.loss)
+                        .foregroundStyle(Tokens.negative)
                 }
             }
         }
@@ -304,11 +304,11 @@ struct PlayerCreationView: View {
                             draft.creation.bootID = boot.id
                         } label: {
                             HStack(spacing: Tokens.Space.s) {
-                                BootSwatch(model: boot).frame(width: 46)
+                                BootView(model: boot).frame(width: 46)
                                 VStack(alignment: .leading, spacing: 1) {
                                     Text(verbatim: boot.name).font(Tokens.body(.subheadline, weight: .bold))
                                     Text(lang.t("pf.family.\(boot.family.rawValue)")).font(Tokens.body(.caption2))
-                                    BootEffectsList(effects: boot.effects)
+                                    BootEffectsList(effects: boot.effects, compact: true)
                                 }
                                 Spacer(minLength: 0)
                             }

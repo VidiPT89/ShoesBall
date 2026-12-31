@@ -48,7 +48,6 @@
 		4BE138D7977FD008FDD105C5 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A47F82DC9DDD43B3472DE17E /* SplashView.swift */; };
 		4CCCE6F002884796DF4E408D /* GroundPainter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A6DEA227206794F26E0F015 /* GroundPainter.swift */; };
 		4DD6398068C6068DD2978ACC /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 194757F5B0B38A61B6CACC08 /* Components.swift */; };
-		4EAB1C43382088321093205C /* PlayerFigureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1BC79A40BD746372B5653EA6 /* PlayerFigureView.swift */; };
 		4F83217EFDC7AEE1F2519409 /* RecordsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FBD6F44FB46818D33B6301D8 /* RecordsView.swift */; };
 		530F58CB440AEC2B5672D1A7 /* Inbox.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3D77C70200A9581F2AA04AB /* Inbox.swift */; };
 		531A510BB891E98F97C56185 /* MatchHUD.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE2D7003BDCFB3FAEEDADCE3 /* MatchHUD.swift */; };
@@ -117,6 +116,7 @@
 		EF880E9B003454564F0E5BF6 /* Squads.swift in Sources */ = {isa = PBXBuildFile; fileRef = 636896344E50C95380B4269B /* Squads.swift */; };
 		F0E49CA8A80628FCA1ED65C2 /* KeeperAI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C2327A32E86EFDC5BB8CA3A /* KeeperAI.swift */; };
 		F1272A7751536A3E14482008 /* PlayerSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = F97C3535367269ACD7BC4DC6 /* PlayerSession.swift */; };
+		F3DD4D7C717A0432B30CAC59 /* PlayerFigureView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DD7CD38E1DA9E54C2ADB84A /* PlayerFigureView.swift */; };
 		F406C5530DC4B92726CDC870 /* ManagerCareer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 549028CE18E52AFCF135734A /* ManagerCareer.swift */; };
 		F607E55E0EEC7F3A9B2DE129 /* Academy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 17A16407245A92C143C21953 /* Academy.swift */; };
 		F6231D115DDDF80001BD10F3 /* CareerSeason.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AC8EE3DDB443300343D73F1 /* CareerSeason.swift */; };
@@ -159,7 +159,6 @@
 		18A001C20BDE7EC728719973 /* Models.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
 		194757F5B0B38A61B6CACC08 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
 		1A458CB72617E73B934532FE /* StadiumBackdrop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StadiumBackdrop.swift; sourceTree = "<group>"; };
-		1BC79A40BD746372B5653EA6 /* PlayerFigureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerFigureView.swift; sourceTree = "<group>"; };
 		1CF4C9C2844B965E60A66642 /* EditorParts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EditorParts.swift; sourceTree = "<group>"; };
 		20048DA4C6F6DFEA6215977D /* Engine+Players.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Engine+Players.swift"; sourceTree = "<group>"; };
 		21522DDE638DA776EA9D5E7C /* PlayerCreationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerCreationView.swift; sourceTree = "<group>"; };
@@ -200,6 +199,7 @@
 		718C55C40AD8181C4B3CF713 /* PlayerCareerMatches.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerCareerMatches.swift; sourceTree = "<group>"; };
 		71D33FF534FD45D57A809362 /* Competitions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Competitions.swift; sourceTree = "<group>"; };
 		7CE36BD83445E8A3FC9BE4AD /* SeasonEnd.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeasonEnd.swift; sourceTree = "<group>"; };
+		7DD7CD38E1DA9E54C2ADB84A /* PlayerFigureView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerFigureView.swift; sourceTree = "<group>"; };
 		81BCA312F221F3AD4DDA19C8 /* ShoesBallUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoesBallUITests.swift; sourceTree = "<group>"; };
 		82379327F1EC44C932E4B25A /* MatchTeamSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchTeamSheet.swift; sourceTree = "<group>"; };
 		88B13C56DAA6880FF432DD6B /* QuickMatchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickMatchView.swift; sourceTree = "<group>"; };
@@ -367,7 +367,6 @@
 				1CF4C9C2844B965E60A66642 /* EditorParts.swift */,
 				5F11EA113DD0B3D491756D0A /* EditorView.swift */,
 				D1217646552F746774F65C4F /* LockerParts.swift */,
-				1BC79A40BD746372B5653EA6 /* PlayerFigureView.swift */,
 				FBD6F44FB46818D33B6301D8 /* RecordsView.swift */,
 			);
 			path = Locker;
@@ -379,6 +378,7 @@
 				4FBDE8E82187BE5E54777F81 /* BootView.swift */,
 				194757F5B0B38A61B6CACC08 /* Components.swift */,
 				9DAC32CD3A3D9AD03223A10A /* Emblems.swift */,
+				7DD7CD38E1DA9E54C2ADB84A /* PlayerFigureView.swift */,
 				1A458CB72617E73B934532FE /* StadiumBackdrop.swift */,
 				32C413CE3170FF19142974C0 /* Tokens.swift */,
 			);
@@ -747,7 +747,7 @@
 				B5E080D07F68C21B4D74F7F2 /* PlayerComponents.swift in Sources */,
 				7756D4F6B8E4833A98D97810 /* PlayerCreationView.swift in Sources */,
 				561C7C466F501DDD0D8E478A /* PlayerFactory.swift in Sources */,
-				4EAB1C43382088321093205C /* PlayerFigureView.swift in Sources */,
+				F3DD4D7C717A0432B30CAC59 /* PlayerFigureView.swift in Sources */,
 				E094167623758D29BC58423F /* PlayerGrowthTabs.swift in Sources */,
 				2A795248E3A5B76670997D8B /* PlayerHomeTab.swift in Sources */,
 				AF1CFF5C431B56D7AC615AD9 /* PlayerHubView.swift in Sources */,

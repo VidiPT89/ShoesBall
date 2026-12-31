@@ -128,7 +128,7 @@ struct EditorClubForm: View {
 
 /// Name, shirt number and looks of one footballer, beside a figure that follows every change.
 struct EditorPlayerForm: View {
-    @Binding var draft: PlayerDraft
+    @Binding var draft: PlayerEdit
     let original: Player
     let squad: [Player]
     /// The club's home kit, for the figure.

@@ -34,9 +34,6 @@ enum Tokens {
     /// Accent that stays readable as text on the surface of each appearance.
     static let accent = Color(light: 0xB45F00, dark: 0xFCBB00)
     static let onAccent = Color(hex: 0x0A0A0F)
-    /// Something gained or lost, as text that stays readable on the surface of each appearance.
-    static let gain = Color(light: 0x15803D, dark: 0x4ADE80)
-    static let loss = Color(light: 0xB91C1C, dark: 0xF87171)
     static let glow = Color(hex: 0xF99C00, opacity: 0.35)
     static let scrim = Color(hex: 0x0A0A0F, opacity: 0.55)
 

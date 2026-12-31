@@ -99,7 +99,7 @@ struct PlayerSavesView: View {
                 case .unreadable:
                     Label(lang.t("plr.saves.unreadable"), systemImage: "exclamationmark.triangle.fill")
                         .font(Tokens.body(.body, weight: .semibold))
-                        .foregroundStyle(Tokens.loss)
+                        .foregroundStyle(Tokens.negative)
                     Text(lang.t("plr.saves.unreadable.detail"))
                         .font(Tokens.body(.caption))
                         .foregroundStyle(Tokens.textSecondary)
@@ -134,7 +134,7 @@ struct PlayerSavesView: View {
             if damaged {
                 Text(lang.t("plr.saves.recoverable"))
                     .font(Tokens.body(.caption, weight: .semibold))
-                    .foregroundStyle(Tokens.loss)
+                    .foregroundStyle(Tokens.negative)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -148,7 +148,7 @@ struct PlayerSavesView: View {
         } label: {
             Image(systemName: "trash")
                 .font(.headline)
-                .foregroundStyle(Tokens.loss)
+                .foregroundStyle(Tokens.negative)
                 .frame(width: 44, height: 44)
                 .background(Tokens.surfaceStrong, in: Circle())
                 .contentShape(Circle())

@@ -81,7 +81,7 @@ struct PlayerBookRow: View {
                     StatBlock(value: "\(entry.assists)", caption: lang.t("pf.stat.assists"))
                     StatBlock(value: entry.appearances > 0 ? String(format: "%.2f", entry.averageRating) : "-", caption: lang.t("plr.rating"))
                     VStack(spacing: 2) {
-                        BootSwatch(model: boot).frame(width: 36)
+                        BootView(model: boot).frame(width: 36)
                         Text(verbatim: boot.name)
                             .font(Tokens.body(.caption2, weight: .semibold))
                             .foregroundStyle(Tokens.textSecondary)
@@ -195,7 +195,7 @@ struct PlayerClubTab: View {
                 let mine = home ? score.home : score.away, theirs = home ? score.away : score.home
                 Text(verbatim: "\(score.home) - \(score.away)")
                     .font(Tokens.number(.subheadline, weight: .bold))
-                    .foregroundStyle(mine > theirs ? Tokens.gain : (mine < theirs ? Tokens.loss : Tokens.text))
+                    .foregroundStyle(mine > theirs ? Tokens.positive : (mine < theirs ? Tokens.negative : Tokens.text))
             } else {
                 Text(verbatim: "-").font(Tokens.number(.subheadline)).foregroundStyle(Tokens.textFaint)
             }
@@ -231,7 +231,7 @@ struct PlayerClubTab: View {
                                 .foregroundStyle(mine ? Tokens.accent : Tokens.text)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.7)
-                            if p.injuryDays > 0 { Image(systemName: "cross.case.fill").font(.caption2).foregroundStyle(Tokens.loss) }
+                            if p.injuryDays > 0 { Image(systemName: "cross.case.fill").font(.caption2).foregroundStyle(Tokens.negative) }
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
                         Text(lang.t("pos.\(p.position.rawValue)")).frame(width: 62)
@@ -271,7 +271,7 @@ struct PlayerBootsTab: View {
                 Card(padding: Tokens.Space.m) {
                     VStack(alignment: .leading, spacing: Tokens.Space.s) {
                         HStack(alignment: .top, spacing: Tokens.Space.m) {
-                            BootSwatch(model: boot).frame(width: 64)
+                            BootView(model: boot).frame(width: 64)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(verbatim: boot.name)
                                     .font(Tokens.title(.headline))
@@ -287,12 +287,12 @@ struct PlayerBootsTab: View {
                             }
                             Spacer(minLength: 0)
                         }
-                        BootEffectsList(effects: boot.effects)
+                        BootEffectsList(effects: boot.effects, compact: true)
                             .frame(minHeight: 48, alignment: .topLeading)
                         if boot.id == worn {
                             Label(lang.t("plr.boots.wearing"), systemImage: "checkmark.circle.fill")
                                 .font(Tokens.body(.subheadline, weight: .bold))
-                                .foregroundStyle(Tokens.gain)
+                                .foregroundStyle(Tokens.positive)
                                 .frame(minHeight: 44)
                         } else {
                             Button(lang.t("plr.boots.wear")) {

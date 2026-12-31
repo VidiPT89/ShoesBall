@@ -61,7 +61,7 @@ struct PlayerHomeTab: View {
             let boot = BootCatalog.model(p.boot)
             Card {
                 HStack(alignment: .top, spacing: Tokens.Space.l) {
-                    PlayerFigureView(appearance: p.appearance, kit: career.club?.homeKit ?? Kit(), boot: boot, number: p.number)
+                    PlayerFigureView(appearance: p.appearance, kit: career.club?.homeKit ?? Kit(), number: p.number, boot: boot)
                         .frame(width: 70, height: 140)
                     VStack(alignment: .leading, spacing: Tokens.Space.s) {
                         Text(verbatim: p.fullName)
@@ -84,7 +84,7 @@ struct PlayerHomeTab: View {
                             StatBlock(value: "\(p.number)", caption: lang.t("plr.number"))
                         }
                         HStack(spacing: Tokens.Space.s) {
-                            BootSwatch(model: boot).frame(width: 34)
+                            BootView(model: boot).frame(width: 34)
                             Text(verbatim: boot.name)
                                 .font(Tokens.body(.caption, weight: .semibold))
                                 .foregroundStyle(Tokens.textSecondary)
@@ -109,9 +109,9 @@ struct PlayerHomeTab: View {
             career.retired ? (lang.t("plr.tag.retired"), Tokens.textSecondary) : nil,
             career.isCaptain ? (lang.t("plr.tag.captain"), Tokens.accent) : nil,
             career.isOnLoan ? (lang.t("plr.tag.loan"), Tokens.accent) : nil,
-            career.calledUp ? (lang.t("plr.tag.calledUp"), Tokens.gain) : nil,
-            p.injuryDays > 0 ? (lang.t("plr.tag.injured", p.injuryDays), Tokens.loss) : nil,
-            p.suspendedMatches > 0 ? (lang.t("plr.tag.suspended", p.suspendedMatches), Tokens.loss) : nil,
+            career.calledUp ? (lang.t("plr.tag.calledUp"), Tokens.positive) : nil,
+            p.injuryDays > 0 ? (lang.t("plr.tag.injured", p.injuryDays), Tokens.negative) : nil,
+            p.suspendedMatches > 0 ? (lang.t("plr.tag.suspended", p.suspendedMatches), Tokens.negative) : nil,
         ].compactMap { $0 }
         if !list.isEmpty {
             ScrollView(.horizontal, showsIndicators: false) {
@@ -229,7 +229,7 @@ struct PlayerHomeTab: View {
             .foregroundStyle(Tokens.textSecondary)
         fixtureLine(home: pending.homeID, away: pending.awayID, international: pending.isInternational)
         HStack(alignment: .firstTextBaseline, spacing: Tokens.Space.s) {
-            TagLabel(text: lang.t(pending.status.key), tint: pending.status == .starter ? Tokens.gain : (pending.status == .bench ? Tokens.accent : Tokens.loss))
+            TagLabel(text: lang.t(pending.status.key), tint: pending.status == .starter ? Tokens.positive : (pending.status == .bench ? Tokens.accent : Tokens.negative))
             if pending.status != .starter || pending.reason != .confidence {
                 Text(lang.t(pending.reason.key))
                     .font(Tokens.body(.caption))
@@ -338,7 +338,7 @@ struct PlayerHomeTab: View {
                     HStack {
                         SectionHeader(text: lang.t("plr.report"))
                         TagLabel(text: lang.t("plr.report.\(report.outcome.rawValue)"),
-                                 tint: report.outcome == .won ? Tokens.gain : (report.outcome == .lost ? Tokens.loss : Tokens.textSecondary))
+                                 tint: report.outcome == .won ? Tokens.positive : (report.outcome == .lost ? Tokens.negative : Tokens.textSecondary))
                         Text(verbatim: "\(report.goalsFor) - \(report.goalsAgainst)")
                             .font(Tokens.number(.headline, weight: .heavy))
                             .foregroundStyle(Tokens.text)
@@ -354,7 +354,7 @@ struct PlayerHomeTab: View {
                         ForEach(report.objectives, id: \.self) { result in
                             Label(lang.t(result.objective.text), systemImage: result.met ? "checkmark.circle.fill" : "xmark.circle")
                                 .font(Tokens.body(.footnote))
-                                .foregroundStyle(result.met ? Tokens.gain : Tokens.textSecondary)
+                                .foregroundStyle(result.met ? Tokens.positive : Tokens.textSecondary)
                                 .accessibilityValue(lang.t(result.met ? "plr.objective.met" : "plr.objective.missed"))
                         }
                     } else {
@@ -367,7 +367,7 @@ struct PlayerHomeTab: View {
                         Label(lang.t("plr.report.confidence", String(format: "%+.1f", change)),
                               systemImage: change >= 0 ? "arrow.up.right" : "arrow.down.right")
                             .font(Tokens.body(.footnote, weight: .semibold))
-                            .foregroundStyle(change >= 0 ? Tokens.gain : Tokens.loss)
+                            .foregroundStyle(change >= 0 ? Tokens.positive : Tokens.negative)
                     }
                     ForEach(report.newTraits, id: \.self) { trait in
                         Label(lang.t("plr.report.trait", lang.t(trait.nameKey)), systemImage: "sparkles")
@@ -377,7 +377,7 @@ struct PlayerHomeTab: View {
                     if report.injuryDays > 0 {
                         Label(lang.t("plr.tag.injured", report.injuryDays), systemImage: "cross.case.fill")
                             .font(Tokens.body(.footnote, weight: .semibold))
-                            .foregroundStyle(Tokens.loss)
+                            .foregroundStyle(Tokens.negative)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
