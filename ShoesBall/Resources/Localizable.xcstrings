@@ -7770,6 +7770,3151 @@
         }
       }
     },
+    "mc.error.balance": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The club cannot afford this bonus."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O clube não tem saldo para este prémio."
+          }
+        }
+      }
+    },
+    "mc.error.cooldown": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "His club will not talk again so soon."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O clube dele não volta a negociar tão cedo."
+          }
+        }
+      }
+    },
+    "mc.error.invalidOffer": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This offer is not valid."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta proposta não é válida."
+          }
+        }
+      }
+    },
+    "mc.error.notEmployed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have no club at the moment."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neste momento não tem clube."
+          }
+        }
+      }
+    },
+    "mc.error.notNegotiating": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "These talks are no longer open."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estas negociações já não estão abertas."
+          }
+        }
+      }
+    },
+    "mc.error.playerUnavailable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This player is not available."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este jogador não está disponível."
+          }
+        }
+      }
+    },
+    "mc.error.sellerRefuses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "His club will not let him go."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O clube dele não o deixa sair."
+          }
+        }
+      }
+    },
+    "mc.error.squadFull": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The squad is full. Thirty players is the limit."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plantel está completo. O limite são trinta jogadores."
+          }
+        }
+      }
+    },
+    "mc.error.squadTooSmall": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The squad would be too short without this player."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plantel ficaria demasiado curto sem este jogador."
+          }
+        }
+      }
+    },
+    "mc.error.transferBudget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The transfer budget does not cover this fee."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O orçamento de transferências não chega para este valor."
+          }
+        }
+      }
+    },
+    "mc.error.wageBudget": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The wage budget does not cover this contract."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O orçamento de salários não chega para este contrato."
+          }
+        }
+      }
+    },
+    "mc.error.windowClosed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The transfer window is closed."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O mercado está fechado."
+          }
+        }
+      }
+    },
+    "mc.inbox.academy.intake.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New youngsters have joined the academy: %1$@. Take a look at them."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chegaram novos jovens à academia: %1$@. Vale a pena observá-los."
+          }
+        }
+      }
+    },
+    "mc.inbox.academy.intake.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New academy intake"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nova fornada da academia"
+          }
+        }
+      }
+    },
+    "mc.inbox.academy.left.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ got too old for the academy without a first-team contract and has left."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ ultrapassou a idade da academia sem contrato profissional e saiu."
+          }
+        }
+      }
+    },
+    "mc.inbox.academy.left.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ leaves the academy"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ deixa a academia"
+          }
+        }
+      }
+    },
+    "mc.inbox.award.best.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@) was voted best player of the %3$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@) foi eleito o melhor jogador da %3$@."
+          }
+        }
+      }
+    },
+    "mc.inbox.award.best.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Player of the season"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jogador do ano"
+          }
+        }
+      }
+    },
+    "mc.inbox.award.scorer.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ finished as top scorer of the %3$@ with %2$@ goals."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ foi o melhor marcador da %3$@, com %2$@ golos."
+          }
+        }
+      }
+    },
+    "mc.inbox.award.scorer.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Top scorer"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melhor marcador"
+          }
+        }
+      }
+    },
+    "mc.inbox.award.young.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@) was voted best young player of the %3$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (%2$@) foi eleito o melhor jovem da %3$@."
+          }
+        }
+      }
+    },
+    "mc.inbox.award.young.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Young player of the season"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jovem do ano"
+          }
+        }
+      }
+    },
+    "mc.inbox.ban.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ misses the next matches through suspension: %2$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ falha os próximos jogos por castigo: %2$@."
+          }
+        }
+      }
+    },
+    "mc.inbox.ban.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is suspended"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ está suspenso"
+          }
+        }
+      }
+    },
+    "mc.inbox.board.review.bad.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We are in position %1$@ and the target is position %2$@. Results have to improve."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estamos no %1$@.º lugar e o objetivo é o %2$@.º. Os resultados têm de melhorar."
+          }
+        }
+      }
+    },
+    "mc.inbox.board.review.bad.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The board is worried"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A direção está preocupada"
+          }
+        }
+      }
+    },
+    "mc.inbox.board.review.good.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We are in position %1$@ and the target is position %2$@. Keep it up."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estamos no %1$@.º lugar e o objetivo é o %2$@.º. Continue assim."
+          }
+        }
+      }
+    },
+    "mc.inbox.board.review.good.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The board is pleased"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A direção está satisfeita"
+          }
+        }
+      }
+    },
+    "mc.inbox.board.sacked.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The board of %1$@ has lost confidence in you and ended your contract."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A direção do %1$@ perdeu a confiança em si e rescindiu o seu contrato."
+          }
+        }
+      }
+    },
+    "mc.inbox.board.sacked.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You have been dismissed"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foi despedido"
+          }
+        }
+      }
+    },
+    "mc.inbox.board.season.bad.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You met only %1$@ of the %2$@ objectives. The board expected more."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cumpriu apenas %1$@ dos %2$@ objetivos. A direção esperava mais."
+          }
+        }
+      }
+    },
+    "mc.inbox.board.season.bad.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Season review: not enough"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balanço da época: insuficiente"
+          }
+        }
+      }
+    },
+    "mc.inbox.board.season.good.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You met %1$@ of the %2$@ objectives. The board trusts your work."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cumpriu %1$@ dos %2$@ objetivos. A direção confia no seu trabalho."
+          }
+        }
+      }
+    },
+    "mc.inbox.board.season.good.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Season review: well done"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balanço da época: bom trabalho"
+          }
+        }
+      }
+    },
+    "mc.inbox.champion.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ won the %2$@ title."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ conquistou o título da %2$@."
+          }
+        }
+      }
+    },
+    "mc.inbox.champion.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ are champions"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ é campeão"
+          }
+        }
+      }
+    },
+    "mc.inbox.contract.ending.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The contract of %1$@ ends with this season. Renew it or he will leave for free."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O contrato de %1$@ termina no fim da época. Renove ou ele sai a custo zero."
+          }
+        }
+      }
+    },
+    "mc.inbox.contract.ending.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contract ending: %1$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contrato a terminar: %1$@"
+          }
+        }
+      }
+    },
+    "mc.inbox.contract.expired.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The contract of %1$@ ran out and he left the club as a free agent."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O contrato de %1$@ chegou ao fim e ele saiu como jogador livre."
+          }
+        }
+      }
+    },
+    "mc.inbox.contract.expired.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ has left"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ saiu"
+          }
+        }
+      }
+    },
+    "mc.inbox.contract.staff.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your staff agreed a new contract with %1$@. Years: %2$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A equipa técnica acordou um novo contrato com %1$@. Anos: %2$@."
+          }
+        }
+      }
+    },
+    "mc.inbox.contract.staff.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ has renewed"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ renovou"
+          }
+        }
+      }
+    },
+    "mc.inbox.gate.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The home match against %2$@ brought in %1$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O jogo em casa com o %2$@ rendeu %1$@."
+          }
+        }
+      }
+    },
+    "mc.inbox.gate.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gate receipts"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Receita de bilheteira"
+          }
+        }
+      }
+    },
+    "mc.inbox.honour.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ won the %2$@. It is on display in the club museum."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ venceu a %2$@. O troféu já está no museu do clube."
+          }
+        }
+      }
+    },
+    "mc.inbox.honour.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A trophy for the museum"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um troféu para o museu"
+          }
+        }
+      }
+    },
+    "mc.inbox.injury.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ was hurt in the match and will be out for about %2$@ days."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ lesionou-se no jogo e vai parar cerca de %2$@ dias."
+          }
+        }
+      }
+    },
+    "mc.inbox.injury.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is injured"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ lesionou-se"
+          }
+        }
+      }
+    },
+    "mc.inbox.job.offer.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ want you as their new manager."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ quer que seja o novo treinador."
+          }
+        }
+      }
+    },
+    "mc.inbox.job.offer.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Job offer from %1$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proposta do %1$@"
+          }
+        }
+      }
+    },
+    "mc.inbox.job.start.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@, the squad of %1$@ is waiting for you. New objectives have been set."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@, o plantel do %1$@ está à sua espera. Há novos objetivos definidos."
+          }
+        }
+      }
+    },
+    "mc.inbox.job.start.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A new start at %1$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Novo começo no %1$@"
+          }
+        }
+      }
+    },
+    "mc.inbox.loan.back.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ has returned from his loan."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ regressou do empréstimo."
+          }
+        }
+      }
+    },
+    "mc.inbox.loan.back.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is back"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ está de volta"
+          }
+        }
+      }
+    },
+    "mc.inbox.loan.in.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ joins us from %2$@ until the end of the season."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ chega do %2$@ até ao fim da época."
+          }
+        }
+      }
+    },
+    "mc.inbox.loan.in.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ arrives on loan"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ chega por empréstimo"
+          }
+        }
+      }
+    },
+    "mc.inbox.loan.out.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ will play for %2$@ until the end of the season."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vai jogar no %2$@ até ao fim da época."
+          }
+        }
+      }
+    },
+    "mc.inbox.loan.out.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ goes out on loan"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sai por empréstimo"
+          }
+        }
+      }
+    },
+    "mc.inbox.market.deal.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%3$@ signed %1$@ from %2$@ for %4$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %3$@ contratou %1$@ ao %2$@ por %4$@."
+          }
+        }
+      }
+    },
+    "mc.inbox.market.deal.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ joins %3$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ reforça o %3$@"
+          }
+        }
+      }
+    },
+    "mc.inbox.market.free.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%2$@ signed the free agent %1$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %2$@ contratou o jogador livre %1$@."
+          }
+        }
+      }
+    },
+    "mc.inbox.market.free.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ signs for %2$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ assina pelo %2$@"
+          }
+        }
+      }
+    },
+    "mc.inbox.market.renewal.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ signed a new contract with %2$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ assinou um novo contrato com o %2$@."
+          }
+        }
+      }
+    },
+    "mc.inbox.market.renewal.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ renews with %2$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ renova com o %2$@"
+          }
+        }
+      }
+    },
+    "mc.inbox.match.draw.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%4$@: the match against %1$@ ended %2$@-%3$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%4$@: o jogo com o %1$@ terminou %2$@-%3$@."
+          }
+        }
+      }
+    },
+    "mc.inbox.match.draw.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Draw against %1$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empate frente ao %1$@"
+          }
+        }
+      }
+    },
+    "mc.inbox.match.loss.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%4$@: we lost %2$@-%3$@ to %1$@. The players want to put it right."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%4$@: perdemos por %2$@-%3$@ com o %1$@. O plantel quer dar a volta."
+          }
+        }
+      }
+    },
+    "mc.inbox.match.loss.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defeat against %1$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derrota frente ao %1$@"
+          }
+        }
+      }
+    },
+    "mc.inbox.match.win.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%4$@: we beat %1$@ %2$@-%3$@. The dressing room is in good spirits."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%4$@: vencemos o %1$@ por %2$@-%3$@. O balneário está animado."
+          }
+        }
+      }
+    },
+    "mc.inbox.match.win.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Win against %1$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vitória frente ao %1$@"
+          }
+        }
+      }
+    },
+    "mc.inbox.minutes.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is playing less than his role promised and asks to talk to you."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ joga menos do que o estatuto prometido e pede uma conversa."
+          }
+        }
+      }
+    },
+    "mc.inbox.minutes.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ wants to play more"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ quer jogar mais"
+          }
+        }
+      }
+    },
+    "mc.inbox.offer.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ offer %3$@ for %2$@. You can accept, reject or ask for more."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ oferece %3$@ por %2$@. Pode aceitar, recusar ou pedir mais."
+          }
+        }
+      }
+    },
+    "mc.inbox.offer.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Offer for %2$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proposta por %2$@"
+          }
+        }
+      }
+    },
+    "mc.inbox.press.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press conference"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Conferência de imprensa"
+          }
+        }
+      }
+    },
+    "mc.inbox.promise.broken.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You promised %1$@ more minutes and they did not come. He wants to leave."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prometeu mais minutos a %1$@ e eles não chegaram. Ele quer sair."
+          }
+        }
+      }
+    },
+    "mc.inbox.promise.broken.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ feels let down"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sente-se enganado"
+          }
+        }
+      }
+    },
+    "mc.inbox.promise.kept.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You kept your word and gave %1$@ more minutes. He is happy."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cumpriu a palavra e deu mais minutos a %1$@. Ele está satisfeito."
+          }
+        }
+      }
+    },
+    "mc.inbox.promise.kept.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ thanks you"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ agradece"
+          }
+        }
+      }
+    },
+    "mc.inbox.promoted.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ will play in the top division next season."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ vai jogar na primeira divisão na próxima época."
+          }
+        }
+      }
+    },
+    "mc.inbox.promoted.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Promotion!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subida de divisão!"
+          }
+        }
+      }
+    },
+    "mc.inbox.release.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The contract of %1$@ was ended. It cost the club %2$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O contrato de %1$@ foi rescindido. Custou %2$@ ao clube."
+          }
+        }
+      }
+    },
+    "mc.inbox.release.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ released"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ dispensado"
+          }
+        }
+      }
+    },
+    "mc.inbox.relegated.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ have gone down. The board wants to come straight back."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ desceu de divisão. A direção quer regressar já."
+          }
+        }
+      }
+    },
+    "mc.inbox.relegated.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relegation"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descida de divisão"
+          }
+        }
+      }
+    },
+    "mc.inbox.renewal.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ signed a new contract. Years: %2$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ assinou um novo contrato. Anos: %2$@."
+          }
+        }
+      }
+    },
+    "mc.inbox.renewal.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ has renewed"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ renovou"
+          }
+        }
+      }
+    },
+    "mc.inbox.retired.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ has retired from football at %2$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ pendurou as chuteiras aos %2$@ anos."
+          }
+        }
+      }
+    },
+    "mc.inbox.retired.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ retires"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ termina a carreira"
+          }
+        }
+      }
+    },
+    "mc.inbox.sale.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ has moved to %2$@ for %3$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ transferiu-se para o %2$@ por %3$@."
+          }
+        }
+      }
+    },
+    "mc.inbox.sale.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sold"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ vendido"
+          }
+        }
+      }
+    },
+    "mc.inbox.scout.report.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is back from %2$@ with notes on players: %3$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ regressou de %2$@ com notas sobre jogadores: %3$@."
+          }
+        }
+      }
+    },
+    "mc.inbox.scout.report.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scouting report from %1$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Relatório do olheiro %1$@"
+          }
+        }
+      }
+    },
+    "mc.inbox.season.start.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We play in the %2$@. The board has set new objectives."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vamos disputar a %2$@. A direção definiu novos objetivos."
+          }
+        }
+      }
+    },
+    "mc.inbox.season.start.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Season %1$@ begins"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Começa a época %1$@"
+          }
+        }
+      }
+    },
+    "mc.inbox.signing.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ arrives from %2$@ for %3$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ chega do %2$@ por %3$@."
+          }
+        }
+      }
+    },
+    "mc.inbox.signing.free.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ joins the squad as a free agent."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ junta-se ao plantel como jogador livre."
+          }
+        }
+      }
+    },
+    "mc.inbox.signing.free.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ signs"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ assina"
+          }
+        }
+      }
+    },
+    "mc.inbox.signing.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ signs"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ assina"
+          }
+        }
+      }
+    },
+    "mc.inbox.squad.filled.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The squad was too short to compete. Players added by the board: %1$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O plantel era curto para competir. Jogadores acrescentados pela direção: %1$@."
+          }
+        }
+      }
+    },
+    "mc.inbox.squad.filled.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Emergency signings"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reforços de emergência"
+          }
+        }
+      }
+    },
+    "mc.inbox.training.injury.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ picked up an injury in training and will be out for about %2$@ days."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ lesionou-se no treino e vai parar cerca de %2$@ dias."
+          }
+        }
+      }
+    },
+    "mc.inbox.training.injury.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ hurt in training"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ lesionado no treino"
+          }
+        }
+      }
+    },
+    "mc.inbox.trophy.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The %1$@ is ours. The board and the fans are delighted."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A %1$@ é nossa. A direção e os adeptos estão em festa."
+          }
+        }
+      }
+    },
+    "mc.inbox.trophy.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Champions!"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Somos campeões!"
+          }
+        }
+      }
+    },
+    "mc.inbox.wantsout.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After weeks with little football, %1$@ has asked to leave the club."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depois de semanas quase sem jogar, %1$@ pediu para sair do clube."
+          }
+        }
+      }
+    },
+    "mc.inbox.wantsout.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ wants to leave"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ quer sair"
+          }
+        }
+      }
+    },
+    "mc.inbox.welcome.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The board is glad to have you, %2$@. Your objectives for the season are ready. Good luck."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A direção está satisfeita por contar consigo, %2$@. Os objetivos da época já estão definidos. Boa sorte."
+          }
+        }
+      }
+    },
+    "mc.inbox.welcome.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Welcome to %1$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bem-vindo ao %1$@"
+          }
+        }
+      }
+    },
+    "mc.inbox.window.closed.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open talks with other clubs have ended. Free agents can still be signed."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "As negociações com outros clubes terminaram. Ainda pode contratar jogadores livres."
+          }
+        }
+      }
+    },
+    "mc.inbox.window.closed.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The transfer window is closed"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O mercado fechou"
+          }
+        }
+      }
+    },
+    "mc.inbox.window.closing.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Only a few days are left to finish your deals."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restam poucos dias para fechar negócios."
+          }
+        }
+      }
+    },
+    "mc.inbox.window.closing.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The window closes soon"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O mercado fecha em breve"
+          }
+        }
+      }
+    },
+    "mc.inbox.window.open.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clubs can buy, sell and loan players again."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Os clubes já podem comprar, vender e emprestar jogadores."
+          }
+        }
+      }
+    },
+    "mc.inbox.window.open.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The transfer window is open"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O mercado abriu"
+          }
+        }
+      }
+    },
+    "mc.nego.club.accept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ accept %3$@ for %2$@. You can now talk to the player."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ aceita %3$@ por %2$@. Já pode falar com o jogador."
+          }
+        }
+      }
+    },
+    "mc.nego.club.counter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ want %3$@ for %2$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ pede %3$@ por %2$@."
+          }
+        }
+      }
+    },
+    "mc.nego.club.lowball": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ call the offer for %2$@ an insult and end the talks."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ considera a proposta por %2$@ um insulto e encerra as negociações."
+          }
+        }
+      }
+    },
+    "mc.nego.club.walkaway": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ have lost patience and will not discuss %2$@ any further."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ perdeu a paciência e não volta a discutir %2$@."
+          }
+        }
+      }
+    },
+    "mc.nego.loan.accept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ agree to the loan of %2$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ aceita o empréstimo de %2$@."
+          }
+        }
+      }
+    },
+    "mc.nego.loan.counter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ will lend %2$@ if you pay %3$@%% of his wage."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ empresta %2$@ se pagar %3$@%% do salário."
+          }
+        }
+      }
+    },
+    "mc.nego.offer.improved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ raise their offer for %2$@ to %3$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ sobe a proposta por %2$@ para %3$@."
+          }
+        }
+      }
+    },
+    "mc.nego.offer.rejected": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You turned down the offer from %1$@ for %2$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recusou a proposta do %1$@ por %2$@."
+          }
+        }
+      }
+    },
+    "mc.nego.offer.sold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deal done: %2$@ joins %1$@ for %3$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Negócio fechado: %2$@ vai para o %1$@ por %3$@."
+          }
+        }
+      }
+    },
+    "mc.nego.offer.withdrawn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ will not go that high and withdraw from the race for %2$@."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ não chega a esse valor e desiste de %2$@."
+          }
+        }
+      }
+    },
+    "mc.nego.player.accept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ accepts the contract and signs."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ aceita o contrato e assina."
+          }
+        }
+      }
+    },
+    "mc.nego.player.ambition": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ does not see %2$@ as a step forward and turns the move down."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ não vê o %2$@ como um passo em frente e recusa a mudança."
+          }
+        }
+      }
+    },
+    "mc.nego.player.counter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is close to agreeing. He asks for %2$@ a week."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ está perto de aceitar. Pede %2$@ por semana."
+          }
+        }
+      }
+    },
+    "mc.nego.player.insulted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ expected much more. He asks for %2$@ a week."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ esperava muito mais. Pede %2$@ por semana."
+          }
+        }
+      }
+    },
+    "mc.nego.player.walkaway": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ has run out of patience and ends the talks."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ perdeu a paciência e termina as negociações."
+          }
+        }
+      }
+    },
+    "mc.nego.player.wantsOut": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ does not want to renew. He wants to leave the club."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ não quer renovar. Quer sair do clube."
+          }
+        }
+      }
+    },
+    "mc.objective.cup.final": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reach the final of the %1$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chegar à final da %1$@"
+          }
+        }
+      }
+    },
+    "mc.objective.cup.quarter": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reach the quarter-finals of the %1$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chegar aos quartos de final da %1$@"
+          }
+        }
+      }
+    },
+    "mc.objective.cup.round16": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reach the last sixteen of the %1$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chegar aos oitavos de final da %1$@"
+          }
+        }
+      }
+    },
+    "mc.objective.cup.semi": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reach the semi-finals of the %1$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chegar às meias-finais da %1$@"
+          }
+        }
+      }
+    },
+    "mc.objective.finances": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "End the season with a balance above %1$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminar a época com um saldo acima de %1$@"
+          }
+        }
+      }
+    },
+    "mc.objective.league.position": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish in the top %1$@ of the %2$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminar nos %1$@ primeiros da %2$@"
+          }
+        }
+      }
+    },
+    "mc.objective.league.promotion": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Win promotion from the %1$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Subir de divisão na %1$@"
+          }
+        }
+      }
+    },
+    "mc.objective.league.survive": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avoid relegation from the %1$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Evitar a descida na %1$@"
+          }
+        }
+      }
+    },
+    "mc.objective.league.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Win the %1$@"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vencer a %1$@"
+          }
+        }
+      }
+    },
+    "mc.objective.youth": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Give %1$@ minutes to players aged 21 or under"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dar %1$@ minutos a jogadores com 21 anos ou menos"
+          }
+        }
+      }
+    },
+    "mc.plan.balanced": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Balanced"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equilibrado"
+          }
+        }
+      }
+    },
+    "mc.plan.careful": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold the result"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segurar o resultado"
+          }
+        }
+      }
+    },
+    "mc.plan.daring": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "All out attack"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo ao ataque"
+          }
+        }
+      }
+    },
+    "mc.press.final.enjoy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I told the players to enjoy it. They earned it."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disse aos jogadores para desfrutarem. Mereceram."
+          }
+        }
+      }
+    },
+    "mc.press.final.pressure": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anything but a win will be a failure."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tudo o que não seja ganhar é um fracasso."
+          }
+        }
+      }
+    },
+    "mc.press.final.q": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A decisive match in the %1$@ against %2$@. Is the team ready?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jogo decisivo na %1$@ frente ao %2$@. A equipa está pronta?"
+          }
+        }
+      }
+    },
+    "mc.press.final.win": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We came this far to lift the trophy."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chegámos aqui para levantar o troféu."
+          }
+        }
+      }
+    },
+    "mc.press.heavy.angry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That was unacceptable. Nobody did their job today."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foi inaceitável. Hoje ninguém fez o seu trabalho."
+          }
+        }
+      }
+    },
+    "mc.press.heavy.oneoff": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It was a bad day. One match does not define us."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Foi um dia mau. Um jogo não nos define."
+          }
+        }
+      }
+    },
+    "mc.press.heavy.q": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A heavy defeat against %1$@. How do you explain it?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derrota pesada com o %1$@. Como a explica?"
+          }
+        }
+      }
+    },
+    "mc.press.heavy.sorry": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I apologise to the fans. It will not happen again."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Peço desculpa aos adeptos. Não se vai repetir."
+          }
+        }
+      }
+    },
+    "mc.press.rival.bold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We are going to win it. This city is ours."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vamos ganhar. Esta cidade é nossa."
+          }
+        }
+      }
+    },
+    "mc.press.rival.calm": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It is three points like any other match."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "São três pontos, como em qualquer outro jogo."
+          }
+        }
+      }
+    },
+    "mc.press.rival.q": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The derby against %1$@ is tomorrow. How do you see it?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Amanhã há dérbi com o %1$@. Como vê o jogo?"
+          }
+        }
+      }
+    },
+    "mc.press.rival.respect": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "They are a good team, but we know what we are worth."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "É uma boa equipa, mas sabemos o que valemos."
+          }
+        }
+      }
+    },
+    "mc.press.slump.mine": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The responsibility is mine. The players give everything."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A responsabilidade é minha. Os jogadores dão tudo."
+          }
+        }
+      }
+    },
+    "mc.press.slump.players": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Some players have to look at themselves."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Há jogadores que têm de olhar para si próprios."
+          }
+        }
+      }
+    },
+    "mc.press.slump.q": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "That is %1$@ defeats in a row. What is going wrong?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Já são %1$@ derrotas seguidas. O que está a falhar?"
+          }
+        }
+      }
+    },
+    "mc.press.slump.turn": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We are working hard and results will come."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Estamos a trabalhar bem e os resultados vão aparecer."
+          }
+        }
+      }
+    },
+    "mc.press.star.more": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He can still give much more. I expect it."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda pode dar muito mais. É o que espero dele."
+          }
+        }
+      }
+    },
+    "mc.press.star.praise": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He is playing the best football of his career."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Está a jogar o melhor futebol da carreira."
+          }
+        }
+      }
+    },
+    "mc.press.star.q": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is in great form. Will he decide the match against %2$@?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ está em grande forma. Vai decidir o jogo com o %2$@?"
+          }
+        }
+      }
+    },
+    "mc.press.star.team": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nobody wins alone. The credit belongs to the whole team."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguém ganha sozinho. O mérito é de toda a equipa."
+          }
+        }
+      }
+    },
+    "mc.press.underdog.believe": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On the pitch it is eleven against eleven. I believe in my players."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Em campo são onze contra onze. Acredito nos meus jogadores."
+          }
+        }
+      }
+    },
+    "mc.press.underdog.nothing": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We have nothing to lose. Let us play."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não temos nada a perder. Vamos jogar."
+          }
+        }
+      }
+    },
+    "mc.press.underdog.q": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ are clear favourites. Can you surprise them?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O %1$@ é claramente favorito. Pode haver surpresa?"
+          }
+        }
+      }
+    },
+    "mc.press.underdog.realistic": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We have to be realistic. A draw would be a good result."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Temos de ser realistas. O empate já era bom."
+          }
+        }
+      }
+    },
+    "mc.press.win.feet": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We have won nothing yet. Feet on the ground."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainda não ganhámos nada. Pés bem assentes no chão."
+          }
+        }
+      }
+    },
+    "mc.press.win.group": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This win belongs to the group, from the first to the last."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta vitória é do grupo, do primeiro ao último."
+          }
+        }
+      }
+    },
+    "mc.press.win.player": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "He was superb. He deserves all the praise."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esteve soberbo. Merece todos os elogios."
+          }
+        }
+      }
+    },
+    "mc.press.win.q": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A big win against %2$@, and %1$@ stood out. Your thoughts?"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grande vitória frente ao %2$@, com %1$@ em destaque. Que balanço faz?"
+          }
+        }
+      }
+    },
+    "mc.talk.criticise.accepted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ accepts the criticism and promises to work harder."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ aceita a crítica e promete trabalhar mais."
+          }
+        }
+      }
+    },
+    "mc.talk.criticise.harsh": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ thinks you were too hard on him."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ acha que foi demasiado duro com ele."
+          }
+        }
+      }
+    },
+    "mc.talk.criticise.sulks": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ takes it badly and leaves the office in silence."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ leva a mal e sai do gabinete em silêncio."
+          }
+        }
+      }
+    },
+    "mc.talk.criticise.unfair": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ has been playing well and feels the criticism is unfair."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ tem jogado bem e considera a crítica injusta."
+          }
+        }
+      }
+    },
+    "mc.talk.praise.deserved": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ thanks you for the praise and leaves with a smile."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ agradece o elogio e sai a sorrir."
+          }
+        }
+      }
+    },
+    "mc.talk.praise.hollow": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ knows he has played badly. The praise sounds empty to him."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ sabe que tem jogado mal. O elogio soa-lhe a falso."
+          }
+        }
+      }
+    },
+    "mc.talk.praise.polite": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nods politely. He knows he can do better."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ agradece com educação. Sabe que pode fazer melhor."
+          }
+        }
+      }
+    },
+    "mc.talk.promise.accepted": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is pleased. He expects more minutes in the coming weeks."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ fica satisfeito. Conta com mais minutos nas próximas semanas."
+          }
+        }
+      }
+    },
+    "mc.talk.promise.already": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ reminds you that you have already made him that promise."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ lembra-lhe que essa promessa já foi feita."
+          }
+        }
+      }
+    },
+    "mc.talk.promise.injured": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ is injured for a long time. A promise now means nothing to him."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ está lesionado por muito tempo. Uma promessa agora não lhe diz nada."
+          }
+        }
+      }
+    },
+    "mc.talk.stay.agrees": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ agrees to stay and give his best for the team."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ aceita ficar e dar o máximo pela equipa."
+          }
+        }
+      }
+    },
+    "mc.talk.stay.refuses": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ has made up his mind. He still wants to leave."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ já tomou a decisão. Continua a querer sair."
+          }
+        }
+      }
+    },
+    "mc.talk.stay.settled": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ says he is happy at the club and is not thinking of leaving."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ diz que está bem no clube e não pensa em sair."
+          }
+        }
+      }
+    },
     "mentality.0": {
       "extractionState": "manual",
       "localizations": {

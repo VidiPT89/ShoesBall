@@ -500,20 +500,11 @@ final class ManagerCareerTests: XCTestCase {
         XCTAssertEqual(CareerText.display(["Ana", CareerText.money(1_250_000)]) { "\($0 / 1_000)K" }, ["Ana", "1250K"])
     }
 
-    func testEveryEmittedKeyIsInTheStringsFile() throws {
-        // The catalogue of the career's sentences is kept outside the package; the test runs when told where it is.
-        guard let path = ProcessInfo.processInfo.environment["MANAGER_STRINGS_FILE"],
-              let text = try? String(contentsOfFile: path, encoding: .utf8) else {
-            throw XCTSkip("MANAGER_STRINGS_FILE is not set")
-        }
-        var known: Set<String> = []
-        for line in text.split(separator: "\n") {
-            let fields = line.split(separator: "|", omittingEmptySubsequences: false)
-            XCTAssertEqual(fields.count, 3, "bad line: \(line)")
-            XCTAssertFalse(fields.contains { $0.trimmingCharacters(in: .whitespaces).isEmpty }, "empty field: \(line)")
-            XCTAssertTrue(known.insert(String(fields[0])).inserted, "repeated key \(fields[0])")
-            XCTAssertFalse(line.contains("\u{2014}"), "em dash in \(fields[0])")
-        }
+    func testEveryEmittedKeyIsInTheStringCatalogue() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("ShoesBall/Resources/Localizable.xcstrings"))
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let known = Set(try XCTUnwrap(json["strings"] as? [String: Any]).keys)
         var emitted = ManagerCareerTests.played.keys
         ManagerCareerTests.played.end.plans.forEach { emitted.insert($0.nameKey) }
         TransferError.allKeys.forEach { emitted.insert($0) }
