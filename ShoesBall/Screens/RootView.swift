@@ -21,7 +21,7 @@ struct RootView: View {
                           },
                           onAbandon: {
                               model.activeMatch = nil
-                              model.clearInterruptedMatch()
+                              model.clearInterruptedMatch { $0 == match.context }
                               match.onAbandon()
                           },
                           onRematch: match.context == .quick || match.context == .shootout ? { result in

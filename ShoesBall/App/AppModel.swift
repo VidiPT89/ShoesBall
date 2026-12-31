@@ -172,6 +172,8 @@ final class AppModel {
     /// Called by the match at every stoppage, so that closing the app loses at most the current passage of play.
     func checkpoint(_ state: MatchState, context: MatchPurpose) {
         guard context.isResumable else { return }
+        // A match of a career or a competition left half-played is worth more than a friendly: it keeps its place.
+        if let kept = interruptedMatch, kept.context != context, kept.context.belongsToProgress, !context.belongsToProgress { return }
         let saved = SavedMatch(context: context, state: state)
         interruptedMatch = saved
         let url = interruptedMatchURL
@@ -209,7 +211,7 @@ final class AppModel {
 
     /// Every finished match comes through here, whichever mode it belonged to.
     func complete(_ result: MatchResult, context: MatchPurpose, setup: MatchSetup) {
-        clearInterruptedMatch()
+        clearInterruptedMatch { $0 == context }
         completion.handle(result, context: context, setup: setup, model: self)
     }
 
@@ -285,6 +287,14 @@ enum MatchPurpose: Codable, Hashable {
     case demo
 
     /// Leaving a career fixture is not allowed: the calendar needs a result.
+    /// True for matches whose result changes a career or a competition.
+    var belongsToProgress: Bool {
+        switch self {
+        case .manager, .player, .competition: return true
+        default: return false
+        }
+    }
+
     var isCompetition: Bool {
         if case .competition = self { return true }
         return false
