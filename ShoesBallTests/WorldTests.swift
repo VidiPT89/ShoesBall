@@ -214,20 +214,4 @@ final class WorldTests: XCTestCase {
         _ = World.generate(seed: 7)
         XCTAssertLessThan(Date().timeIntervalSince(start), 1.0)
     }
-
-    func testPrintSample() {
-        let world = WorldTests.world
-        for club in world.clubs where club.id % 6 == 0 {
-            let squad = world.players(of: club.id)
-            let avg = Double(club.lineup.compactMap { world.player($0)?.overall }.reduce(0, +)) / 11
-            print("\(club.shortName) \(club.name) | \(club.nickname) | \(club.stadium.name) \(club.stadium.capacity) | rep \(club.reputation) \(club.tactic.formation.label) \(club.style) XI \(String(format: "%.1f", avg)) best \(squad.map(\.overall).max()!) wages \(squad.reduce(0) { $0 + $1.weeklyWage })/\(club.wageBudget) bal \(club.balance)")
-        }
-        for p in world.players(of: 0) {
-            print("  \(p.number) \(p.fullName) \(world.nation(p.nation)!.code) \(p.age) \(p.position) \(p.overall)/\(p.potential) \(p.foot) \(p.role) wage \(p.weeklyWage) value \(world.marketValue(of: p))")
-        }
-        for nation in world.nations {
-            let squad = world.nationalSquad(nationID: nation.id)
-            print("\(nation.name): \(world.players.filter { $0.nation == nation.id }.count) players, squad avg \(squad.reduce(0) { $0 + $1.overall } / 23)")
-        }
-    }
 }
