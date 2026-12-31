@@ -33,6 +33,7 @@ private struct EditorScreen: View {
     /// A question to answer before something is thrown away.
     private enum Prompt: Hashable {
         case discardThenPick(Picking)
+        case discardThenLeave
         case restoreClub, restorePlayer
     }
 
@@ -59,7 +60,11 @@ private struct EditorScreen: View {
     private var canSave: Bool { (clubDirty || playerDirty) && clubIssues.isEmpty && playerIssues.isEmpty }
 
     var body: some View {
-        ScreenScaffold(title: lang.t("menu.editor"), trailing: {
+        ScreenScaffold(title: lang.t("menu.editor"), canGoBack: {
+            guard clubDirty || playerDirty else { return true }
+            prompt = .discardThenLeave
+            return false
+        }, trailing: {
             Button(lang.t("lk.editor.save")) { save() }
                 .buttonStyle(PrimaryButtonStyle())
                 .disabled(!canSave)
@@ -111,13 +116,18 @@ private struct EditorScreen: View {
                     discard(for: target)
                     picking = target
                 }
+            case .discardThenLeave:
+                Button(lang.t("lk.editor.discard.confirm"), role: .destructive) {
+                    model.audio.play(.uiBack)
+                    model.router.pop()
+                }
             case .restoreClub, .restorePlayer:
                 Button(lang.t("lk.editor.restore.confirm"), role: .destructive) { restore(asked) }
             }
             Button(lang.t("common.cancel"), role: .cancel) {}
         } message: { asked in
             switch asked {
-            case .discardThenPick: Text(lang.t("lk.editor.discard.message"))
+            case .discardThenPick, .discardThenLeave: Text(lang.t("lk.editor.discard.message"))
             case .restoreClub: Text(lang.t("lk.editor.restore.club.message"))
             case .restorePlayer: Text(lang.t("lk.editor.restore.player.message"))
             }
@@ -126,7 +136,7 @@ private struct EditorScreen: View {
 
     private var promptTitle: String {
         switch prompt {
-        case .discardThenPick: return lang.t("lk.editor.discard.title")
+        case .discardThenPick, .discardThenLeave: return lang.t("lk.editor.discard.title")
         default: return lang.t("lk.editor.restore.title")
         }
     }
@@ -283,7 +293,11 @@ private struct EditorScreen: View {
         if target == .restoreClub {
             model.profile.update { $0.setOverride(ClubOverride(), forClub: clubID) }
         } else {
-            model.profile.update { $0.setOverride(PlayerOverride(), forPlayer: playerID) }
+            // The shirt he had may have been given to a team-mate meanwhile: then he keeps the one he wears now.
+            let made = model.baseWorld?.player(playerID)?.number
+            let taken = made.map { number in squad.contains { $0.id != playerID && $0.number == number } } ?? false
+            let kept = taken ? PlayerOverride(number: worldPlayer?.number) : PlayerOverride()
+            model.profile.update { $0.setOverride(kept, forPlayer: playerID) }
         }
         model.refreshWorld()
         // This view still holds the world from before the refresh: read the restored values from the model.

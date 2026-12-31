@@ -54,11 +54,13 @@ final class AppModel {
     let storage: URL
 
     var showSplash: Bool
+    /// Set when a finished match could not be added to the career or competition it was played for.
+    var resultNotRecorded = false
     var isReady = false
     /// The invented football world: nations, leagues, clubs and players, with the user's edits applied.
     private(set) var world: World?
     /// The world as generated, the same on every device.
-    @ObservationIgnored private var baseWorld: World?
+    @ObservationIgnored private(set) var baseWorld: World?
     /// The match being played right now, shown over everything else.
     var activeMatch: ActiveMatch?
     /// A practice drill being played right now, shown over everything else like a match.

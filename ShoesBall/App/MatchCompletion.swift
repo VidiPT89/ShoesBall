@@ -8,7 +8,10 @@ final class MatchCompletion {
         switch context {
         case .competition(let fixture):
             let before = model.competitions.current?.competition
-            guard model.competitions.record(result, fixtureID: fixture, home: setup.home.clubID, away: setup.away.clubID) else { return }
+            guard model.competitions.record(result, fixtureID: fixture, home: setup.home.clubID, away: setup.away.clubID) else {
+                model.resultNotRecorded = true
+                return
+            }
             // The other matches of the round are played out once the user's own are done.
             if let competition = model.competitions.current?.competition, !competition.nextFixtures.contains(where: { competition.isHuman($0) }) {
                 model.competitions.simulateRound(world: world, includingHuman: false)
@@ -40,10 +43,12 @@ final class MatchCompletion {
             }
             // With the career open the session records the result; after a relaunch it may not be loaded.
             if let session = model.managerSession, session.slot == slot {
-                if ManagerSession.matches(setup, session.career) { counted() }
+                if ManagerSession.matches(setup, session.career) { counted() } else { model.resultNotRecorded = true }
                 session.recordPlayed(result, setup: setup)
             } else {
-                model.managerShelf.recordResumed(result, setup: setup, slot: slot, accepted: counted)
+                model.managerShelf.recordResumed(result, setup: setup, slot: slot, accepted: counted) { [weak model] in
+                    model?.resultNotRecorded = true
+                }
             }
         case .demo:
             break

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
+    @Environment(LanguageManager.self) private var lang
     private var router: Router { model.router }
 
     var body: some View {
@@ -59,6 +60,11 @@ struct RootView: View {
             }
         }
         .animation(Tokens.spring, value: model.profile.toasts.first?.id)
+        .alert(lang.t("match.notRecorded.title"), isPresented: Binding(get: { model.resultNotRecorded }, set: { model.resultNotRecorded = $0 })) {
+            Button(lang.t("common.ok"), role: .cancel) {}
+        } message: {
+            Text(lang.t("match.notRecorded.message"))
+        }
         .environment(router)
         .task {
             await model.bootstrap()

@@ -507,7 +507,7 @@ final class ManagerSaveShelf {
 
     /// A career match that was interrupted and then finished from the main menu, with no career open:
     /// the career is loaded from its slot, given the result and saved again.
-    func recordResumed(_ result: MatchResult, setup: MatchSetup, slot: Int, accepted: @escaping () -> Void) {
+    func recordResumed(_ result: MatchResult, setup: MatchSetup, slot: Int, accepted: @escaping () -> Void, rejected: @escaping () -> Void) {
         workingSlot = slot
         let saves = self.saves, kind = self.kind
         Task.detached(priority: .userInitiated) { [weak self] in
@@ -532,7 +532,7 @@ final class ManagerSaveShelf {
                 self.slots = list
                 self.workingSlot = nil
                 if let problem { self.problem = problem }
-                if counts { accepted() }
+                if counts { accepted() } else if problem == nil { rejected() }
             }
         }
     }

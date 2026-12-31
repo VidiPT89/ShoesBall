@@ -11391,6 +11391,40 @@
         }
       }
     },
+    "match.notRecorded.message": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This match could not be added to its career or competition, which has moved on or could not be opened. Nothing else was changed."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este jogo não pôde ser acrescentado à carreira ou competição a que pertencia, que entretanto avançou ou não pôde ser aberta. Nada mais foi alterado."
+          }
+        }
+      }
+    },
+    "match.notRecorded.title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Result not recorded"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultado não registado"
+          }
+        }
+      }
+    },
     "match.offside": {
       "extractionState": "manual",
       "localizations": {

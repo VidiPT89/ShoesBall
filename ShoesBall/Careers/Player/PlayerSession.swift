@@ -351,7 +351,10 @@ extension AppModel {
     func completePlayerMatch(_ result: MatchResult, slot: Int, setup: MatchSetup) {
         guard let session = playerSession(slot: slot), let pending = session.career.pending,
               // A snapshot of a fixture the career has since moved past must not be recorded as another match.
-              session.career.matchSetupForPendingFixture()?.seed == setup.seed else { return }
+              session.career.matchSetupForPendingFixture()?.seed == setup.seed else {
+            resultNotRecorded = true
+            return
+        }
         let playerID = session.career.playerID
         let boot = session.player?.boot
         let opponent = pending.userTeam == 0 ? setup.away.name : setup.home.name

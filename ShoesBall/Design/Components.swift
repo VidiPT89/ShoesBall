@@ -79,6 +79,8 @@ struct SecondaryButtonStyle: ButtonStyle {
 struct ScreenScaffold<Content: View, Trailing: View>: View {
     let title: String
     var scrolls = true
+    /// Asked before going back; returning false keeps the screen open, as when there is unsaved work.
+    var canGoBack: (() -> Bool)?
     @ViewBuilder var trailing: Trailing
     @ViewBuilder var content: Content
     @Environment(Router.self) private var router
@@ -91,6 +93,7 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
             VStack(spacing: 0) {
                 HStack(spacing: Tokens.Space.m) {
                     Button {
+                        guard canGoBack?() ?? true else { return }
                         model.audio.play(.uiBack)
                         router.pop()
                     } label: {
@@ -136,7 +139,7 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
 
 extension ScreenScaffold where Trailing == EmptyView {
     init(title: String, scrolls: Bool = true, @ViewBuilder content: () -> Content) {
-        self.init(title: title, scrolls: scrolls, trailing: { EmptyView() }, content: content)
+        self.init(title: title, scrolls: scrolls, canGoBack: nil, trailing: { EmptyView() }, content: content)
     }
 }
 

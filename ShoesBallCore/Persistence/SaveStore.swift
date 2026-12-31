@@ -175,7 +175,9 @@ struct SaveStore {
     func save<Payload: Codable>(_ payload: Payload, kind: String, slot: Int, summary: [String: String] = [:],
                                 savedAt: Date = Date()) throws {
         guard (0..<SaveStore.slotCount).contains(slot) else { throw SaveError.invalidSlot }
-        try write(encode(payload, kind: kind, summary: summary, savedAt: savedAt), kind: kind, slot: slot)
+        try BackgroundWork.run {
+            try write(encode(payload, kind: kind, summary: summary, savedAt: savedAt), kind: kind, slot: slot)
+        }
     }
 
     /// Writes to a temporary file, turns the current save into the backup, then moves the new file in.
