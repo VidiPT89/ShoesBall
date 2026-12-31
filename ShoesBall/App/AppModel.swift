@@ -13,6 +13,9 @@ struct LaunchOptions {
     var playerDemo = false
     var playerTab: String?
     var playerAdvance = 0
+    var managerDemo = false
+    var managerTab: String?
+    var managerAdvance = 0
 
     static func parse(_ arguments: [String] = ProcessInfo.processInfo.arguments) -> LaunchOptions {
         var options = LaunchOptions()
@@ -30,6 +33,9 @@ struct LaunchOptions {
         options.playerDemo = arguments.contains("-playerDemo")
         options.playerTab = value(after: "-playerTab")
         options.playerAdvance = value(after: "-playerAdvance").flatMap(Int.init) ?? 0
+        options.managerDemo = arguments.contains("-managerDemo")
+        options.managerTab = value(after: "-managerTab")
+        options.managerAdvance = value(after: "-managerAdvance").flatMap(Int.init) ?? 0
         #endif
         return options
     }
@@ -66,6 +72,9 @@ final class AppModel {
     var playerSession: PlayerSession?
     var playerDraft: PlayerDraft?
     @ObservationIgnored lazy var playerSlots = PlayerSlotIndex(saves: saves)
+    /// The manager career that is open, and the list of its three saves.
+    var managerSession: ManagerSession?
+    let managerShelf: ManagerSaveShelf
 
     init(options: LaunchOptions = .parse()) {
         self.options = options
@@ -88,6 +97,7 @@ final class AppModel {
 
         competitions = CompetitionStore(folder: storage)
         saves = SaveStore(directory: storage.appendingPathComponent("saves", isDirectory: true), currentVersion: 1)
+        managerShelf = ManagerSaveShelf(saves: saves)
         settings = AppSettings(defaults: defaults)
         if let forced = options.language { settings.data.language = forced }
         if let forced = options.appearance { settings.data.appearance = forced }
@@ -120,6 +130,7 @@ final class AppModel {
         }.value
         baseWorld = made
         refreshWorld()
+        await managerShelf.refresh()
         loadInterruptedMatch()
         haptics.prepare()
         isReady = true
@@ -209,6 +220,7 @@ final class AppModel {
                 self?.startTutorial()
             })
         }
+        if let item = managerShelf.continueItem(model: self) { items.append(item) }
         if let running = competitions.current, !running.competition.isFinished {
             items.append(ContinueItem(id: "competition", icon: "trophy.fill", title: language.t("menu.continue.competition"),
                                       detail: running.competition.name) { [weak self] in

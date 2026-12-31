@@ -32,7 +32,14 @@ final class MatchCompletion {
             model.completePlayerMatch(result, slot: slot, setup: setup)
         case .trial:
             model.playerDraft?.finishTrial(result, setup: setup)
-        case .manager, .demo:
+        case .manager(let slot):
+            // With the career open the session records the result; after a relaunch it may not be loaded.
+            if let session = model.managerSession, session.slot == slot {
+                session.recordPlayed(result, setup: setup)
+            } else {
+                model.managerShelf.recordResumed(result, setup: setup, slot: slot)
+            }
+        case .demo:
             break
         }
     }

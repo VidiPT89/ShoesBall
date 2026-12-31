@@ -70,6 +70,7 @@ struct RootView: View {
     private func openRequestedScreen() {
         #if DEBUG
         if model.openPlayerDemo() { return }
+        if model.options.managerDemo { model.managerShelf.openDemo(model: model) }
         #endif
         guard let screen = model.options.screen, let world = model.world else { return }
         switch screen {
@@ -102,6 +103,7 @@ struct RootView: View {
             case .competitions: CompetitionsView()
             case .training: TrainingCentreView()
             case .daily: DailyChallengeView()
+            case .managerSaves: ManagerCareerView()
             case .settings: SettingsView()
             case .about: AboutView()
             case .boots: BootsView()
