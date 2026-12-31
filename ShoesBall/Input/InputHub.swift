@@ -1,0 +1,83 @@
+import Foundation
+import GameController
+
+/// Gathers what the player is asking for from the touch controls, the keyboard and any game controller, as one pad state.
+final class InputHub {
+    /// Written by the on-screen controls.
+    var touch = PadInput()
+    /// True for one read after the pause control was used on a keyboard or controller.
+    private var pauseRequested = false
+    private var pauseWasDown = false
+    private let keyboard: KeyboardMonitor
+    private var skillLatch = false
+
+    init(keyboard: KeyboardMonitor) {
+        self.keyboard = keyboard
+    }
+
+    var hasController: Bool { GCController.controllers().contains { $0.extendedGamepad != nil } }
+
+    func reset() {
+        touch = PadInput()
+        keyboard.releaseAll()
+    }
+
+    func consumePause() -> Bool {
+        defer { pauseRequested = false }
+        return pauseRequested
+    }
+
+    func read(settings: SettingsData) -> PadInput {
+        var pad = touch
+        func key(_ action: GameAction) -> Bool { keyboard.isDown(settings.key(for: action)) }
+
+        var move = pad.move
+        var keyMove = Vec2.zero
+        if key(.up) || keyboard.isDown("up") { keyMove.y += 1 }
+        if key(.down) || keyboard.isDown("down") { keyMove.y -= 1 }
+        if key(.left) || keyboard.isDown("left") { keyMove.x -= 1 }
+        if key(.right) || keyboard.isDown("right") { keyMove.x += 1 }
+        if keyMove != .zero { move = keyMove.normalized }
+        pad.pass = pad.pass || key(.pass)
+        pad.shoot = pad.shoot || key(.shoot)
+        pad.through = pad.through || key(.through)
+        pad.lob = pad.lob || key(.cross)
+        pad.sprint = pad.sprint || key(.sprint)
+        pad.modifier = pad.modifier || key(.modifier)
+        pad.switchPlayer = pad.switchPlayer || key(.switchPlayer)
+        pad.callPress = pad.callPress || key(.press)
+        var pauseDown = key(.pause)
+
+        for controller in GCController.controllers() {
+            guard let gamepad = controller.extendedGamepad else { continue }
+            let stick = Vec2(Double(gamepad.leftThumbstick.xAxis.value), Double(gamepad.leftThumbstick.yAxis.value))
+            let dpad = Vec2(Double(gamepad.dpad.xAxis.value), Double(gamepad.dpad.yAxis.value))
+            if stick.length > 0.18 { move = stick } else if dpad.length > 0.5 { move = dpad.normalized }
+            pad.pass = pad.pass || gamepad.buttonA.isPressed
+            pad.shoot = pad.shoot || gamepad.buttonB.isPressed
+            pad.through = pad.through || gamepad.buttonX.isPressed
+            pad.lob = pad.lob || gamepad.buttonY.isPressed
+            pad.sprint = pad.sprint || gamepad.rightTrigger.value > 0.3
+            pad.modifier = pad.modifier || gamepad.leftTrigger.value > 0.3
+            pad.switchPlayer = pad.switchPlayer || gamepad.leftShoulder.isPressed
+            pad.callPress = pad.callPress || gamepad.rightShoulder.isPressed
+            let flick = Vec2(Double(gamepad.rightThumbstick.xAxis.value), Double(gamepad.rightThumbstick.yAxis.value))
+            if flick.length > 0.6 { pad.skill = flick.normalized }
+            pauseDown = pauseDown || gamepad.buttonMenu.isPressed
+        }
+
+        if pauseDown, !pauseWasDown { pauseRequested = true }
+        pauseWasDown = pauseDown
+
+        // Sensitivity shapes the stick: above 1 it reaches full pace sooner.
+        let length = move.length
+        if length > 0.001 {
+            let shaped = min(1, pow(min(1, length), 1 / max(0.3, settings.stickSensitivity)) )
+            move = move.normalized * shaped
+        }
+        pad.move = move
+        // Without the ball, the through-ball button is the slide tackle.
+        pad.slide = pad.through
+        return pad
+    }
+}

@@ -1,0 +1,518 @@
+import Foundation
+import Observation
+
+/// A short message shown across the top of the pitch.
+struct MatchBanner: Equatable, Identifiable {
+    enum Kind { case goal, card, info, whistle }
+
+    let id: Int
+    var kind: Kind
+    var title: String
+    var detail: String
+    var colour: RGB
+}
+
+/// Runs one match: steps the engine at a fixed rate, feeds it the player's input, and turns what happens
+/// into frames for the scene, values for the HUD, sound and commentary.
+@Observable
+final class MatchSession {
+    // MARK: Shown by the HUD
+
+    private(set) var homeGoals = 0
+    private(set) var awayGoals = 0
+    private(set) var clockText = "00:00"
+    private(set) var addedText = ""
+    private(set) var period: PeriodKind = .firstHalf
+    private(set) var phase: MatchPhase = .restart
+    private(set) var banner: MatchBanner?
+    private(set) var commentaryLine = ""
+    private(set) var isReplaying = false
+    private(set) var teamHasBall = false
+    private(set) var isSetPiece = false
+    private(set) var radar: [RadarDot] = []
+    private(set) var radarBall = Vec2.zero
+    private(set) var shootoutMarks: [[Bool]] = [[], []]
+    private(set) var result: MatchResult?
+    private(set) var advantage = false
+    /// Changes whenever something on the team sheet does, so open sheets refresh.
+    private(set) var sheetVersion = 0
+    var isPaused = false {
+        didSet {
+            guard isPaused != oldValue else { return }
+            input.reset()
+            audio?.setCrowd(active: !isPaused, intensity: 0.2)
+        }
+    }
+
+    struct RadarDot: Equatable {
+        var pos: Vec2
+        var team: Int
+        var controlled: Bool
+        var keeper: Bool
+    }
+
+    // MARK: Fixed for the match
+
+    @ObservationIgnored let setup: MatchSetup
+    @ObservationIgnored let input: InputHub
+    @ObservationIgnored let scene: PitchScene
+    @ObservationIgnored private(set) var engine: MatchEngine
+    @ObservationIgnored private let settings: AppSettings
+    @ObservationIgnored private let lang: LanguageManager
+    @ObservationIgnored weak var audio: AudioDirector?
+    @ObservationIgnored weak var haptics: HapticsDirector?
+    @ObservationIgnored var commentary: Commentator?
+    /// The human's team, or nil when both sides are played by the game.
+    @ObservationIgnored let humanTeam: Int?
+
+    // MARK: Loop state
+
+    @ObservationIgnored private var accumulator = 0.0
+    @ObservationIgnored private var previous = RenderFrame()
+    @ObservationIgnored private var current = RenderFrame()
+    @ObservationIgnored private var strides: [Double]
+    @ObservationIgnored private var ballRoll = 0.0
+    @ObservationIgnored private var history: [RenderFrame] = []
+    @ObservationIgnored private var replay: [RenderFrame] = []
+    @ObservationIgnored private var replayCursor = 0.0
+    @ObservationIgnored private var replayPending: Double?
+    @ObservationIgnored private var bannerTimer = 0.0
+    @ObservationIgnored private var bannerCount = 0
+    @ObservationIgnored private var commentaryTimer = 0.0
+    @ObservationIgnored private var offsideLine: (x: Double, timer: Double)?
+    @ObservationIgnored private var trail: RGB?
+    @ObservationIgnored private var hudTimer = 0.0
+    @ObservationIgnored private var snapCamera = true
+    @ObservationIgnored private var lastInput = PadInput()
+    @ObservationIgnored private var started = false
+
+    init(setup: MatchSetup, model: AppModel) {
+        self.setup = setup
+        self.settings = model.settings
+        self.lang = model.language
+        self.audio = model.audio
+        self.haptics = model.haptics
+        self.input = InputHub(keyboard: model.keyboard)
+        self.humanTeam = setup.controllers.first?.team
+        let engine = MatchEngine(setup: setup)
+        self.engine = engine
+        strides = Array(repeating: 0, count: engine.state.players.count)
+        let look = GroundPainter.Look(home: engine.state.teams[0].kit, away: engine.state.teams[1].kit, stadium: setup.stadium,
+                                      weather: setup.weather, time: setup.timeOfDay, seed: setup.seed)
+        scene = PitchScene(look: look, styles: MatchSession.styles(for: engine.state), options: MatchSession.sceneOptions(model.settings.data))
+        current = snapshot()
+        previous = current
+        refreshHUD(force: true)
+        scene.onFrame = { [weak self] dt in self?.frame(dt) }
+        handle(engine.events)
+        self.engine.events.removeAll()
+    }
+
+    static func sceneOptions(_ data: SettingsData) -> SceneOptions {
+        SceneOptions(camera: data.camera, highContrast: data.highContrast, largeIndicators: data.largeIndicators, reduceFlashes: data.reduceFlashes)
+    }
+
+    static func styles(for state: MatchState) -> [PlayerNode.Style] {
+        state.players.map { p in
+            let team = state.teams[p.team]
+            let keeper = p.slot == 0 || (p.slot < 0 && p.naturalPosition == .gk)
+            let boot = BootCatalog.model(p.boot)
+            return PlayerNode.Style(kit: keeper ? team.keeperKit : team.kit, appearance: p.appearance,
+                                    bootPrimary: boot.primary, bootSecondary: boot.secondary, keeper: keeper)
+        }
+    }
+
+    var state: MatchState { engine.state }
+
+    func teamName(_ team: Int) -> String { engine.state.teams[team].name }
+    func shortName(_ team: Int) -> String { engine.state.teams[team].shortName }
+
+    // MARK: - Frame
+
+    private func frame(_ dt: Double) -> (RenderFrame, SceneOverlay)? {
+        scene.options = MatchSession.sceneOptions(settings.data)
+        if input.consumePause(), result == nil, !isReplaying { isPaused.toggle() }
+
+        tickBanner(dt)
+        if isReplaying {
+            return replayFrame(dt)
+        }
+
+        let pad = input.read(settings: settings.data)
+        lastInput = pad
+        if !isPaused, result == nil, phase != .halfTime, phase != .periodBreak {
+            if let wait = replayPending {
+                replayPending = wait - dt
+                if wait - dt <= 0 {
+                    replayPending = nil
+                    beginReplay()
+                }
+            }
+            accumulator += min(dt, 0.1) * settings.data.gameSpeed
+            var steps = 0
+            while accumulator >= MatchEngine.dt, steps < 5 {
+                accumulator -= MatchEngine.dt
+                steps += 1
+                step(pad)
+                if engine.state.phase == .halfTime || engine.state.phase == .periodBreak || engine.state.phase == .finished { break }
+            }
+            if steps == 5 { accumulator = 0 }
+        }
+
+        hudTimer -= dt
+        if hudTimer <= 0 {
+            hudTimer = 0.1
+            refreshHUD(force: false)
+        }
+        let alpha = isPaused ? 1 : clamp(accumulator / MatchEngine.dt, 0, 1)
+        let frame = RenderFrame.lerp(previous, current, alpha)
+        let overlay = makeOverlay()
+        snapCamera = false
+        return (frame, overlay)
+    }
+
+    private func step(_ pad: PadInput) {
+        let inputs = setup.controllers.isEmpty ? [] : [pad] + Array(repeating: PadInput.idle, count: setup.controllers.count - 1)
+        let events = engine.step(inputs: inputs)
+        previous = current
+        current = snapshot()
+        if engine.state.tick % 2 == 0 {
+            history.append(current)
+            if history.count > 300 { history.removeFirst(history.count - 300) }
+        }
+        if let line = offsideLine {
+            offsideLine = line.timer > MatchEngine.dt ? (line.x, line.timer - MatchEngine.dt) : nil
+        }
+        if !events.isEmpty { handle(events) }
+        audio?.setCrowd(active: true, intensity: engine.state.danger)
+    }
+
+    private func snapshot() -> RenderFrame {
+        let s = engine.state
+        var frame = RenderFrame()
+        frame.players.reserveCapacity(s.players.count)
+        for (i, p) in s.players.enumerated() {
+            let speed = p.vel.length
+            if p.onPitch { strides[i] += speed * MatchEngine.dt }
+            frame.players.append(RenderPlayer(pos: p.pos, facing: p.facing, height: p.height, speed: speed, stride: strides[i],
+                                              action: p.action, progress: p.actionDuration > 0 ? p.actionTime / p.actionDuration : 0,
+                                              actionDirection: p.actionDirection, onPitch: p.onPitch, sentOff: p.sentOff))
+        }
+        let v = s.ball.vel.xy
+        if !s.ball.isAirborne { ballRoll += v.length * MatchEngine.dt * (abs(v.x) > 0.2 ? (v.x > 0 ? 1 : -1) : (v.y > 0 ? 1 : -1)) }
+        frame.ball = s.ball.pos
+        frame.ballRoll = ballRoll
+        frame.owner = s.owner
+        return frame
+    }
+
+    private func makeOverlay() -> SceneOverlay {
+        let s = engine.state
+        var overlay = SceneOverlay()
+        overlay.snapCamera = snapCamera
+        overlay.ballSpeed = s.ball.speed
+        overlay.trail = trail
+        overlay.offsideLineX = offsideLine?.x
+        for (c, index) in s.controlled.enumerated() where index >= 0 && s.players.indices.contains(index) {
+            let p = s.players[index]
+            let colour = c == 0 ? RGB(0xFCBB00) : RGB(0x38BDF8)
+            overlay.markers.append(.init(player: index, colour: colour, label: "\(p.number) \(p.name)", charge: max(p.charge, s.restart?.taker == index ? (s.restart?.charge ?? 0) : 0)))
+        }
+        if let team = humanTeam, s.owner == nil, let r = s.receiver, s.players[r].team == team, s.phase == .play {
+            overlay.receiver = r
+        }
+
+        var focus = s.ball.pos.xy + s.ball.vel.xy * 0.28
+        var zoom = 1.0
+        switch s.phase {
+        case .restart, .shootout:
+            if let r = s.restart {
+                let human = engine.controller(of: r.taker) != nil
+                let aimed = r.kind == .penalty || (r.kind == .freeKick && r.spot.distance(to: engine.targetGoal(r.team)) < 34)
+                if aimed {
+                    let goal = engine.targetGoal(r.team)
+                    focus = r.spot + (goal - r.spot) * 0.55
+                    zoom = r.kind == .penalty ? 0.62 : 0.8
+                    if human {
+                        let aim = engine.setPieceAim(r, wobble: false)
+                        overlay.aimFrom = r.spot
+                        overlay.aimTo = Vec3(aim.point.x, aim.point.y, aim.height)
+                    }
+                } else {
+                    focus = r.spot + (Vec2.zero - r.spot).normalized * 6
+                    if human {
+                        overlay.aimFrom = r.spot
+                        let stick = lastInput.move
+                        overlay.aimDirection = stick.length > 0.25 ? stick.normalized
+                            : (r.kind == .throwIn ? Vec2(0, r.spot.y >= 0 ? -1 : 1) : (engine.targetGoal(r.team) - r.spot).normalized)
+                    }
+                }
+            }
+        case .goal:
+            if let scorer = s.scorer, s.players.indices.contains(scorer) {
+                focus = s.players[scorer].pos
+                zoom = 0.7
+            }
+        default:
+            break
+        }
+        focus.x = clamp(focus.x, -Pitch.halfLength - 4, Pitch.halfLength + 4)
+        focus.y = clamp(focus.y, -Pitch.halfWidth - 2, Pitch.halfWidth + 2)
+        // Look a little below the ball so the far touchline is not wasted on sky.
+        overlay.focus = focus
+        overlay.zoom = zoom
+        return overlay
+    }
+
+    // MARK: - HUD
+
+    private func refreshHUD(force: Bool) {
+        let s = engine.state
+        if homeGoals != s.score(0) { homeGoals = s.score(0) }
+        if awayGoals != s.score(1) { awayGoals = s.score(1) }
+        let c = s.displayClock
+        let text = String(format: "%02d:%02d", c.minutes, c.seconds)
+        if text != clockText { clockText = text }
+        let added = s.addedTime.map { "+\(Int(($0 / 60).rounded(.up)))" } ?? ""
+        if added != addedText { addedText = added }
+        if period != s.period { period = s.period }
+        if phase != s.phase { phase = s.phase }
+        let has = humanTeam.map { team in s.owner.map { s.players[$0].team == team } ?? (s.possessionTeam == team) } ?? false
+        if has != teamHasBall { teamHasBall = has }
+        let setPiece = (s.phase == .restart || s.phase == .shootout) && s.restart.map { engine.controller(of: $0.taker) != nil } ?? false
+        if setPiece != isSetPiece { isSetPiece = setPiece }
+        let adv = s.advantage != nil
+        if adv != advantage { advantage = adv }
+        if settings.data.radar {
+            let dots = s.players.filter(\.onPitch).map { RadarDot(pos: $0.pos, team: $0.team, controlled: s.controlled.contains($0.index), keeper: $0.isKeeper) }
+            if dots != radar { radar = dots }
+            radarBall = s.ball.pos.xy
+        }
+        if let so = s.shootout, so.history != shootoutMarks { shootoutMarks = so.history }
+        if s.phase == .finished, result == nil {
+            result = engine.result()
+            audio?.setCrowd(active: false, intensity: 0)
+        }
+    }
+
+    private func tickBanner(_ dt: Double) {
+        if bannerTimer > 0 {
+            bannerTimer -= dt
+            if bannerTimer <= 0 { banner = nil }
+        }
+        if commentaryTimer > 0 {
+            commentaryTimer -= dt
+            if commentaryTimer <= 0 { commentaryLine = "" }
+        }
+    }
+
+    private func show(_ kind: MatchBanner.Kind, _ title: String, _ detail: String = "", colour: RGB = RGB(0xFCBB00), seconds: Double = 2.6) {
+        bannerCount += 1
+        banner = MatchBanner(id: bannerCount, kind: kind, title: title, detail: detail, colour: colour)
+        bannerTimer = seconds
+    }
+
+    private func say(_ event: MatchEvent) {
+        guard settings.data.commentary, let line = commentary?.line(for: event, state: engine.state) else { return }
+        commentaryLine = line
+        commentaryTimer = 4.2
+    }
+
+    // MARK: - Events
+
+    private func handle(_ events: [MatchEvent]) {
+        let s = engine.state
+        for event in events {
+            say(event)
+            switch event {
+            case .periodStarted(let kind):
+                if kind != .firstHalf || started { snapCamera = true }
+                started = true
+                audio?.crowd(.kickOff)
+            case .kick(let player, let kind, let speed):
+                audio?.play(.kick(power: clamp(speed / 30, 0.15, 1)))
+                let boot = BootCatalog.model(s.players[player].boot)
+                trail = boot.trail
+                if engine.isHuman(player) { haptics?.play(.kick(power: clamp(speed / 30, 0.2, 1))) }
+                _ = kind
+            case .bounce(let speed):
+                if speed > 2 { audio?.play(.bounce(power: clamp(speed / 14, 0.1, 1))) }
+            case .post(let speed):
+                audio?.play(.post)
+                haptics?.play(.post)
+                scene.shakeCamera(clamp(speed / 22, 0.3, 1))
+            case .net:
+                audio?.play(.net)
+                scene.rippleNets()
+            case .goal(let team, let scorer, _, let ownGoal, let minute):
+                refreshHUD(force: true)
+                let name = s.players[scorer].name
+                show(.goal, lang.t("match.goal"), ownGoal ? lang.t("match.goal.own", name, minute) : lang.t("match.goal.by", name, minute),
+                     colour: s.teams[team].kit.primary, seconds: 4)
+                audio?.crowd(team == 0 ? .goalHome : .goalAway)
+                haptics?.play(.goal)
+                scene.flashScreen()
+                scene.shakeCamera(0.8)
+                if settings.data.replays { replayPending = 2.4 }
+            case .shot:
+                break
+            case .save(let keeper, _, _):
+                audio?.crowd(.save)
+                if engine.isHuman(keeper) { haptics?.play(.collision) }
+            case .tackle(let player, let won, _):
+                audio?.play(.tackle)
+                if engine.isHuman(player), won { haptics?.play(.light) }
+            case .collision(let a, let b, let force):
+                if force > 0.5, engine.isHuman(a) || engine.isHuman(b) { haptics?.play(.collision) }
+            case .foul(let by, _, _):
+                if s.players[by].team == 1 { audio?.crowd(.foulByAway) }
+                show(.whistle, lang.t("match.foul"), s.players[by].name, colour: RGB(0xF7F3EA), seconds: 1.8)
+            case .advantage:
+                break
+            case .advantageOver:
+                break
+            case .card(let player, let kind):
+                let p = s.players[player]
+                let key = kind == .yellow ? "match.card.yellow" : (kind == .secondYellow ? "match.card.second" : "match.card.red")
+                show(.card, lang.t(key), p.name, colour: kind == .yellow ? RGB(0xFACC15) : RGB(0xEF4444), seconds: 3)
+                sheetVersion += 1
+            case .offside(let player, let lineX):
+                offsideLine = (lineX, 2.2)
+                show(.whistle, lang.t("match.offside"), s.players[player].name, colour: RGB(0xF7F3EA), seconds: 2)
+            case .restart(let kind, _):
+                if kind == .corner { show(.info, lang.t("match.corner"), "", colour: RGB(0xF7F3EA), seconds: 1.4) }
+                if kind == .penalty, s.shootout == nil { show(.info, lang.t("match.penalty"), "", colour: RGB(0xEF4444), seconds: 2.2) }
+            case .whistle(let kind):
+                audio?.play(kind == .short ? .whistleShort : (kind == .long ? .whistleLong : .whistleFullTime))
+            case .substitution(_, let off, let on):
+                show(.info, lang.t("match.substitution"), lang.t("match.substitution.detail", s.players[on].name, s.players[off].name), colour: RGB(0x22C55E), seconds: 3)
+                sheetVersion += 1
+            case .injury(let player):
+                show(.info, lang.t("match.injury"), s.players[player].name, colour: RGB(0xEF4444), seconds: 2.4)
+                sheetVersion += 1
+            case .halfTime:
+                refreshHUD(force: true)
+                audio?.setCrowd(active: false, intensity: 0)
+            case .fullTime:
+                audio?.crowd(.finalWhistle)
+                refreshHUD(force: true)
+            case .possession:
+                break
+            case .controlChanged(_, _):
+                haptics?.play(.selection)
+            case .rating, .skill:
+                break
+            case .shootoutKick(let team, let player, let scored):
+                show(scored ? .goal : .info, lang.t(scored ? "match.shootout.scored" : "match.shootout.missed"), s.players[player].name,
+                     colour: s.teams[team].kit.primary, seconds: 1.8)
+                audio?.crowd(scored ? (team == 0 ? .goalHome : .goalAway) : .save)
+                refreshHUD(force: true)
+            case .shootoutWon(let team):
+                show(.goal, lang.t("match.shootout.won", s.teams[team].name), "", colour: s.teams[team].kit.primary, seconds: 4)
+            case .nearMiss:
+                audio?.crowd(.nearMiss)
+            case .added(let minutes):
+                show(.info, lang.t("match.added", minutes), "", colour: RGB(0xF7F3EA), seconds: 2.4)
+            }
+        }
+    }
+
+    // MARK: - Replays
+
+    private func beginReplay() {
+        guard history.count > 60 else { return }
+        // The last seven seconds or so, recorded at thirty frames a second.
+        replay = Array(history.suffix(210))
+        replayCursor = 0
+        isReplaying = true
+        input.reset()
+    }
+
+    func skipReplay() {
+        guard isReplaying else { return }
+        isReplaying = false
+        replay.removeAll()
+        snapCamera = true
+    }
+
+    private func replayFrame(_ dt: Double) -> (RenderFrame, SceneOverlay)? {
+        let pad = input.read(settings: settings.data)
+        if pad.pass || pad.shoot { skipReplay() }
+        guard isReplaying, replay.count > 1 else { return (current, makeOverlay()) }
+        // Slow motion for the last second and a half before the ball goes in.
+        let remaining = Double(replay.count) - replayCursor
+        let rate = remaining < 75 && remaining > 20 ? 0.4 : 0.8
+        replayCursor += dt * 30 * rate
+        if replayCursor >= Double(replay.count - 1) {
+            skipReplay()
+            return (current, makeOverlay())
+        }
+        let i = Int(replayCursor)
+        let frame = RenderFrame.lerp(replay[i], replay[i + 1], replayCursor - Double(i))
+        var overlay = SceneOverlay()
+        overlay.focus = frame.ball.xy
+        overlay.focus.x = clamp(overlay.focus.x, -Pitch.halfLength, Pitch.halfLength)
+        overlay.zoom = 0.68
+        overlay.snapCamera = replayCursor < 1.5
+        overlay.offsideLineX = nil
+        return (frame, overlay)
+    }
+
+    // MARK: - Actions from the interface
+
+    /// Carries on after half-time or the break before extra time.
+    func resumePlay() {
+        guard engine.state.phase == .halfTime || engine.state.phase == .periodBreak else { return }
+        engine.resume()
+        handle(engine.events)
+        engine.events.removeAll()
+        current = snapshot()
+        previous = current
+        snapCamera = true
+        refreshHUD(force: true)
+    }
+
+    func canSubstitute(team: Int) -> Bool { engine.canSubstitute(team: team) }
+
+    @discardableResult
+    func substitute(team: Int, off: Int, on: Int) -> Bool {
+        let done = engine.requestSubstitution(team: team, off: off, on: on)
+        if done {
+            handle(engine.events)
+            engine.events.removeAll()
+            sheetVersion += 1
+        }
+        return done
+    }
+
+    func setTactic(_ tactic: Tactic, team: Int) {
+        engine.setTactic(tactic, team: team)
+        sheetVersion += 1
+    }
+
+    func swap(_ a: Int, _ b: Int) {
+        engine.swapSlots(a, b)
+        sheetVersion += 1
+    }
+
+    /// Plays the rest of the match out without drawing it.
+    func simulateToEnd() {
+        engine.runToEnd()
+        engine.events.removeAll()
+        current = snapshot()
+        previous = current
+        refreshHUD(force: true)
+    }
+
+    func stop() {
+        scene.onFrame = nil
+        scene.isPaused = true
+        audio?.setCrowd(active: false, intensity: 0)
+        input.reset()
+    }
+}
+
+/// Supplies a line of commentary for something that happened, or nothing when it is not worth a remark.
+protocol Commentator: AnyObject {
+    func line(for event: MatchEvent, state: MatchState) -> String?
+}

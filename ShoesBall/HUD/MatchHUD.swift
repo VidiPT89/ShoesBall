@@ -1,0 +1,175 @@
+import SwiftUI
+
+struct Scoreboard: View {
+    let session: MatchSession
+    @Environment(LanguageManager.self) private var lang
+
+    var body: some View {
+        HStack(spacing: 0) {
+            team(0)
+            Text("\(session.homeGoals)")
+                .frame(minWidth: 30)
+                .accessibilityIdentifier("hud.homeGoals")
+            Text(verbatim: "–").foregroundStyle(Tokens.warmWhite.opacity(0.5))
+            Text("\(session.awayGoals)")
+                .frame(minWidth: 30)
+                .accessibilityIdentifier("hud.awayGoals")
+            team(1)
+            HStack(spacing: 4) {
+                Text(session.clockText)
+                    .accessibilityIdentifier("hud.clock")
+                if !session.addedText.isEmpty {
+                    Text(session.addedText).foregroundStyle(Tokens.amber)
+                }
+            }
+            .padding(.horizontal, 10)
+            .frame(minHeight: 34)
+            .background(Tokens.brandGradient)
+            .foregroundStyle(Tokens.ink)
+        }
+        .font(Tokens.number(.headline, weight: .heavy))
+        .foregroundStyle(Tokens.warmWhite)
+        .background(Tokens.ink.opacity(0.86))
+        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.white.opacity(0.12)))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("\(session.teamName(0)) \(session.homeGoals), \(session.teamName(1)) \(session.awayGoals), \(session.clockText)")
+    }
+
+    private func team(_ index: Int) -> some View {
+        HStack(spacing: 6) {
+            if index == 1 { Spacer(minLength: 0) }
+            RoundedRectangle(cornerRadius: 2)
+                .fill(Color(session.state.teams[index].kit.primary))
+                .frame(width: 6, height: 20)
+                .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(Color.white.opacity(0.4), lineWidth: 0.5))
+            Text(session.shortName(index))
+            if index == 0 { Spacer(minLength: 0) }
+        }
+        .padding(.horizontal, 8)
+        .frame(width: 78, height: 34)
+    }
+}
+
+struct RadarView: View {
+    let session: MatchSession
+    @Environment(AppSettings.self) private var settings
+
+    var body: some View {
+        let shapes = settings.data.shapeCoding
+        let home = Color(session.state.teams[0].kit.primary)
+        let away = Color(session.state.teams[1].kit.primary)
+        let flipped = false
+        Canvas { context, size in
+            let field = CGRect(origin: .zero, size: size)
+            context.fill(Path(roundedRect: field, cornerRadius: 6), with: .color(Tokens.pitchDeep.opacity(0.72)))
+            var lines = Path()
+            lines.addRect(field.insetBy(dx: 1, dy: 1))
+            lines.move(to: CGPoint(x: size.width / 2, y: 1))
+            lines.addLine(to: CGPoint(x: size.width / 2, y: size.height - 1))
+            context.stroke(lines, with: .color(.white.opacity(0.45)), lineWidth: 1)
+            func point(_ p: Vec2) -> CGPoint {
+                let x = (p.x / Pitch.length + 0.5) * (flipped ? -1 : 1)
+                return CGPoint(x: CGFloat(x) * size.width, y: CGFloat(0.5 - p.y / Pitch.width) * size.height)
+            }
+            for dot in session.radar {
+                let c = point(dot.pos)
+                let r: CGFloat = dot.controlled ? 4.5 : 3.2
+                let rect = CGRect(x: c.x - r, y: c.y - r, width: r * 2, height: r * 2)
+                let colour = dot.team == 0 ? home : away
+                var path = Path()
+                if shapes, dot.team == 1 {
+                    path.move(to: CGPoint(x: c.x, y: c.y - r * 1.2))
+                    path.addLine(to: CGPoint(x: c.x + r * 1.1, y: c.y + r))
+                    path.addLine(to: CGPoint(x: c.x - r * 1.1, y: c.y + r))
+                    path.closeSubpath()
+                } else {
+                    path.addEllipse(in: rect)
+                }
+                context.fill(path, with: .color(colour))
+                context.stroke(path, with: .color(dot.controlled ? Tokens.amber : Color.black.opacity(0.6)), lineWidth: dot.controlled ? 2 : 0.8)
+            }
+            let b = point(session.radarBall)
+            context.fill(Path(ellipseIn: CGRect(x: b.x - 2.5, y: b.y - 2.5, width: 5, height: 5)), with: .color(.white))
+        }
+        .frame(width: 150, height: 97)
+        .accessibilityHidden(true)
+    }
+}
+
+struct BannerView: View {
+    let banner: MatchBanner
+
+    var body: some View {
+        VStack(spacing: 2) {
+            Text(banner.title)
+                .font(Tokens.display(banner.kind == .goal ? 40 : 22))
+                .foregroundStyle(banner.kind == .goal ? AnyShapeStyle(Tokens.brandGradient) : AnyShapeStyle(Tokens.warmWhite))
+            if !banner.detail.isEmpty {
+                Text(banner.detail)
+                    .font(Tokens.body(.subheadline, weight: .semibold))
+                    .foregroundStyle(Tokens.warmWhite.opacity(0.9))
+            }
+        }
+        .padding(.horizontal, 26)
+        .padding(.vertical, 10)
+        .background(Tokens.ink.opacity(0.84), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(alignment: .bottom) {
+            Rectangle().fill(Color(banner.colour)).frame(height: 3).padding(.horizontal, 14)
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("hud.banner")
+    }
+}
+
+/// The two sides' numbers, side by side.
+struct StatsTable: View {
+    let home: TeamMatchStats
+    let away: TeamMatchStats
+    let possession: Double
+    @Environment(LanguageManager.self) private var lang
+
+    var body: some View {
+        VStack(spacing: 6) {
+            row("stats.possession", "\(Int((possession * 100).rounded()))%", "\(100 - Int((possession * 100).rounded()))%", possession)
+            row("stats.shots", "\(home.shots)", "\(away.shots)", share(Double(home.shots), Double(away.shots)))
+            row("stats.onTarget", "\(home.shotsOnTarget)", "\(away.shotsOnTarget)", share(Double(home.shotsOnTarget), Double(away.shotsOnTarget)))
+            row("stats.xg", String(format: "%.2f", home.xg), String(format: "%.2f", away.xg), share(home.xg, away.xg))
+            row("stats.passes", passes(home), passes(away), share(Double(home.passesCompleted), Double(away.passesCompleted)))
+            row("stats.fouls", "\(home.fouls)", "\(away.fouls)", share(Double(home.fouls), Double(away.fouls)))
+            row("stats.corners", "\(home.corners)", "\(away.corners)", share(Double(home.corners), Double(away.corners)))
+            row("stats.offsides", "\(home.offsides)", "\(away.offsides)", share(Double(home.offsides), Double(away.offsides)))
+            row("stats.cards", "\(home.yellowCards) / \(home.redCards)", "\(away.yellowCards) / \(away.redCards)",
+                share(Double(home.yellowCards + home.redCards), Double(away.yellowCards + away.redCards)))
+            row("stats.saves", "\(home.saves)", "\(away.saves)", share(Double(home.saves), Double(away.saves)))
+        }
+    }
+
+    private func passes(_ s: TeamMatchStats) -> String {
+        s.passes > 0 ? "\(s.passesCompleted) (\(Int(Double(s.passesCompleted) / Double(s.passes) * 100))%)" : "0"
+    }
+
+    private func share(_ a: Double, _ b: Double) -> Double { a + b > 0 ? a / (a + b) : 0.5 }
+
+    private func row(_ key: String, _ left: String, _ right: String, _ share: Double) -> some View {
+        VStack(spacing: 2) {
+            HStack {
+                Text(left).frame(width: 90, alignment: .leading)
+                Spacer()
+                Text(lang.t(key)).foregroundStyle(Tokens.textSecondary)
+                Spacer()
+                Text(right).frame(width: 90, alignment: .trailing)
+            }
+            .font(Tokens.number(.footnote))
+            .foregroundStyle(Tokens.text)
+            GeometryReader { geo in
+                HStack(spacing: 2) {
+                    Capsule().fill(Tokens.orange).frame(width: max(2, (geo.size.width - 2) * share))
+                    Capsule().fill(Tokens.textFaint)
+                }
+            }
+            .frame(height: 3)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}

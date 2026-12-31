@@ -1,0 +1,412 @@
+import SpriteKit
+import SwiftUI
+
+/// The match itself: the pitch, the HUD over it, and the panels for pause, half-time and full time.
+struct MatchView: View {
+    @State private var session: MatchSession
+    /// False where walking away is not an option (a career fixture has to produce a result).
+    let canAbandon: Bool
+    let onFinish: (MatchResult) -> Void
+    let onAbandon: () -> Void
+    @Environment(LanguageManager.self) private var lang
+    @Environment(AppSettings.self) private var settings
+    @Environment(AppModel.self) private var model
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var showTeam = false
+    @State private var showControls = false
+    @State private var confirmQuit = false
+
+    init(setup: MatchSetup, model: AppModel, commentator: Commentator? = nil, canAbandon: Bool = true,
+         onFinish: @escaping (MatchResult) -> Void, onAbandon: @escaping () -> Void) {
+        let made = MatchSession(setup: setup, model: model)
+        made.commentary = commentator
+        _session = State(initialValue: made)
+        self.canAbandon = canAbandon
+        self.onFinish = onFinish
+        self.onAbandon = onAbandon
+    }
+
+    private var showsTouchControls: Bool {
+        #if os(macOS)
+        return false
+        #else
+        return session.humanTeam != nil && !session.input.hasController
+        #endif
+    }
+
+    var body: some View {
+        ZStack {
+            SpriteView(scene: session.scene, preferredFramesPerSecond: 60, options: [.ignoresSiblingOrder])
+                .ignoresSafeArea()
+                .accessibilityHidden(true)
+
+            if session.result == nil {
+                hud
+                if showsTouchControls, !session.isPaused, !session.isReplaying, session.phase != .halfTime, session.phase != .periodBreak {
+                    TouchControls(hub: session.input, hasBall: session.teamHasBall, setPiece: session.isSetPiece)
+                }
+                if session.isReplaying { replayBadge }
+            }
+
+            if let result = session.result {
+                FullTimePanel(session: session, result: result) {
+                    session.stop()
+                    onFinish(result)
+                }
+            } else if session.phase == .halfTime || session.phase == .periodBreak {
+                BreakPanel(session: session, showTeam: $showTeam)
+            } else if session.isPaused {
+                pausePanel
+            }
+        }
+        .background(Tokens.ink)
+        .sheet(isPresented: $showTeam) {
+            if let team = session.humanTeam {
+                MatchTeamSheet(session: session, team: team)
+                    .environment(lang)
+                    .environment(model)
+                    .environment(settings)
+            }
+        }
+        .sheet(isPresented: $showControls) {
+            ControlsHelp()
+                .environment(lang)
+                .environment(settings)
+        }
+        .onAppear {
+            model.audio.setMusic(.none)
+            model.keyboard.capturing = true
+            session.audio?.setCrowd(active: true, intensity: 0.2)
+        }
+        .onDisappear {
+            model.keyboard.capturing = false
+            session.stop()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active, session.result == nil { session.isPaused = true }
+        }
+        .onChange(of: session.isPaused) { _, paused in
+            model.keyboard.capturing = !paused
+        }
+    }
+
+    // MARK: - HUD
+
+    private var hud: some View {
+        VStack(spacing: 0) {
+            HStack(alignment: .top, spacing: Tokens.Space.m) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Scoreboard(session: session)
+                    if session.advantage {
+                        Text(lang.t("match.advantage"))
+                            .font(Tokens.body(.caption, weight: .bold))
+                            .foregroundStyle(Tokens.ink)
+                            .padding(.horizontal, 8)
+                            .padding(.vertical, 3)
+                            .background(Tokens.amber, in: Capsule())
+                    }
+                    if session.phase == .shootout || session.period == .shootout { shootout }
+                }
+                Spacer(minLength: 0)
+                if let banner = session.banner {
+                    BannerView(banner: banner)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .id(banner.id)
+                }
+                Spacer(minLength: 0)
+                VStack(alignment: .trailing, spacing: 8) {
+                    Button {
+                        model.audio.play(.uiTap)
+                        session.isPaused = true
+                    } label: {
+                        Image(systemName: "pause.fill")
+                            .font(.headline)
+                            .foregroundStyle(Tokens.warmWhite)
+                            .frame(width: 44, height: 44)
+                            .background(Tokens.ink.opacity(0.7), in: Circle())
+                            .contentShape(Circle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(lang.t("match.pause"))
+                    .accessibilityIdentifier("match.pause")
+                    if settings.data.radar { RadarView(session: session).allowsHitTesting(false) }
+                }
+            }
+            .animation(Tokens.spring, value: session.banner)
+            Spacer(minLength: 0)
+            if !session.commentaryLine.isEmpty {
+                Text(session.commentaryLine)
+                    .font(Tokens.body(.subheadline, weight: .semibold))
+                    .foregroundStyle(Tokens.warmWhite)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 7)
+                    .background(Tokens.ink.opacity(0.72), in: Capsule())
+                    .frame(maxWidth: 520)
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
+                    .accessibilityIdentifier("hud.commentary")
+            }
+        }
+        .padding(.horizontal, Tokens.Space.l)
+        .padding(.vertical, Tokens.Space.m)
+        .animation(Tokens.gentle, value: session.commentaryLine)
+    }
+
+    private var shootout: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            ForEach(0..<2, id: \.self) { team in
+                HStack(spacing: 4) {
+                    Text(session.shortName(team))
+                        .font(Tokens.number(.caption, weight: .heavy))
+                        .foregroundStyle(Tokens.warmWhite)
+                        .frame(width: 40, alignment: .leading)
+                    ForEach(Array(session.shootoutMarks[team].enumerated()), id: \.offset) { _, scored in
+                        Image(systemName: scored ? "checkmark.circle.fill" : "xmark.circle.fill")
+                            .font(.caption)
+                            .foregroundStyle(scored ? Tokens.success : Tokens.danger)
+                    }
+                }
+            }
+        }
+        .padding(8)
+        .background(Tokens.ink.opacity(0.8), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
+    }
+
+    private var replayBadge: some View {
+        VStack {
+            HStack {
+                Spacer()
+                Text(lang.t("match.replay"))
+                    .font(Tokens.title(.headline))
+                    .foregroundStyle(Tokens.ink)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 6)
+                    .background(Tokens.brandGradient, in: Capsule())
+            }
+            Spacer()
+            Button(lang.t("match.replay.skip")) { session.skipReplay() }
+                .buttonStyle(SecondaryButtonStyle(compact: true))
+                .keyboardShortcut(.defaultAction)
+        }
+        .padding(Tokens.Space.l)
+    }
+
+    // MARK: - Pause
+
+    private var pausePanel: some View {
+        ZStack {
+            Tokens.scrim.ignoresSafeArea()
+            Card(padding: Tokens.Space.xl) {
+                VStack(spacing: Tokens.Space.m) {
+                    Text(lang.t("match.paused"))
+                        .font(Tokens.title(.title))
+                        .foregroundStyle(Tokens.text)
+                    Text("\(session.teamName(0))  \(session.homeGoals) – \(session.awayGoals)  \(session.teamName(1))")
+                        .font(Tokens.number(.subheadline))
+                        .foregroundStyle(Tokens.textSecondary)
+                    Button(lang.t("match.resume")) {
+                        model.audio.play(.uiConfirm)
+                        session.isPaused = false
+                    }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .keyboardShortcut(.defaultAction)
+                    .accessibilityIdentifier("match.resume")
+                    if session.humanTeam != nil {
+                        Button(lang.t("match.team")) { showTeam = true }
+                            .buttonStyle(SecondaryButtonStyle())
+                    }
+                    Button(lang.t("match.controls")) { showControls = true }
+                        .buttonStyle(SecondaryButtonStyle())
+                    if canAbandon {
+                        Button(lang.t("match.quit")) { confirmQuit = true }
+                            .buttonStyle(SecondaryButtonStyle())
+                            .accessibilityIdentifier("match.quit")
+                    } else {
+                        Button(lang.t("match.simulate")) { session.simulateToEnd() }
+                            .buttonStyle(SecondaryButtonStyle())
+                    }
+                }
+                .frame(width: 320)
+            }
+        }
+        .confirmationDialog(lang.t("match.quit.confirm"), isPresented: $confirmQuit, titleVisibility: .visible) {
+            Button(lang.t("match.quit"), role: .destructive) {
+                session.stop()
+                onAbandon()
+            }
+            Button(lang.t("common.cancel"), role: .cancel) {}
+        }
+    }
+}
+
+/// Half-time, and the pause before extra time or penalties.
+struct BreakPanel: View {
+    let session: MatchSession
+    @Binding var showTeam: Bool
+    @Environment(LanguageManager.self) private var lang
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let s = session.state
+        ZStack {
+            Tokens.scrim.ignoresSafeArea()
+            Card(padding: Tokens.Space.xl) {
+                VStack(spacing: Tokens.Space.m) {
+                    Text(lang.t(title(s)))
+                        .font(Tokens.title(.title2))
+                        .foregroundStyle(Tokens.accent)
+                    ScoreLine(session: session)
+                    StatsTable(home: s.teams[0].stats, away: s.teams[1].stats, possession: possession(s))
+                    HStack(spacing: Tokens.Space.m) {
+                        if session.humanTeam != nil {
+                            Button(lang.t("match.team")) { showTeam = true }
+                                .buttonStyle(SecondaryButtonStyle())
+                        }
+                        Button(lang.t("common.continue")) {
+                            model.audio.play(.uiConfirm)
+                            session.resumePlay()
+                        }
+                        .buttonStyle(PrimaryButtonStyle())
+                        .keyboardShortcut(.defaultAction)
+                        .accessibilityIdentifier("match.continue")
+                    }
+                }
+                .frame(width: 440)
+            }
+        }
+    }
+
+    private func title(_ s: MatchState) -> String {
+        if s.phase == .halfTime { return "match.halfTime" }
+        switch s.period {
+        case .secondHalf: return "match.extraTime.next"
+        case .extraFirst: return "match.extraTime.half"
+        default: return "match.shootout.next"
+        }
+    }
+
+    private func possession(_ s: MatchState) -> Double {
+        let total = s.teams[0].stats.possessionTicks + s.teams[1].stats.possessionTicks
+        return total > 0 ? Double(s.teams[0].stats.possessionTicks) / Double(total) : 0.5
+    }
+}
+
+struct ScoreLine: View {
+    let session: MatchSession
+
+    var body: some View {
+        HStack(spacing: Tokens.Space.m) {
+            Text(session.teamName(0))
+                .frame(maxWidth: .infinity, alignment: .trailing)
+            Text("\(session.homeGoals) – \(session.awayGoals)")
+                .font(Tokens.display(34))
+                .foregroundStyle(Tokens.text)
+                .accessibilityIdentifier("match.score")
+            Text(session.teamName(1))
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .font(Tokens.title(.headline))
+        .foregroundStyle(Tokens.text)
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+    }
+}
+
+struct FullTimePanel: View {
+    let session: MatchSession
+    let result: MatchResult
+    let onContinue: () -> Void
+    @Environment(LanguageManager.self) private var lang
+
+    var body: some View {
+        ZStack {
+            Tokens.scrim.ignoresSafeArea()
+            Card(padding: Tokens.Space.xl) {
+                VStack(spacing: Tokens.Space.m) {
+                    Text(lang.t("match.fullTime"))
+                        .font(Tokens.title(.title2))
+                        .foregroundStyle(Tokens.accent)
+                    ScoreLine(session: session)
+                    if let h = result.homeShootout, let a = result.awayShootout {
+                        Text(lang.t("match.shootout.score", h, a))
+                            .font(Tokens.number(.subheadline))
+                            .foregroundStyle(Tokens.textSecondary)
+                    }
+                    HStack(alignment: .top, spacing: Tokens.Space.xl) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            ForEach(Array(result.goals.enumerated()), id: \.offset) { _, goal in
+                                HStack(spacing: 6) {
+                                    Circle().fill(Color(session.state.teams[goal.team].kit.primary)).frame(width: 8, height: 8)
+                                    Text(verbatim: "\(goal.minute)'  \(goal.scorerName)" + (goal.ownGoal ? " (\(lang.t("match.ownGoal.short")))" : (goal.penalty ? " (\(lang.t("match.penalty.short")))" : "")))
+                                        .font(Tokens.number(.footnote))
+                                        .foregroundStyle(Tokens.text)
+                                }
+                            }
+                            if let best = result.lines.first(where: { $0.playerID == result.playerOfTheMatchID }) {
+                                Text(lang.t("match.playerOfTheMatch"))
+                                    .font(Tokens.body(.caption, weight: .bold))
+                                    .foregroundStyle(Tokens.accent)
+                                    .padding(.top, 6)
+                                Text(verbatim: "\(best.name)  \(String(format: "%.1f", best.stats.rating))")
+                                    .font(Tokens.number(.subheadline))
+                                    .foregroundStyle(Tokens.text)
+                            }
+                        }
+                        .frame(width: 190, alignment: .leading)
+                        StatsTable(home: result.homeStats, away: result.awayStats, possession: result.possession(of: 0))
+                            .frame(width: 330)
+                    }
+                    Button(lang.t("common.continue"), action: onContinue)
+                        .buttonStyle(PrimaryButtonStyle())
+                        .keyboardShortcut(.defaultAction)
+                        .accessibilityIdentifier("match.finish")
+                }
+            }
+        }
+    }
+}
+
+struct ControlsHelp: View {
+    @Environment(LanguageManager.self) private var lang
+    @Environment(AppSettings.self) private var settings
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Tokens.Space.m) {
+            HStack {
+                Text(lang.t("match.controls")).font(Tokens.title(.title2)).foregroundStyle(Tokens.text)
+                Spacer()
+                Button(lang.t("common.close")) { dismiss() }
+                    .buttonStyle(SecondaryButtonStyle(compact: true))
+                    .keyboardShortcut(.cancelAction)
+            }
+            ScrollView {
+                VStack(alignment: .leading, spacing: 6) {
+                    ForEach(GameAction.allCases) { action in
+                        HStack {
+                            Text(lang.t("action." + action.rawValue))
+                            Spacer()
+                            Text(KeyboardMonitor.label(for: settings.data.key(for: action)))
+                                .font(Tokens.number(.subheadline, weight: .bold))
+                                .foregroundStyle(Tokens.accent)
+                        }
+                        .font(Tokens.body(.subheadline))
+                        .foregroundStyle(Tokens.text)
+                    }
+                    Text(lang.t("controls.help"))
+                        .font(Tokens.body(.footnote))
+                        .foregroundStyle(Tokens.textSecondary)
+                        .padding(.top, Tokens.Space.s)
+                    Text(lang.t("settings.controls.gamepad.detail"))
+                        .font(Tokens.body(.footnote))
+                        .foregroundStyle(Tokens.textSecondary)
+                }
+            }
+        }
+        .padding(Tokens.Space.xl)
+        .frame(minWidth: 420, minHeight: 380)
+        .background(Tokens.background)
+    }
+}

@@ -1,0 +1,578 @@
+import SpriteKit
+
+/// What the scene draws on top of the players in one frame: markers, aiming aids and where the camera should look.
+struct SceneOverlay {
+    struct Marker {
+        var player: Int
+        var colour: RGB
+        var label: String
+        var charge: Double
+    }
+
+    var markers: [Marker] = []
+    var receiver: Int?
+    /// A set-piece target: where the ball is, and the point in the goal being aimed at.
+    var aimFrom: Vec2?
+    var aimTo: Vec3?
+    /// Direction arrow for restarts played like open play.
+    var aimDirection: Vec2?
+    var offsideLineX: Double?
+    var focus = Vec2.zero
+    /// 1 is the camera's normal distance; smaller is closer.
+    var zoom = 1.0
+    var snapCamera = false
+    var trail: RGB?
+    var ballSpeed = 0.0
+}
+
+struct SceneOptions: Equatable {
+    var camera: CameraChoice = .broadcast
+    var highContrast = false
+    var largeIndicators = false
+    var reduceFlashes = false
+}
+
+final class PitchScene: SKScene {
+    /// Called once per display frame with the time since the last one. Returns what to draw.
+    var onFrame: ((Double) -> (RenderFrame, SceneOverlay)?)?
+    var options = SceneOptions() {
+        didSet {
+            guard options != oldValue else { return }
+            ball.texture = Textures.ball(highContrast: options.highContrast)
+        }
+    }
+
+    private let look: GroundPainter.Look
+    private var styles: [PlayerNode.Style]
+    private let world = SKNode()
+    private let cameraNode = SKCameraNode()
+    private var playerNodes: [PlayerNode] = []
+    private let ball = SKSpriteNode()
+    private let ballShadow = SKSpriteNode(texture: Textures.softShadow)
+    private let trail = SKShapeNode()
+    private var trailPoints: [CGPoint] = []
+    private var rings: [SKSpriteNode] = []
+    private var pointers: [SKSpriteNode] = []
+    private var labels: [SKLabelNode] = []
+    private var chargeBars: [SKSpriteNode] = []
+    private let receiverRing = SKSpriteNode(texture: Textures.ring)
+    private let aimLine = SKShapeNode()
+    private let reticle = SKSpriteNode(texture: Textures.ring)
+    private let offsideLine = SKShapeNode()
+    private var nets: [SKShapeNode] = []
+    private let flash = SKSpriteNode(color: .white, size: CGSize(width: 10, height: 10))
+    private var lastTime: TimeInterval = 0
+    private var clock = 0.0
+    private var cameraPoint = CGPoint.zero
+    private var cameraScale: CGFloat = 1
+    private var shake = 0.0
+    private var hasCamera = false
+
+    init(look: GroundPainter.Look, styles: [PlayerNode.Style], options: SceneOptions) {
+        self.look = look
+        self.styles = styles
+        self.options = options
+        super.init(size: CGSize(width: 1280, height: 720))
+        scaleMode = .resizeFill
+        backgroundColor = PlatformColor(hex: 0x06060A)
+        anchorPoint = CGPoint(x: 0.5, y: 0.5)
+        build()
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { fatalError("init(coder:) is not used") }
+
+    // MARK: - Building
+
+    private func build() {
+        addChild(world)
+        addChild(cameraNode)
+        camera = cameraNode
+
+        if let image = GroundPainter.paint(look) {
+            let texture = SKTexture(cgImage: image)
+            let ground = SKSpriteNode(texture: texture)
+            ground.size = CGSize(width: CGFloat(GroundPainter.worldWidth) * Projection.ppm,
+                                 height: CGFloat(GroundPainter.worldHeight) * Projection.ppm * Projection.tilt)
+            ground.zPosition = -100
+            world.addChild(ground)
+        }
+
+        buildGoals()
+        buildFlags()
+
+        offsideLine.strokeColor = PlatformColor(hex: 0xFCBB00, alpha: 0.9)
+        offsideLine.lineWidth = 2
+        offsideLine.zPosition = -50
+        offsideLine.isHidden = true
+        world.addChild(offsideLine)
+
+        receiverRing.colorBlendFactor = 1
+        receiverRing.color = PlatformColor(hex: 0xF7F3EA)
+        receiverRing.alpha = 0.7
+        receiverRing.zPosition = -40
+        receiverRing.isHidden = true
+        world.addChild(receiverRing)
+
+        aimLine.strokeColor = PlatformColor(hex: 0xFCBB00, alpha: 0.85)
+        aimLine.lineWidth = 2.5
+        aimLine.lineCap = .round
+        aimLine.zPosition = 9100
+        aimLine.isHidden = true
+        world.addChild(aimLine)
+        reticle.colorBlendFactor = 1
+        reticle.color = PlatformColor(hex: 0xFCBB00)
+        reticle.size = CGSize(width: 14, height: 14)
+        reticle.zPosition = 9101
+        reticle.isHidden = true
+        world.addChild(reticle)
+
+        trail.lineCap = .round
+        trail.lineWidth = 3
+        trail.zPosition = 8990
+        trail.isHidden = true
+        world.addChild(trail)
+
+        ballShadow.zPosition = -30
+        world.addChild(ballShadow)
+        ball.texture = Textures.ball(highContrast: options.highContrast)
+        ball.size = CGSize(width: 0.46 * Projection.ppm, height: 0.46 * Projection.ppm)
+        world.addChild(ball)
+
+        for style in styles {
+            let node = PlayerNode(style: style)
+            node.isHidden = true
+            world.addChild(node)
+            playerNodes.append(node)
+        }
+
+        buildAtmosphere()
+
+        flash.alpha = 0
+        flash.zPosition = 20000
+        cameraNode.addChild(flash)
+    }
+
+    private func makeMarker() {
+        let ring = SKSpriteNode(texture: Textures.ring)
+        ring.colorBlendFactor = 1
+        ring.zPosition = -35
+        world.addChild(ring)
+        rings.append(ring)
+        let pointer = SKSpriteNode(texture: Textures.triangle)
+        pointer.colorBlendFactor = 1
+        pointer.zPosition = 9000
+        world.addChild(pointer)
+        pointers.append(pointer)
+        let label = SKLabelNode(fontNamed: nil)
+        label.fontName = PitchScene.roundedFontName
+        label.fontSize = 22
+        label.fontColor = PlatformColor(hex: 0xF7F3EA)
+        label.verticalAlignmentMode = .top
+        label.zPosition = 9000
+        world.addChild(label)
+        labels.append(label)
+        let bar = SKSpriteNode(texture: Textures.square)
+        bar.colorBlendFactor = 1
+        bar.anchorPoint = CGPoint(x: 0, y: 0.5)
+        bar.zPosition = 9001
+        world.addChild(bar)
+        chargeBars.append(bar)
+    }
+
+    private static let roundedFontName: String = {
+        #if os(macOS)
+        let base = NSFont.systemFont(ofSize: 20, weight: .heavy)
+        if let descriptor = base.fontDescriptor.withDesign(.rounded), let font = NSFont(descriptor: descriptor, size: 20) { return font.fontName }
+        return base.fontName
+        #else
+        let base = UIFont.systemFont(ofSize: 20, weight: .heavy)
+        if let descriptor = base.fontDescriptor.withDesign(.rounded) { return UIFont(descriptor: descriptor, size: 20).fontName }
+        return base.fontName
+        #endif
+    }()
+
+    private func buildGoals() {
+        let w = Pitch.goalHalfWidth, h = Pitch.goalHeight, d = Pitch.goalDepth
+        for side in [-1.0, 1.0] {
+            let x0 = side * Pitch.halfLength, x1 = x0 + side * d
+            func p(_ x: Double, _ y: Double, _ z: Double) -> CGPoint { Projection.point(Vec2(x, y), height: z) }
+
+            // Net panels, as a mesh of lines.
+            func mesh(_ a: CGPoint, _ b: CGPoint, _ c: CGPoint, _ e: CGPoint, columns: Int, rows: Int) -> CGPath {
+                let path = CGMutablePath()
+                func mix(_ p: CGPoint, _ q: CGPoint, _ t: CGFloat) -> CGPoint { CGPoint(x: p.x + (q.x - p.x) * t, y: p.y + (q.y - p.y) * t) }
+                for i in 0...columns {
+                    let t = CGFloat(i) / CGFloat(columns)
+                    path.move(to: mix(a, b, t))
+                    path.addLine(to: mix(e, c, t))
+                }
+                for j in 0...rows {
+                    let t = CGFloat(j) / CGFloat(rows)
+                    path.move(to: mix(a, e, t))
+                    path.addLine(to: mix(b, c, t))
+                }
+                return path
+            }
+            let backHeight = h * 0.72
+            let farPath = CGMutablePath()
+            farPath.addPath(mesh(p(x0, w, 0), p(x1, w, 0), p(x1, w, backHeight), p(x0, w, h), columns: 4, rows: 5))
+            farPath.addPath(mesh(p(x1, -w, 0), p(x1, w, 0), p(x1, w, backHeight), p(x1, -w, backHeight), columns: 12, rows: 5))
+            let far = SKShapeNode(path: farPath)
+            far.strokeColor = PlatformColor(hex: 0xFFFFFF, alpha: 0.34)
+            far.lineWidth = 0.8
+            far.zPosition = Projection.depth(w) - 2
+            world.addChild(far)
+            nets.append(far)
+
+            let nearPath = CGMutablePath()
+            nearPath.addPath(mesh(p(x0, -w, 0), p(x1, -w, 0), p(x1, -w, backHeight), p(x0, -w, h), columns: 4, rows: 5))
+            nearPath.addPath(mesh(p(x0, -w, h), p(x0, w, h), p(x1, w, backHeight), p(x1, -w, backHeight), columns: 12, rows: 3))
+            let near = SKShapeNode(path: nearPath)
+            near.strokeColor = PlatformColor(hex: 0xFFFFFF, alpha: 0.26)
+            near.lineWidth = 0.8
+            near.zPosition = Projection.depth(-w) + 2
+            world.addChild(near)
+            nets.append(near)
+
+            func bar(_ a: CGPoint, _ b: CGPoint, depth: CGFloat) {
+                let path = CGMutablePath()
+                path.move(to: a)
+                path.addLine(to: b)
+                let node = SKShapeNode(path: path)
+                node.strokeColor = PlatformColor(hex: 0xFFFFFF)
+                node.lineWidth = 2.6
+                node.lineCap = .round
+                node.zPosition = depth
+                world.addChild(node)
+            }
+            bar(p(x0, w, 0), p(x0, w, h), depth: Projection.depth(w) - 1)
+            bar(p(x0, -w, 0), p(x0, -w, h), depth: Projection.depth(-w) + 3)
+            bar(p(x0, -w, h), p(x0, w, h), depth: Projection.depth(-w) + 3)
+        }
+    }
+
+    private func buildFlags() {
+        for sx in [-1.0, 1.0] {
+            for sy in [-1.0, 1.0] {
+                let base = Projection.point(Vec2(sx * Pitch.halfLength, sy * Pitch.halfWidth))
+                let top = Projection.point(Vec2(sx * Pitch.halfLength, sy * Pitch.halfWidth), height: 1.5)
+                let pole = CGMutablePath()
+                pole.move(to: base)
+                pole.addLine(to: top)
+                let poleNode = SKShapeNode(path: pole)
+                poleNode.strokeColor = PlatformColor(hex: 0xF7F3EA)
+                poleNode.lineWidth = 1.2
+                poleNode.zPosition = Projection.depth(sy * Pitch.halfWidth)
+                world.addChild(poleNode)
+                let flag = SKSpriteNode(texture: Textures.triangle)
+                flag.colorBlendFactor = 1
+                flag.color = PlatformColor(hex: 0xF99C00)
+                flag.size = CGSize(width: 7, height: 6)
+                flag.anchorPoint = CGPoint(x: 0, y: 0.5)
+                flag.zRotation = -.pi / 2
+                flag.position = CGPoint(x: top.x, y: top.y - 1)
+                flag.zPosition = poleNode.zPosition
+                flag.run(.repeatForever(.sequence([.scaleX(to: 0.8, duration: 0.5), .scaleX(to: 1, duration: 0.5)])))
+                world.addChild(flag)
+            }
+        }
+    }
+
+    private func buildAtmosphere() {
+        if look.time == .night {
+            // Floodlight pools at the four corners.
+            for sx in [-1.0, 1.0] {
+                for sy in [-1.0, 1.0] {
+                    let glow = SKSpriteNode(texture: Textures.glow)
+                    glow.colorBlendFactor = 1
+                    glow.color = PlatformColor(hex: 0xFFF3C4)
+                    glow.alpha = 0.16
+                    glow.blendMode = .add
+                    glow.size = CGSize(width: 1100, height: 700)
+                    glow.position = Projection.point(Vec2(sx * 40, sy * 26))
+                    glow.zPosition = 10000
+                    world.addChild(glow)
+                }
+            }
+        }
+        switch look.weather {
+        case .clear:
+            break
+        case .rain:
+            let rain = SKEmitterNode()
+            rain.particleTexture = Textures.streak
+            rain.particleBirthRate = 420
+            rain.particleLifetime = 0.7
+            rain.particleSpeed = 1500
+            rain.particleSpeedRange = 300
+            rain.emissionAngle = -.pi / 2 - 0.22
+            rain.particlePositionRange = CGVector(dx: 2600, dy: 0)
+            rain.position = CGPoint(x: 150, y: 900)
+            rain.particleAlpha = 0.45
+            rain.particleAlphaRange = 0.2
+            rain.particleScale = 0.55
+            rain.particleScaleRange = 0.2
+            rain.particleRotation = -0.22
+            rain.particleColor = PlatformColor(hex: 0xCFE6FF)
+            rain.particleColorBlendFactor = 1
+            rain.zPosition = 12000
+            rain.advanceSimulationTime(1)
+            cameraNode.addChild(rain)
+            let wet = SKSpriteNode(color: PlatformColor(hex: 0x0B1B33, alpha: 0.16), size: CGSize(width: 6000, height: 6000))
+            wet.zPosition = 11500
+            cameraNode.addChild(wet)
+        case .snow:
+            let snow = SKEmitterNode()
+            snow.particleTexture = Textures.disc
+            snow.particleBirthRate = 150
+            snow.particleLifetime = 5
+            snow.particleSpeed = 190
+            snow.particleSpeedRange = 80
+            snow.emissionAngle = -.pi / 2 - 0.3
+            snow.emissionAngleRange = 0.5
+            snow.particlePositionRange = CGVector(dx: 2800, dy: 0)
+            snow.position = CGPoint(x: 150, y: 800)
+            snow.particleAlpha = 0.9
+            snow.particleScale = 0.09
+            snow.particleScaleRange = 0.05
+            snow.particleColor = .white
+            snow.particleColorBlendFactor = 1
+            snow.zPosition = 12000
+            snow.advanceSimulationTime(5)
+            cameraNode.addChild(snow)
+        case .fog:
+            let veil = SKSpriteNode(color: PlatformColor(hex: 0xDDE3EA, alpha: 0.2), size: CGSize(width: 6000, height: 6000))
+            veil.zPosition = 11500
+            cameraNode.addChild(veil)
+            for i in 0..<7 {
+                let bank = SKSpriteNode(texture: Textures.glow)
+                bank.colorBlendFactor = 1
+                bank.color = PlatformColor(hex: 0xE8EDF2)
+                bank.alpha = 0.2
+                bank.size = CGSize(width: 900, height: 420)
+                bank.position = CGPoint(x: CGFloat(i - 3) * 330, y: CGFloat((i * 37) % 5 - 2) * 150)
+                bank.zPosition = 10500
+                let drift = SKAction.sequence([.moveBy(x: 240, y: 0, duration: 14 + Double(i)), .moveBy(x: -240, y: 0, duration: 14 + Double(i))])
+                bank.run(.repeatForever(drift))
+                world.addChild(bank)
+            }
+        }
+    }
+
+    // MARK: - Effects called by the match
+
+    func updateStyle(_ style: PlayerNode.Style, for index: Int) {
+        guard playerNodes.indices.contains(index) else { return }
+        styles[index] = style
+        playerNodes[index].apply(style)
+    }
+
+    func shakeCamera(_ amount: Double) {
+        guard !options.reduceFlashes else { return }
+        shake = max(shake, amount)
+    }
+
+    func flashScreen() {
+        guard !options.reduceFlashes else { return }
+        flash.removeAllActions()
+        flash.alpha = 0.5
+        flash.run(.fadeOut(withDuration: 0.45))
+    }
+
+    func rippleNets() {
+        for net in nets {
+            net.removeAllActions()
+            net.run(.sequence([.scaleX(to: 1.012, y: 1.03, duration: 0.07), .scaleX(to: 1, y: 1, duration: 0.5)]))
+        }
+    }
+
+    // MARK: - Frame
+
+    override func update(_ currentTime: TimeInterval) {
+        let dt = lastTime == 0 ? 1.0 / 60 : min(0.1, currentTime - lastTime)
+        lastTime = currentTime
+        clock += dt
+        guard let (frame, overlay) = onFrame?(dt) else { return }
+        draw(frame, overlay, dt: dt)
+    }
+
+    override func didChangeSize(_ oldSize: CGSize) {
+        flash.size = CGSize(width: size.width * 4, height: size.height * 4)
+        hasCamera = false
+    }
+
+    private func draw(_ frame: RenderFrame, _ overlay: SceneOverlay, dt: Double) {
+        for (i, node) in playerNodes.enumerated() {
+            guard frame.players.indices.contains(i), frame.players[i].onPitch else {
+                node.isHidden = true
+                continue
+            }
+            node.isHidden = false
+            node.pose(frame.players[i], time: clock)
+        }
+
+        // Ball.
+        let radius = 0.23 * Double(Projection.ppm)
+        let ground = Projection.point(frame.ball.xy)
+        let lifted = Projection.point(frame.ball.xy, height: max(0, frame.ball.z - Pitch.ballRadius))
+        ball.position = CGPoint(x: lifted.x, y: lifted.y + CGFloat(radius))
+        ball.zPosition = Projection.depth(frame.ball.y) + 0.5
+        ball.zRotation = CGFloat(-frame.ballRoll / 0.23)
+        let air = clamp(frame.ball.z / 8, 0, 1)
+        ball.setScale(CGFloat(1 + 0.25 * air))
+        ballShadow.position = CGPoint(x: ground.x + CGFloat(frame.ball.z) * 1.2, y: ground.y)
+        ballShadow.size = CGSize(width: (0.6 + 0.5 * air) * Double(Projection.ppm), height: (0.3 + 0.25 * air) * Double(Projection.ppm))
+        ballShadow.alpha = CGFloat(0.85 - 0.5 * air)
+
+        // Trail behind a hard-hit ball, in the colour of the boots that struck it.
+        if overlay.ballSpeed > 19, let colour = overlay.trail {
+            trailPoints.append(ball.position)
+            if trailPoints.count > 9 { trailPoints.removeFirst() }
+            if trailPoints.count > 1 {
+                let path = CGMutablePath()
+                path.addLines(between: trailPoints)
+                trail.path = path
+                trail.strokeColor = PlatformColor(colour, alpha: 0.55)
+                trail.isHidden = false
+            }
+        } else if !trailPoints.isEmpty {
+            trailPoints.removeFirst()
+            if trailPoints.count < 2 {
+                trailPoints.removeAll()
+                trail.isHidden = true
+            } else {
+                let path = CGMutablePath()
+                path.addLines(between: trailPoints)
+                trail.path = path
+            }
+        }
+
+        drawMarkers(frame, overlay)
+        moveCamera(overlay, dt: dt)
+    }
+
+    private func drawMarkers(_ frame: RenderFrame, _ overlay: SceneOverlay) {
+        while rings.count < overlay.markers.count { makeMarker() }
+        let big: CGFloat = options.largeIndicators ? 1.5 : 1
+        // Markers keep their size on screen whatever the zoom.
+        let k = cameraScale
+        for i in rings.indices {
+            let visible = i < overlay.markers.count && frame.players.indices.contains(overlay.markers[i].player)
+                && frame.players[overlay.markers[i].player].onPitch
+            rings[i].isHidden = !visible
+            pointers[i].isHidden = !visible
+            labels[i].isHidden = !visible
+            chargeBars[i].isHidden = true
+            guard visible else { continue }
+            let marker = overlay.markers[i]
+            let p = frame.players[marker.player]
+            let feet = Projection.point(p.pos)
+            let colour = PlatformColor(marker.colour)
+            rings[i].color = colour
+            rings[i].position = feet
+            rings[i].size = CGSize(width: 1.5 * Projection.ppm * big, height: 1.5 * Projection.ppm * Projection.tilt * big)
+            let top = Projection.point(p.pos, height: p.height + 2.05 * Double(Projection.figureScale))
+            let bob = CGFloat(sin(clock * 5)) * 1.5 * k
+            pointers[i].color = colour
+            pointers[i].size = CGSize(width: 16 * k * big, height: 14 * k * big)
+            pointers[i].position = CGPoint(x: top.x, y: top.y + 10 * k * big + bob)
+            labels[i].text = marker.label
+            labels[i].setScale(k * 0.6 * big)
+            labels[i].position = CGPoint(x: feet.x, y: feet.y - 9 * k)
+            if marker.charge > 0.02 {
+                chargeBars[i].isHidden = false
+                chargeBars[i].color = PlatformColor(hex: marker.charge > 0.85 ? 0xEF4444 : 0xFCBB00)
+                chargeBars[i].size = CGSize(width: CGFloat(marker.charge) * 46 * k, height: 6 * k)
+                chargeBars[i].position = CGPoint(x: top.x - 23 * k, y: top.y + 26 * k * big)
+            }
+        }
+
+        if let r = overlay.receiver, frame.players.indices.contains(r), frame.players[r].onPitch {
+            receiverRing.isHidden = false
+            receiverRing.position = Projection.point(frame.players[r].pos)
+            receiverRing.size = CGSize(width: 1.2 * Projection.ppm, height: 1.2 * Projection.ppm * Projection.tilt)
+        } else {
+            receiverRing.isHidden = true
+        }
+
+        if let from = overlay.aimFrom, let to = overlay.aimTo {
+            let path = CGMutablePath()
+            let a = Projection.point(from), b = Projection.point(to)
+            // A shallow arc suggests the flight.
+            let mid = CGPoint(x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + 40)
+            path.move(to: a)
+            path.addQuadCurve(to: b, control: mid)
+            aimLine.path = path
+            aimLine.lineWidth = 2.5 * k
+            aimLine.isHidden = false
+            reticle.isHidden = false
+            reticle.position = b
+            reticle.size = CGSize(width: 20 * k, height: 20 * k)
+        } else if let from = overlay.aimFrom, let direction = overlay.aimDirection {
+            let path = CGMutablePath()
+            path.move(to: Projection.point(from + direction * 1.2))
+            path.addLine(to: Projection.point(from + direction * 7))
+            aimLine.path = path
+            aimLine.lineWidth = 3 * k
+            aimLine.isHidden = false
+            reticle.isHidden = true
+        } else {
+            aimLine.isHidden = true
+            reticle.isHidden = true
+        }
+
+        if let x = overlay.offsideLineX {
+            let path = CGMutablePath()
+            path.move(to: Projection.point(Vec2(x, -Pitch.halfWidth)))
+            path.addLine(to: Projection.point(Vec2(x, Pitch.halfWidth)))
+            offsideLine.path = path
+            offsideLine.isHidden = false
+        } else {
+            offsideLine.isHidden = true
+        }
+    }
+
+    private func moveCamera(_ overlay: SceneOverlay, dt: Double) {
+        guard size.width > 10, size.height > 10 else { return }
+        let metres: Double
+        switch options.camera {
+        case .broadcast: metres = 60
+        case .tactical: metres = 88
+        case .dynamic: metres = 46 + min(16, overlay.ballSpeed * 0.55)
+        }
+        // On a squarer window, keep enough of the pitch's depth in view.
+        let aspect = Double(size.width / size.height)
+        let fit = max(1, 1.9 / aspect)
+        let targetScale = CGFloat(metres * overlay.zoom * fit) * Projection.ppm / size.width
+        let target = Projection.point(overlay.focus)
+
+        if !hasCamera || overlay.snapCamera {
+            cameraPoint = target
+            cameraScale = targetScale
+            hasCamera = true
+        } else {
+            let follow = CGFloat(1 - exp(-dt * 4.2))
+            cameraPoint.x += (target.x - cameraPoint.x) * follow
+            cameraPoint.y += (target.y - cameraPoint.y) * follow
+            cameraScale += (targetScale - cameraScale) * CGFloat(1 - exp(-dt * 2.4))
+        }
+
+        // Never show beyond the painted surroundings.
+        let halfW = size.width * cameraScale / 2, halfH = size.height * cameraScale / 2
+        let limitX = CGFloat(GroundPainter.worldWidth / 2 - 4) * Projection.ppm
+        let limitY = CGFloat(GroundPainter.worldHeight / 2 - 4) * Projection.ppm * Projection.tilt
+        var point = cameraPoint
+        point.x = halfW >= limitX ? 0 : min(max(point.x, -limitX + halfW), limitX - halfW)
+        point.y = halfH >= limitY ? 0 : min(max(point.y, -limitY + halfH), limitY - halfH)
+        cameraPoint = point
+
+        if shake > 0.01 {
+            point.x += CGFloat(sin(clock * 71) * shake * 5) * cameraScale
+            point.y += CGFloat(cos(clock * 53) * shake * 5) * cameraScale
+            shake *= exp(-dt * 7)
+        }
+        cameraNode.position = point
+        cameraNode.setScale(cameraScale)
+    }
+}
