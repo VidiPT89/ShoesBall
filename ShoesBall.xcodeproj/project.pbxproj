@@ -67,6 +67,7 @@
 		631682E6CB57BE68C5BFC5F0 /* KeyboardMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68F05379B9A1D69EBD320F0F /* KeyboardMonitor.swift */; };
 		63D1A521542B32B53A2577A1 /* ManagerTacticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C79483F1AD802A132F42021F /* ManagerTacticsView.swift */; };
 		642A0EE0CB0A0285D2602B64 /* EditorParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CF4C9C2844B965E60A66642 /* EditorParts.swift */; };
+		69DB9C007619A8776B02915B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 0BC144D0229E4251FABE35D7 /* PrivacyInfo.xcprivacy */; };
 		6D2C6BA7205ACFC0310DC62A /* CareerFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2575176BBC79AFC747054608 /* CareerFormat.swift */; };
 		710B6B2CBE9695C21DF5D444 /* Scouting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4094E7B80B86BDCDAB6F9704 /* Scouting.swift */; };
 		72FE23946F031A77A1098292 /* MatchCommentator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56B77759814D2038675323FA /* MatchCommentator.swift */; };
@@ -171,6 +172,7 @@
 		06B1F1B6DC841C1C8DFAC4AC /* Engine+Human.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Engine+Human.swift"; sourceTree = "<group>"; };
 		0B2BF6C7F7DE311E9062A33A /* ClubPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClubPalette.swift; sourceTree = "<group>"; };
 		0B3E7B56E948771855AF7F82 /* ShoesBallApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShoesBallApp.swift; sourceTree = "<group>"; };
+		0BC144D0229E4251FABE35D7 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		0C2327A32E86EFDC5BB8CA3A /* KeeperAI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeeperAI.swift; sourceTree = "<group>"; };
 		0D0815D8C559F1EAE3F4D26A /* PracticeDrills.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PracticeDrills.swift; sourceTree = "<group>"; };
 		0D9EFC9259CA7D0867A2017C /* Challenges.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Challenges.swift; sourceTree = "<group>"; };
@@ -319,6 +321,7 @@
 			children = (
 				92B48249B1EBAC2090260BCF /* Assets.xcassets */,
 				06153D442206D420ADE723A3 /* Localizable.xcstrings */,
+				0BC144D0229E4251FABE35D7 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -740,6 +743,7 @@
 			files = (
 				7CADB05874A5119B5B661F1C /* Assets.xcassets in Resources */,
 				592954D079573B300DD7B724 /* Localizable.xcstrings in Resources */,
+				69DB9C007619A8776B02915B /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -67,6 +67,8 @@ struct SettingsData: Codable, Equatable {
     var buttonOffsetY = 0.0
     var leftHanded = false
     var twoButton = false
+    /// Sprint switches on and off with a press, for players who cannot hold a button down while steering.
+    var sprintToggle = false
     var stickSensitivity = 1.0
     var keys: [String: String] = [:]
 
@@ -103,6 +105,7 @@ struct SettingsData: Codable, Equatable {
         buttonOffsetY = try c.decodeIfPresent(Double.self, forKey: .buttonOffsetY) ?? d.buttonOffsetY
         leftHanded = try c.decodeIfPresent(Bool.self, forKey: .leftHanded) ?? d.leftHanded
         twoButton = try c.decodeIfPresent(Bool.self, forKey: .twoButton) ?? d.twoButton
+        sprintToggle = try c.decodeIfPresent(Bool.self, forKey: .sprintToggle) ?? d.sprintToggle
         stickSensitivity = try c.decodeIfPresent(Double.self, forKey: .stickSensitivity) ?? d.stickSensitivity
         keys = try c.decodeIfPresent([String: String].self, forKey: .keys) ?? d.keys
         musicVolume = try c.decodeIfPresent(Double.self, forKey: .musicVolume) ?? d.musicVolume

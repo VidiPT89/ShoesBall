@@ -32,6 +32,7 @@ struct SceneOptions: Equatable {
     var highContrast = false
     var largeIndicators = false
     var reduceFlashes = false
+    var reduceMotion = false
 }
 
 final class PitchScene: SKScene {
@@ -378,6 +379,24 @@ final class PitchScene: SKScene {
         flash.removeAllActions()
         flash.alpha = 0.5
         flash.run(.fadeOut(withDuration: 0.45))
+    }
+
+    /// Paper in the scorers' colours, thrown from the top of the view. Not shown with reduced flashes or motion.
+    func throwConfetti(_ colours: [SKColor]) {
+        guard !options.reduceFlashes, !options.reduceMotion, let camera, !colours.isEmpty else { return }
+        let width = size.width, height = size.height
+        for index in 0..<70 {
+            let piece = SKSpriteNode(color: colours[index % colours.count], size: CGSize(width: 7, height: 11))
+            piece.zPosition = 900
+            piece.position = CGPoint(x: CGFloat.random(in: -width / 2...width / 2), y: height / 2 + CGFloat.random(in: 10...120))
+            piece.zRotation = CGFloat.random(in: 0...(.pi * 2))
+            camera.addChild(piece)
+            let seconds = Double.random(in: 1.4...2.6)
+            let fall = SKAction.moveBy(x: CGFloat.random(in: -60...60), y: -height - 160, duration: seconds)
+            let spin = SKAction.rotate(byAngle: CGFloat.random(in: -8...8), duration: seconds)
+            piece.run(.sequence([.group([fall, spin, .sequence([.wait(forDuration: seconds * 0.7), .fadeOut(withDuration: seconds * 0.3)])]),
+                                 .removeFromParent()]))
+        }
     }
 
     func rippleNets() {

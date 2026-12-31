@@ -147,6 +147,7 @@ struct SettingsView: View {
         slider(lang.t("settings.stickSensitivity"), lang.t("settings.stickSensitivity.detail"), data.stickSensitivity, 0.6...1.6)
         toggle(lang.t("settings.leftHanded"), lang.t("settings.leftHanded.detail"), data.leftHanded)
         toggle(lang.t("settings.twoButton"), lang.t("settings.twoButton.detail"), data.twoButton)
+        toggle(lang.t("settings.sprintToggle"), lang.t("settings.sprintToggle.detail"), data.sprintToggle)
 
         SectionHeader(text: lang.t("settings.controls.keyboard")).padding(.top, Tokens.Space.l)
         Text(lang.t("settings.controls.keyboard.detail"))

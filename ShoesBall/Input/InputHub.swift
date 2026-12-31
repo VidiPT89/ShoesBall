@@ -8,6 +8,8 @@ final class InputHub {
     /// True for one read after the pause control was used on a keyboard or controller.
     private var pauseRequested = false
     private var pauseWasDown = false
+    private var sprintWasDown = false
+    private var sprintLatched = false
     private var remotePauseWasDown = false
     private let keyboard: KeyboardMonitor
 
@@ -88,6 +90,15 @@ final class InputHub {
         }
 
         if local {
+            if settings.sprintToggle {
+                // Each new press flips the sprint; standing still lets go of it.
+                if pad.sprint, !sprintWasDown { sprintLatched.toggle() }
+                sprintWasDown = pad.sprint
+                if move.length < 0.05 { sprintLatched = false }
+                pad.sprint = sprintLatched
+            } else {
+                sprintLatched = false
+            }
             if pauseDown, !pauseWasDown { pauseRequested = true }
             pauseWasDown = pauseDown
         } else {

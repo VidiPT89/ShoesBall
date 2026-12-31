@@ -1,5 +1,11 @@
 import Foundation
 import Observation
+import SpriteKit
+#if os(macOS)
+import AppKit
+#else
+import UIKit
+#endif
 
 /// A short message shown across the top of the pitch.
 struct MatchBanner: Equatable, Identifiable {
@@ -165,8 +171,18 @@ final class MatchSession {
         self.engine.events.removeAll()
     }
 
+    /// The system-wide wish for less movement on screen.
+    static var systemReducesMotion: Bool {
+        #if os(macOS)
+        NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
+        #else
+        UIAccessibility.isReduceMotionEnabled
+        #endif
+    }
+
     static func sceneOptions(_ data: SettingsData) -> SceneOptions {
-        SceneOptions(camera: data.camera, highContrast: data.highContrast, largeIndicators: data.largeIndicators, reduceFlashes: data.reduceFlashes)
+        SceneOptions(camera: data.camera, highContrast: data.highContrast, largeIndicators: data.largeIndicators, reduceFlashes: data.reduceFlashes,
+                     reduceMotion: MatchSession.systemReducesMotion)
     }
 
     static func styles(for state: MatchState) -> [PlayerNode.Style] {
@@ -499,6 +515,12 @@ final class MatchSession {
                 haptics?.play(.goal)
                 scene.flashScreen()
                 scene.shakeCamera(0.8)
+                if practice == nil {
+                    let kit = s.teams[team].kit
+                    scene.throwConfetti([kit.primary, kit.secondary, RGB(0xFFFFFF)].map {
+                        SKColor(red: CGFloat($0.r) / 255, green: CGFloat($0.g) / 255, blue: CGFloat($0.b) / 255, alpha: 1)
+                    })
+                }
                 if settings.data.replays, practice == nil { replayPending = 2.4 }
             case .shot:
                 break

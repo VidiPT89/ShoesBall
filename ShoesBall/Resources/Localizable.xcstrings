@@ -37197,6 +37197,40 @@
         }
       }
     },
+    "settings.sprintToggle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprint with one press"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprint com um toque"
+          }
+        }
+      }
+    },
+    "settings.sprintToggle.detail": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Press once to start sprinting and again to stop, instead of holding the button down."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Carrega uma vez para começar a correr e outra para parar, em vez de manter o botão premido."
+          }
+        }
+      }
+    },
     "settings.stickSensitivity": {
       "extractionState": "manual",
       "localizations": {
