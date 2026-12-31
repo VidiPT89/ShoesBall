@@ -306,8 +306,8 @@ struct MedalBadge: View {
             let colour: Color
             switch medal {
             case .none: colour = Tokens.textFaint
-            case .bronze: colour = Tokens.medalBronze
-            case .silver: colour = Tokens.medalSilver
+            case .bronze: colour = Tokens.bronze
+            case .silver: colour = Tokens.silver
             case .gold: colour = Tokens.amber
             }
             if medal == .none {

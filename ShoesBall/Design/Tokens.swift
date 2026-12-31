@@ -45,8 +45,20 @@ enum Tokens {
     static let crowdDot = Color(light: 0xFFFDF8, dark: 0xFCBB00)
     static let floodlight = Color(light: 0xFFFFFF, dark: 0xFFF4D6)
 
-    static let medalBronze = Color(hex: 0xC27A3E)
-    static let medalSilver = Color(hex: 0xC3CBD6)
+    // The locker room: signed boot effects, achievement tiers, locked pairs and the lines of drawings.
+    static let positive = Color(light: 0x15803D, dark: 0x4ADE80)
+    static let negative = Color(light: 0xB91C1C, dark: 0xF87171)
+    static let bronze = Color(light: 0x9A5B2A, dark: 0xCD8B4E)
+    static let silver = Color(light: 0x64748B, dark: 0xCBD5E1)
+    static let gold = Color(light: 0xA97700, dark: 0xFCBB00)
+    static let silhouette = Color(light: 0xCFC4B0, dark: 0x2A2A40)
+    static let outline = Color(hex: 0x0A0A0F, opacity: 0.35)
+    /// The edge of a drawing that may itself be near black: dark on light surfaces, light on dark ones.
+    static let edge = Color(light: 0x0A0A0F, dark: 0xFFFFFF, lightOpacity: 0.35, darkOpacity: 0.4)
+
+    /// The swatches the editor offers for kits and crests, before reaching for the system colour picker.
+    static let editorPalette: [RGB] = [0xF7F3EA, 0x94A3B8, 0x0A0A0F, 0xEF4444, 0x9F1239, 0xDD7400, 0xF99C00, 0xFCBB00,
+                                       0x22C55E, 0x15692B, 0x5EEAD4, 0x38BDF8, 0x1D4ED8, 0x1E3A8A, 0x6366F1, 0xC084FC].map { RGB($0) }
 
     static let brandGradient = LinearGradient(colors: [burnt, orange, amber], startPoint: .bottomLeading, endPoint: .topTrailing)
 
