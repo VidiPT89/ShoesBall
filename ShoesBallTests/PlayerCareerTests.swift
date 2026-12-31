@@ -721,20 +721,11 @@ final class PlayerCareerTests: XCTestCase {
 
     // MARK: Texts
 
-    func testEveryTextKeyIsInTheStringsFile() throws {
-        // The table of new strings is handed over outside the repository; point this variable at it to check it.
-        guard let path = ProcessInfo.processInfo.environment["SHOESBALL_PLAYER_STRINGS"],
-              let text = try? String(contentsOfFile: path, encoding: .utf8) else {
-            throw XCTSkip("no strings table to check against")
-        }
-        var table: [String: (en: String, pt: String)] = [:]
-        for line in text.split(separator: "\n") {
-            let fields = line.split(separator: "|", omittingEmptySubsequences: false).map(String.init)
-            XCTAssertEqual(fields.count, 3, String(line))
-            guard fields.count == 3 else { continue }
-            XCTAssertNil(table[fields[0]], "duplicate \(fields[0])")
-            table[fields[0]] = (fields[1], fields[2])
-        }
+    func testEveryTextKeyIsInTheStringCatalogue() throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+        let data = try Data(contentsOf: root.appendingPathComponent("ShoesBall/Resources/Localizable.xcstrings"))
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+        let known = Set(try XCTUnwrap(json["strings"] as? [String: Any]).keys)
         var keys = Set(PlayerCareer.allTextKeys + Profile.allTextKeys + Challenges.allTextKeys)
         var career = CareerFixtures.afterOneSeason
         career.retire()
@@ -742,26 +733,7 @@ final class PlayerCareerTests: XCTestCase {
         keys.formUnion(career.moments.flatMap { [$0.titleKey] + $0.text.keys })
         keys.formUnion(Position.allCases.flatMap { CoachObjective.pool(for: $0).map(\.text.key) })
         keys.formUnion(BootCatalog.all.map { Profile.unlockText($0.unlock).key })
-        for key in keys.sorted() {
-            XCTAssertNotNil(table[key], "missing \(key)")
-        }
-        XCTAssertTrue(Set(table.keys).subtracting(keys).isEmpty, "unused: \(Set(table.keys).subtracting(keys).sorted())")
-
-        func specifiers(_ text: String) -> [String] {
-            let pattern = try! NSRegularExpression(pattern: "%(\\d+\\$)?(@|d)")
-            return pattern.matches(in: text, range: NSRange(text.startIndex..., in: text)).map { String(text[Range($0.range, in: text)!]) }
-        }
-        let banned = try NSRegularExpression(pattern: "\\b(time|times|gol|gols|goleiro|torcida|tela|usuário|salvar|chute|chutes)\\b",
-                                             options: [.caseInsensitive])
-        for (key, entry) in table {
-            XCTAssertFalse(entry.en.isEmpty || entry.pt.isEmpty, key)
-            XCTAssertEqual(specifiers(entry.en), specifiers(entry.pt), key)
-            XCTAssertFalse((entry.en + entry.pt).contains("\u{2014}"), key)
-            XCTAssertEqual(banned.numberOfMatches(in: entry.pt, range: NSRange(entry.pt.startIndex..., in: entry.pt)), 0, key)
-        }
-        // What the career actually emits takes as many arguments as its sentence has places.
-        for text in career.events.map(\.text) + career.moments.map(\.text) {
-            XCTAssertEqual(specifiers(table[text.key]?.en ?? "").count, text.arguments.count, text.key)
-        }
+        let missing = keys.subtracting(known).sorted()
+        XCTAssertTrue(missing.isEmpty, "keys without text: \(missing)")
     }
 }

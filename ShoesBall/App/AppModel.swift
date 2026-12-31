@@ -106,7 +106,7 @@ final class AppModel {
 
     private var interruptedMatchURL: URL { storage.appendingPathComponent("match.json") }
 
-    func play(_ setup: MatchSetup, context: MatchContext, canAbandon: Bool = true,
+    func play(_ setup: MatchSetup, context: MatchPurpose, canAbandon: Bool = true,
               onFinish: @escaping (MatchResult) -> Void = { _ in }, onAbandon: @escaping () -> Void = {}) {
         activeMatch = ActiveMatch(setup: setup, context: context, resume: nil, canAbandon: canAbandon,
                                   commentator: MatchCommentator(lang: language, seed: setup.seed), onFinish: onFinish, onAbandon: onAbandon)
@@ -120,7 +120,7 @@ final class AppModel {
     }
 
     /// Called by the match at every stoppage, so that closing the app loses at most the current passage of play.
-    func checkpoint(_ state: MatchState, context: MatchContext) {
+    func checkpoint(_ state: MatchState, context: MatchPurpose) {
         guard context.isResumable else { return }
         let saved = SavedMatch(context: context, state: state)
         interruptedMatch = saved
@@ -146,7 +146,7 @@ final class AppModel {
     }
 
     /// Every finished match comes through here, whichever mode it belonged to.
-    func complete(_ result: MatchResult, context: MatchContext, setup: MatchSetup) {
+    func complete(_ result: MatchResult, context: MatchPurpose, setup: MatchSetup) {
         clearInterruptedMatch()
         completion.handle(result, context: context, setup: setup, model: self)
     }
@@ -183,7 +183,7 @@ final class AppModel {
 struct ActiveMatch: Identifiable {
     let id = UUID()
     var setup: MatchSetup
-    var context: MatchContext
+    var context: MatchPurpose
     /// Set when the match continues from a saved stoppage.
     var resume: MatchState?
     var canAbandon: Bool
@@ -193,7 +193,7 @@ struct ActiveMatch: Identifiable {
 }
 
 /// What a match is being played for. Stored with an interrupted match so that its result still counts.
-enum MatchContext: Codable, Hashable {
+enum MatchPurpose: Codable, Hashable {
     case quick
     case competition(fixture: Int)
     case manager(slot: Int)
@@ -220,6 +220,6 @@ enum MatchContext: Codable, Hashable {
 }
 
 struct SavedMatch: Codable {
-    var context: MatchContext
+    var context: MatchPurpose
     var state: MatchState
 }
