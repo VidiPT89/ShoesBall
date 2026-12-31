@@ -28,7 +28,11 @@ final class MatchCompletion {
             if DailyChallenge.make(for: date, world: world).isWon(result) {
                 model.profile.update { $0.completeDaily(date: date) }
             }
-        case .manager, .player, .trial, .demo:
+        case .player(let slot):
+            model.completePlayerMatch(result, slot: slot, setup: setup)
+        case .trial:
+            model.playerDraft?.finishTrial(result, setup: setup)
+        case .manager, .demo:
             break
         }
     }

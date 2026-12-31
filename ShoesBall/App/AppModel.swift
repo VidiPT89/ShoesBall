@@ -10,6 +10,9 @@ struct LaunchOptions {
     var language: AppLanguage?
     var appearance: AppearanceChoice?
     var screen: String?
+    var playerDemo = false
+    var playerTab: String?
+    var playerAdvance = 0
 
     static func parse(_ arguments: [String] = ProcessInfo.processInfo.arguments) -> LaunchOptions {
         var options = LaunchOptions()
@@ -24,6 +27,9 @@ struct LaunchOptions {
         options.language = value(after: "-language").flatMap(AppLanguage.init(rawValue:))
         options.appearance = value(after: "-appearance").flatMap(AppearanceChoice.init(rawValue:))
         options.screen = value(after: "-screen")
+        options.playerDemo = arguments.contains("-playerDemo")
+        options.playerTab = value(after: "-playerTab")
+        options.playerAdvance = value(after: "-playerAdvance").flatMap(Int.init) ?? 0
         #endif
         return options
     }
@@ -56,6 +62,10 @@ final class AppModel {
     let profile: ProfileStore
     /// Career saves: three slots per kind, written atomically with a backup of the previous one.
     let saves: SaveStore
+    /// The player career that is open, and the footballer being created for a new one.
+    var playerSession: PlayerSession?
+    var playerDraft: PlayerDraft?
+    @ObservationIgnored lazy var playerSlots = PlayerSlotIndex(saves: saves)
 
     init(options: LaunchOptions = .parse()) {
         self.options = options
@@ -205,6 +215,7 @@ final class AppModel {
                 self?.router.open(.competitions)
             })
         }
+        if let item = playerContinueItem() { items.append(item) }
         return items
     }
 
