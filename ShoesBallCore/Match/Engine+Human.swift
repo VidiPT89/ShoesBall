@@ -1,0 +1,419 @@
+import Foundation
+
+extension MatchEngine {
+    // MARK: - Who each controller steers
+
+    func isLocked(_ c: Int) -> Bool {
+        setup.controllers[c].lockedPlayerID != nil
+    }
+
+    mutating func setControl(_ c: Int, to index: Int) {
+        guard state.controlled[c] != index else { return }
+        if state.controlled.indices.contains(c), state.controlled[c] >= 0 {
+            let old = state.controlled[c]
+            state.players[old].charge = 0
+            state.players[old].charging = nil
+            if state.players[old].action == .shield { state.players[old].action = .none }
+        }
+        state.controlled[c] = index
+        emit(.controlChanged(controller: c, player: index))
+    }
+
+    mutating func assignInitialControl() {
+        for c in state.controlled.indices {
+            let team = setup.controllers[c].team
+            if let id = setup.controllers[c].lockedPlayerID {
+                state.controlled[c] = state.players.firstIndex { $0.playerID == id && $0.team == team && $0.onPitch } ?? -1
+                continue
+            }
+            if let r = state.restart, r.team == team, !state.controlled.contains(r.taker) {
+                state.controlled[c] = r.taker
+            } else {
+                state.controlled[c] = bestDefender(team: team, excluding: Set(state.controlled)) ?? -1
+            }
+        }
+    }
+
+    /// Controllers whose player left the pitch get the nearest team-mate. A locked player coming on is picked up again.
+    mutating func reassignControlIfNeeded() {
+        for c in state.controlled.indices {
+            let team = setup.controllers[c].team
+            if let id = setup.controllers[c].lockedPlayerID {
+                let found = state.players.firstIndex { $0.playerID == id && $0.team == team && $0.onPitch } ?? -1
+                if state.controlled[c] != found { state.controlled[c] = found }
+                continue
+            }
+            let current = state.controlled[c]
+            if current < 0 || !state.players[current].onPitch {
+                if let next = bestDefender(team: team, excluding: Set(state.controlled)) {
+                    setControl(c, to: next)
+                }
+            }
+        }
+    }
+
+    /// Outfield player of `team` best placed to get to the ball.
+    private func bestDefender(team: Int, excluding: Set<Int>) -> Int? {
+        let focus = state.receiver.map { state.players[$0].pos } ?? ballXY
+        return onPitch(team)
+            .filter { state.players[$0].slot != 0 && !excluding.contains($0) }
+            .min { state.players[$0].pos.distance(to: focus) < state.players[$1].pos.distance(to: focus) }
+    }
+
+    /// The team-mate who now has the ball becomes the controlled player.
+    mutating func handOverControl(to i: Int) {
+        let team = state.players[i].team
+        if !state.controlled.contains(i) {
+            for c in state.controlled.indices where setup.controllers[c].team == team && !isLocked(c) {
+                if state.players[i].slot == 0, state.players[i].action == .hold { break }
+                setControl(c, to: i)
+                break
+            }
+        }
+        autoSwitchDefence(team: 1 - team, force: false)
+    }
+
+    /// On a pass the controller follows the ball to its target.
+    mutating func preselect(receiver r: Int, team: Int) {
+        guard !state.controlled.contains(r), state.players[r].slot != 0 else {
+            autoSwitchDefence(team: 1 - team, force: false)
+            return
+        }
+        let passer = state.lastTouch
+        let candidates = state.controlled.indices.filter { setup.controllers[$0].team == team && !isLocked($0) }
+        if let c = candidates.first(where: { state.controlled[$0] == passer }) ?? candidates.first {
+            setControl(c, to: r)
+        }
+        autoSwitchDefence(team: 1 - team, force: false)
+    }
+
+    private mutating func autoSwitchDefence(team: Int, force: Bool) {
+        for c in state.controlled.indices where setup.controllers[c].team == team && !isLocked(c) {
+            let mode = setup.controllers[c].autoSwitch
+            if !force {
+                if mode == .never { continue }
+                if mode == .airBalls, !state.ball.isAirborne { continue }
+            }
+            let current = state.controlled[c]
+            let others = Set(state.controlled.enumerated().filter { $0.offset != c }.map { $0.element })
+            guard let best = bestDefender(team: team, excluding: others), best != current else { continue }
+            let focus = state.receiver.map { state.players[$0].pos } ?? ballXY
+            if current >= 0, state.players[current].onPitch {
+                let mine = state.players[current].pos.distance(to: focus)
+                let theirs = state.players[best].pos.distance(to: focus)
+                // Do not snatch control away for a marginal gain.
+                if mine < 7 || theirs > mine * 0.72 { continue }
+                if state.players[current].isBusy { continue }
+            }
+            setControl(c, to: best)
+        }
+    }
+
+    private mutating func manualSwitch(_ c: Int) {
+        guard !isLocked(c) else { return }
+        let team = setup.controllers[c].team
+        let current = state.controlled[c]
+        let others = Set(state.controlled.enumerated().filter { $0.offset != c }.map { $0.element })
+        let pool = onPitch(team).filter { state.players[$0].slot != 0 && $0 != current && !others.contains($0) }
+        guard !pool.isEmpty else { return }
+        let stick = state.inputs[c].move
+        let focus = state.receiver.map { state.players[$0].pos } ?? ballXY
+        var chosen: Int?
+        if stick.length > 0.4, current >= 0 {
+            // With a direction: the team-mate on that side.
+            let from = state.players[current].pos
+            var bestScore = 1e9
+            for i in pool {
+                let to = state.players[i].pos - from
+                guard to.length > 1 else { continue }
+                let angle = abs(angleDelta(stick.angle, to.angle))
+                guard angle < 1.1 else { continue }
+                let score = angle * 22 + to.length * 0.6 + state.players[i].pos.distance(to: focus) * 0.25
+                if score < bestScore {
+                    bestScore = score
+                    chosen = i
+                }
+            }
+        }
+        if chosen == nil {
+            chosen = pool.min { state.players[$0].pos.distance(to: focus) < state.players[$1].pos.distance(to: focus) }
+        }
+        if let i = chosen { setControl(c, to: i) }
+    }
+
+    // MARK: - Inputs
+
+    mutating func applyHumanInputs(_ dt: Double) {
+        for c in state.controlled.indices {
+            let i = state.controlled[c]
+            guard i >= 0, state.players[i].onPitch else { continue }
+            let input = state.inputs[c]
+            let previous = state.previousInputs[c]
+            let config = setup.controllers[c]
+            let team = config.team
+            let p = state.players[i]
+            let ball = ballXY
+            let distance = p.pos.distance(to: ball)
+            let hasBall = state.owner == i
+            let teamHasBall = state.owner.map { state.players[$0].team == team } ?? (state.possessionTeam == team && state.receiver != nil)
+            let expecting = state.owner == nil && (state.receiver == i || (state.possessionTeam == team && distance < 5))
+            let attacking = hasBall || expecting
+
+            if p.action == .hold { continue }
+
+            // Movement.
+            var move = input.move.clamped(maxLength: 1)
+            if move.length < 0.14 { move = .zero }
+            var sprint = input.sprint
+            if config.twoButton {
+                // Simplified controls sprint for you when there is room to, or ground to make up.
+                let space = nearestOpponent(to: p.pos, team: team)?.1 ?? 20
+                sprint = move != .zero && (hasBall ? space > 4.5 : true)
+            }
+            var effort = move == .zero ? 0 : (sprint ? 1.0 : min(1, move.length) * 0.72)
+            var dir = move == .zero ? Vec2.zero : move.normalized
+
+            if hasBall, distance > 0.7 {
+                // The ball is out of his feet: he has to go and meet it before it does what he wants.
+                let toBall = ((ball + state.ball.vel.xy * 0.12) - p.pos).normalized
+                if dir == .zero {
+                    if distance > 0.9 {
+                        dir = toBall
+                        effort = 0.6
+                    }
+                } else if dir.dot(toBall) < 0.94 {
+                    dir = (dir * 0.4 + toBall * 0.6).normalized
+                    effort = max(effort, 0.62)
+                }
+            } else if !hasBall, dir == .zero, expecting {
+                // No stick: step onto the pass.
+                if let hit = interception(by: i, reaction: 0) {
+                    let to = hit.point - p.pos
+                    if to.length > 0.4 {
+                        dir = to.normalized
+                        effort = 0.85
+                    }
+                }
+            } else if !attacking, !teamHasBall, input.pass, let o = state.owner {
+                // Holding press: close the carrier down, goal side.
+                let carrier = state.players[o]
+                let spot = carrier.pos + carrier.vel * 0.25 + (ownGoal(team) - carrier.pos).normalized * 1.3
+                let to = spot - p.pos
+                if to.length > 0.5 {
+                    let auto = to.normalized
+                    dir = dir == .zero ? auto : (dir * 0.45 + auto * 0.55).normalized
+                    effort = max(effort, sprint ? 1 : 0.85)
+                }
+            }
+
+            if !p.isBusy || p.action == .shield {
+                if dir == .zero {
+                    state.players[i].target = p.pos
+                    state.players[i].effort = 0
+                } else {
+                    state.players[i].target = p.pos + dir * 12
+                    state.players[i].effort = effort
+                }
+                state.players[i].faceTarget = nil
+            }
+
+            if input.switchPlayer, !previous.switchPlayer, !hasBall {
+                manualSwitch(c)
+                continue
+            }
+            guard !p.isBusy || p.action == .shield else { continue }
+
+            if attacking {
+                // Shielding: modifier with the stick at rest.
+                if hasBall, input.modifier, move == .zero, p.charging == nil {
+                    if p.action != .shield { state.players[i].action = .shield }
+                } else if p.action == .shield {
+                    state.players[i].action = .none
+                }
+                if hasBall, input.skill.length > 0.5, previous.skill.length <= 0.5 {
+                    performSkill(i, direction: input.skill.normalized)
+                    continue
+                }
+                handleKickButtons(c, i, input: input, previous: previous, config: config, dt: dt)
+            } else {
+                if p.action == .shield { state.players[i].action = .none }
+                state.players[i].charge = 0
+                state.players[i].charging = nil
+                if teamHasBall, isLocked(c) {
+                    // One footballer's career: ask the man on the ball for it.
+                    if input.pass, !previous.pass { requestBall(i, .pass) }
+                    if input.through, !previous.through { requestBall(i, .through) }
+                    if input.shoot, !previous.shoot { requestBall(i, .shot) }
+                } else if !teamHasBall {
+                    if input.shoot, !previous.shoot { startTackle(i, sliding: false) }
+                    if (input.through && !previous.through) || (input.slide && !previous.slide) { startTackle(i, sliding: true) }
+                    if input.callPress { state.teams[team].extraPress = 0.5 }
+                    if input.lob { state.teams[team].keeperRush = 0.3 }
+                }
+            }
+        }
+    }
+
+    private mutating func requestBall(_ i: Int, _ kind: KickKind) {
+        let team = state.players[i].team
+        state.teams[team].requestedReceiver = kind == .shot ? nil : i
+        state.teams[team].requestKind = kind
+        state.teams[team].requestTimer = 1.6
+        if kind == .through { state.players[i].runTimer = 2.4 }
+        if let o = state.owner, state.players[o].team == team { state.players[o].decisionTimer = min(state.players[o].decisionTimer, 0.1) }
+    }
+
+    private mutating func handleKickButtons(_ c: Int, _ i: Int, input: PadInput, previous: PadInput, config: ControllerSetup, dt: Double) {
+        let p = state.players[i]
+
+        // A second tap on the cross button turns a cross that has not left yet into a low one.
+        if input.lob, !previous.lob, let pending = p.intent, pending.kind == .cross {
+            state.players[i].intent?.kind = .lowCross
+            return
+        }
+
+        let held: [(KickKind, Bool, Bool)] = [(.pass, input.pass, previous.pass), (.through, input.through, previous.through),
+                                              (.lob, input.lob, previous.lob), (.shot, input.shoot, previous.shoot)]
+        var fire: KickKind?
+        if let kind = p.charging {
+            guard let entry = held.first(where: { $0.0 == kind }) else { return }
+            if entry.1 {
+                let rate = kind == .shot ? 0.9 : 0.55
+                state.players[i].charge = min(1, p.charge + dt / rate)
+                if state.players[i].charge >= 1 { fire = kind }
+            } else {
+                fire = kind
+            }
+        } else if let entry = held.first(where: { $0.1 && !$0.2 }) {
+            state.players[i].charging = entry.0
+            state.players[i].charge = 0
+        }
+        guard let kind = fire else { return }
+        let power = state.players[i].charge
+        state.players[i].charge = 0
+        state.players[i].charging = nil
+        if p.action == .shield { state.players[i].action = .none }
+
+        let stick = input.move.length > 0.25
+        var dir = stick ? input.move.normalized : Vec2(angle: p.facing)
+        if dir == .zero { dir = Vec2(direction(p.team), 0) }
+        var chosen = kind
+        if kind == .shot, input.modifier {
+            // Modifier: placed with curl, or lifted over the keeper when only tapped.
+            chosen = power < 0.3 ? .chip : .finesse
+        }
+        var intent = humanIntent(i, controller: c, kind: chosen, direction: dir, power: power, hasStick: stick)
+        if kind == .pass, input.modifier { intent.runOn = true }
+        if kind == .through, input.modifier { intent.curl = 1 }
+        requestKick(i, intent)
+    }
+
+    /// Turns a button and a stick direction into a kick, with as much help as the player asked for.
+    func humanIntent(_ i: Int, controller c: Int, kind: KickKind, direction dir: Vec2, power: Double, hasStick: Bool) -> KickIntent {
+        let config = setup.controllers[c]
+        let p = state.players[i]
+        let team = p.team
+        let origin = ballXY
+        let d = direction(team)
+        let goal = targetGoal(team)
+
+        switch kind {
+        case .pass, .throwIn:
+            let cone: Double? = config.passAssist == .assisted ? 0.95 : (config.passAssist == .semi ? 0.5 : nil)
+            if let cone, let r = chooseReceiver(i, direction: dir, cone: hasStick ? cone : 3.2, preferForward: false) {
+                return KickIntent(kind: kind, direction: (state.players[r].pos - origin).normalized, power: power, targetIndex: r)
+            }
+            return KickIntent(kind: kind, direction: dir, power: power, targetPoint: origin + dir * (9 + 22 * power))
+
+        case .through:
+            let cone: Double? = config.passAssist == .manual ? nil : (config.passAssist == .assisted ? 1.0 : 0.55)
+            if let cone, let r = chooseReceiver(i, direction: dir, cone: hasStick ? cone : 1.6, preferForward: true) {
+                return KickIntent(kind: .through, direction: (state.players[r].pos - origin).normalized, power: max(power, 0.25), targetIndex: r)
+            }
+            return KickIntent(kind: .through, direction: dir, power: power, targetPoint: origin + dir * (14 + 20 * power))
+
+        case .lob, .cross, .lowCross, .goalKick:
+            let wide = relX(origin, team: team) > 27 && abs(origin.y) > 11
+            if wide || kind == .cross {
+                // A cross looks for a team-mate in the box on the side the stick asks for.
+                let inBox = onPitch(team).filter { $0 != i && Pitch.isInPenaltyArea(state.players[$0].pos, goalSide: d) }
+                let chosen = inBox.min {
+                    abs(angleDelta(dir.angle, (state.players[$0].pos - origin).angle)) < abs(angleDelta(dir.angle, (state.players[$1].pos - origin).angle))
+                }
+                let far = Vec2(goal.x - d * (6 + 8 * (1 - power)), origin.y >= 0 ? -2.5 : 2.5)
+                let point = chosen.map { state.players[$0].pos + state.players[$0].vel * 0.6 } ?? far
+                var intent = KickIntent(kind: .cross, direction: (point - origin).normalized, power: power, targetIndex: chosen, targetPoint: point)
+                intent.curl = 0
+                return intent
+            }
+            if config.passAssist != .manual, let r = chooseReceiver(i, direction: dir, cone: hasStick ? 0.7 : 1.4, preferForward: true, minDistance: 14) {
+                return KickIntent(kind: .lob, direction: (state.players[r].pos - origin).normalized, power: power, targetIndex: r)
+            }
+            return KickIntent(kind: .lob, direction: dir, power: power, targetPoint: origin + dir * (20 + 32 * power))
+
+        case .shot, .finesse, .chip, .freeKick, .penalty:
+            var aimY: Double
+            let keeperY = keeper(1 - team).map { state.players[$0].pos.y } ?? 0
+            let towardsGoal = dir.x * d > 0.15
+            if hasStick, towardsGoal {
+                // Where the stick's line meets the goal line.
+                let t = (goal.x - origin.x) / dir.x
+                aimY = origin.y + dir.y * t
+            } else if hasStick {
+                aimY = dir.y > 0 ? 2.6 : -2.6
+            } else {
+                aimY = keeperY > 0 ? -2.4 : 2.4
+            }
+            switch config.shotAssist {
+            case .assisted:
+                // Assisted shots are pulled inside the posts and towards a corner.
+                if abs(aimY) > 1.1 { aimY = (aimY > 0 ? 1 : -1) * (Pitch.goalHalfWidth - 0.8) }
+                aimY = clamp(aimY, -Pitch.goalHalfWidth + 0.6, Pitch.goalHalfWidth - 0.6)
+            case .semi:
+                aimY = clamp(aimY, -Pitch.goalHalfWidth - 1.2, Pitch.goalHalfWidth + 1.2)
+            case .manual:
+                aimY = clamp(aimY, -12, 12)
+            }
+            let point = Vec2(goal.x, aimY)
+            var intent = KickIntent(kind: kind, direction: (point - origin).normalized, power: max(power, 0.12), targetPoint: point)
+            if kind == .chip {
+                let keeperPos = keeper(1 - team).map { state.players[$0].pos } ?? goal
+                let beyond = keeperPos + (goal - keeperPos).normalized * min(4.5, keeperPos.distance(to: goal) * 0.6)
+                intent.targetPoint = origin.distance(to: goal) < 30 ? beyond : point
+            }
+            return intent
+
+        case .clearance, .header:
+            return KickIntent(kind: kind, direction: dir, power: power)
+        }
+    }
+
+    /// The team-mate a pass in `dir` is most plausibly meant for.
+    func chooseReceiver(_ i: Int, direction dir: Vec2, cone: Double, preferForward: Bool, minDistance: Double = 2.5) -> Int? {
+        let p = state.players[i]
+        let team = p.team
+        let origin = ballXY
+        var best: Int?
+        var bestScore = 1e9
+        for j in onPitch(team) where j != i {
+            let q = state.players[j]
+            if q.action == .down { continue }
+            let to = q.pos + q.vel * 0.3 - origin
+            let dist = to.length
+            guard dist > minDistance, dist < 62 else { continue }
+            let angle = abs(angleDelta(dir.angle, to.angle))
+            guard angle < cone else { continue }
+            if q.slot == 0, angle > 0.25 { continue }
+            var score = angle * 30 + abs(dist - 15) * 0.3
+            if preferForward {
+                score -= (relX(q.pos, team: team) - relX(origin, team: team)) * 0.25
+                if q.role == .run { score -= 6 }
+            }
+            if score < bestScore {
+                bestScore = score
+                best = j
+            }
+        }
+        return best
+    }
+}
