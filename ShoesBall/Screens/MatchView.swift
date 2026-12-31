@@ -129,11 +129,16 @@ struct MatchView: View {
                     .buttonStyle(.plain)
                     .accessibilityLabel(lang.t("match.pause"))
                     .accessibilityIdentifier("match.pause")
-                    if settings.data.radar { RadarView(session: session).allowsHitTesting(false) }
                 }
             }
             .animation(Tokens.spring, value: session.banner)
             Spacer(minLength: 0)
+            if settings.data.radar, !session.isReplaying {
+                RadarView(session: session)
+                    .opacity(0.85)
+                    .allowsHitTesting(false)
+                    .padding(.bottom, 4)
+            }
             if !session.commentaryLine.isEmpty {
                 Text(session.commentaryLine)
                     .font(Tokens.body(.subheadline, weight: .semibold))

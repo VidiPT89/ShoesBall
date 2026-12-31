@@ -96,7 +96,8 @@ final class AppModel {
 
     func play(_ setup: MatchSetup, canAbandon: Bool = true, commentator: Commentator? = nil,
               onFinish: @escaping (MatchResult) -> Void = { _ in }, onAbandon: @escaping () -> Void = {}) {
-        activeMatch = ActiveMatch(setup: setup, canAbandon: canAbandon, commentator: commentator, onFinish: onFinish, onAbandon: onAbandon)
+        activeMatch = ActiveMatch(setup: setup, canAbandon: canAbandon, commentator: commentator ?? MatchCommentator(lang: language, seed: setup.seed),
+                                  onFinish: onFinish, onAbandon: onAbandon)
     }
 
     func applySettings() {

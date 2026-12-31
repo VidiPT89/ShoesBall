@@ -62,7 +62,7 @@ struct RadarView: View {
         let flipped = false
         Canvas { context, size in
             let field = CGRect(origin: .zero, size: size)
-            context.fill(Path(roundedRect: field, cornerRadius: 6), with: .color(Tokens.pitchDeep.opacity(0.72)))
+            context.fill(Path(roundedRect: field, cornerRadius: 6), with: .color(Tokens.pitchDeep.opacity(0.6)))
             var lines = Path()
             lines.addRect(field.insetBy(dx: 1, dy: 1))
             lines.move(to: CGPoint(x: size.width / 2, y: 1))
@@ -92,7 +92,7 @@ struct RadarView: View {
             let b = point(session.radarBall)
             context.fill(Path(ellipseIn: CGRect(x: b.x - 2.5, y: b.y - 2.5, width: 5, height: 5)), with: .color(.white))
         }
-        .frame(width: 150, height: 97)
+        .frame(width: 132, height: 86)
         .accessibilityHidden(true)
     }
 }
