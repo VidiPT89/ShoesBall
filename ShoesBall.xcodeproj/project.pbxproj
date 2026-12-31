@@ -29,6 +29,7 @@
 		2FB929AAA1601F20D664E73C /* PlayerNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 385B78C0BC9CEF121CBE198D /* PlayerNode.swift */; };
 		306BF46B90C2317F9869B26C /* Ball.swift in Sources */ = {isa = PBXBuildFile; fileRef = 636174E37C757CA619B4147A /* Ball.swift */; };
 		30C03C11F1DB43F54F5FDB69 /* PracticeTutorial.swift in Sources */ = {isa = PBXBuildFile; fileRef = 397BB027EBE752470B535710 /* PracticeTutorial.swift */; };
+		31418534EF78F8D989BDE513 /* ProfileStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = F6F52289DA860A71D49349D3 /* ProfileStore.swift */; };
 		36B052B76E00A2A212DF5916 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94A9E8A115B3F5576C41E20C /* RootView.swift */; };
 		3B47D5115CD27F16FF5B4BA3 /* Emblems.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9DAC32CD3A3D9AD03223A10A /* Emblems.swift */; };
 		3BB3DB6BFE203EB8631D84AE /* Press.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4877196765A09FD00CC16D09 /* Press.swift */; };
@@ -81,6 +82,7 @@
 		CED681134EB27A6253675809 /* Projection.swift in Sources */ = {isa = PBXBuildFile; fileRef = FFC2194DB0C50BB220680DBC /* Projection.swift */; };
 		CF90DBA496A50E9D88E07B7F /* Engine+Players.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20048DA4C6F6DFEA6215977D /* Engine+Players.swift */; };
 		D2AC28E25EC06568D8FD7824 /* StadiumBackdrop.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A458CB72617E73B934532FE /* StadiumBackdrop.swift */; };
+		D42FEDB97D91DFD1A4930AC5 /* Money.swift in Sources */ = {isa = PBXBuildFile; fileRef = FA7884852CDAB43A141292F7 /* Money.swift */; };
 		D8BA23346C62584BB27C727D /* GamePlans.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F0D566DE9DC9029AC77FD6F /* GamePlans.swift */; };
 		D8BB7BF4B4590B68AE7F4685 /* PracticeEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = E09A6190296B986FDB66C015 /* PracticeEngine.swift */; };
 		DB47AF7B694F1AEACDE8AB3A /* TransferMarket.swift in Sources */ = {isa = PBXBuildFile; fileRef = A52DED43734820D03518265D /* TransferMarket.swift */; };
@@ -207,6 +209,8 @@
 		F2D90871EA8B1FD6AE798F91 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		F3D77C70200A9581F2AA04AB /* Inbox.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Inbox.swift; sourceTree = "<group>"; };
 		F47EBF2E01DE37191E8ECA9C /* Training.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Training.swift; sourceTree = "<group>"; };
+		F6F52289DA860A71D49349D3 /* ProfileStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileStore.swift; sourceTree = "<group>"; };
+		FA7884852CDAB43A141292F7 /* Money.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Money.swift; sourceTree = "<group>"; };
 		FFC2194DB0C50BB220680DBC /* Projection.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Projection.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
@@ -466,6 +470,8 @@
 				B77392B6C63EB6D6430C7422 /* Credits.swift */,
 				D28F2F1E5640CD691AADEBDD /* LanguageManager.swift */,
 				3489FBF6C6D7E47A3C42498B /* MatchCompletion.swift */,
+				FA7884852CDAB43A141292F7 /* Money.swift */,
+				F6F52289DA860A71D49349D3 /* ProfileStore.swift */,
 				EB19CB660177A4F9B2BEF76D /* Router.swift */,
 				0B3E7B56E948771855AF7F82 /* ShoesBallApp.swift */,
 			);
@@ -612,6 +618,7 @@
 				548CD2DEA56F3F805F011C9A /* MatchView.swift in Sources */,
 				C82FEC067655B031AC8C1C1A /* Math.swift in Sources */,
 				C2ACC5B80B90FC392E94F27A /* Models.swift in Sources */,
+				D42FEDB97D91DFD1A4930AC5 /* Money.swift in Sources */,
 				C688D116A574F0A6DCBE1463 /* NameGenerator.swift in Sources */,
 				F6843DF9FC33242DEF63CEB3 /* Nations.swift in Sources */,
 				F89BDA84A1C834701DDA71BF /* Pitch.swift in Sources */,
@@ -633,6 +640,7 @@
 				3BB3DB6BFE203EB8631D84AE /* Press.swift in Sources */,
 				2F798D09E3532F05E5C29C8C /* Profile.swift in Sources */,
 				200498755F392FFF8C0DA31A /* ProfileAchievements.swift in Sources */,
+				31418534EF78F8D989BDE513 /* ProfileStore.swift in Sources */,
 				CED681134EB27A6253675809 /* Projection.swift in Sources */,
 				9DC506395A256B0E5273C73F /* QuickMatchView.swift in Sources */,
 				B84F2F17758309812DA2067E /* QuickSim.swift in Sources */,

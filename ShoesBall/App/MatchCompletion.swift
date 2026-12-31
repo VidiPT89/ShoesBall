@@ -4,15 +4,43 @@ import Foundation
 final class MatchCompletion {
     func handle(_ result: MatchResult, context: MatchPurpose, setup: MatchSetup, model: AppModel) {
         guard let world = model.world else { return }
+        let userTeam = setup.controllers.first?.team
         switch context {
         case .competition(let fixture):
+            let before = model.competitions.current?.competition
             model.competitions.record(result, fixtureID: fixture, world: world)
             // The other matches of the round are played out once the user's own are done.
             if let competition = model.competitions.current?.competition, !competition.nextFixtures.contains(where: { competition.isHuman($0) }) {
                 model.competitions.simulateRound(world: world, includingHuman: false)
             }
-        case .quick, .shootout, .daily, .manager, .player, .trial, .demo:
+            let after = model.competitions.current?.competition
+            let isFinal = before?.fixture(fixture).map { before?.fixtures(inRound: $0.round).count == 1 && $0.tie >= 0 } ?? false
+            let champion = after?.championID ?? -1
+            let won = before?.isFinished == false && champion >= 0 && after?.humanTeams.contains(champion) == true
+            record(result, mode: .competition, setup: setup, userTeam: userTeam, isFinal: isFinal, trophyWon: won, model: model)
+        case .quick:
+            record(result, mode: .quickMatch, setup: setup, userTeam: userTeam, model: model)
+        case .shootout:
+            record(result, mode: .shootout, setup: setup, userTeam: userTeam, model: model)
+        case .daily(let year, let month, let day):
+            record(result, mode: .dailyChallenge, setup: setup, userTeam: userTeam, model: model)
+            let date = DateComponents(year: year, month: month, day: day)
+            if DailyChallenge.make(for: date, world: world).isWon(result) {
+                model.profile.update { $0.completeDaily(date: date) }
+            }
+        case .manager, .player, .trial, .demo:
             break
+        }
+    }
+
+    /// Adds a match outside the careers to the all-time numbers, with the boots the user has on.
+    func record(_ result: MatchResult, mode: MatchMode, setup: MatchSetup, userTeam: Int?, isFinal: Bool = false, trophyWon: Bool = false,
+                model: AppModel) {
+        let opponent = userTeam.map { $0 == 0 ? setup.away.name : setup.home.name } ?? ""
+        let context = MatchContext(mode: mode, difficulty: setup.difficulty, scenario: setup.scenario, opponentName: opponent,
+                                   isFinal: isFinal, trophyWon: trophyWon)
+        model.profile.update {
+            $0.record(match: result, userTeam: userTeam, userPlayerID: nil, bootID: userTeam == nil ? nil : $0.equippedBoot, context: context)
         }
     }
 }

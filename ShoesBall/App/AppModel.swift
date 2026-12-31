@@ -43,12 +43,15 @@ final class AppModel {
 
     var showSplash: Bool
     var isReady = false
-    /// The invented football world: nations, leagues, clubs and players. The same on every device.
+    /// The invented football world: nations, leagues, clubs and players, with the user's edits applied.
     private(set) var world: World?
+    /// The world as generated, the same on every device.
+    @ObservationIgnored private var baseWorld: World?
     /// The match being played right now, shown over everything else.
     var activeMatch: ActiveMatch?
     let router = Router()
     let competitions: CompetitionStore
+    let profile: ProfileStore
     /// Career saves: three slots per kind, written atomically with a backup of the previous one.
     let saves: SaveStore
 
@@ -78,8 +81,16 @@ final class AppModel {
         if let forced = options.appearance { settings.data.appearance = forced }
         language = LanguageManager(language: settings.data.language)
         showSplash = !options.skipSplash
+        profile = ProfileStore(saves: saves, language: language)
         haptics.enabled = settings.data.haptics
         keyboard.start()
+    }
+
+    /// Rebuilds the world the menus use after the editor changed a club or a player.
+    func refreshWorld() {
+        guard var made = baseWorld else { return }
+        profile.profile.apply(to: &made)
+        world = made
     }
 
     /// Loads what the menu needs. Runs while the opening presentation plays and never holds it up.
@@ -95,7 +106,8 @@ final class AppModel {
             }
             return World.generate()
         }.value
-        world = made
+        baseWorld = made
+        refreshWorld()
         loadInterruptedMatch()
         haptics.prepare()
         isReady = true
@@ -108,6 +120,12 @@ final class AppModel {
 
     func play(_ setup: MatchSetup, context: MatchPurpose, canAbandon: Bool = true,
               onFinish: @escaping (MatchResult) -> Void = { _ in }, onAbandon: @escaping () -> Void = {}) {
+        var setup = setup
+        // Outside the careers the user's side plays in the pair chosen in the locker room.
+        if context.wearsProfileBoots, let team = setup.controllers.first?.team {
+            let boot = profile.profile.equippedBoot
+            if team == 0 { setup.home.wear(boot) } else { setup.away.wear(boot) }
+        }
         activeMatch = ActiveMatch(setup: setup, context: context, resume: nil, canAbandon: canAbandon,
                                   commentator: MatchCommentator(lang: language, seed: setup.seed), onFinish: onFinish, onAbandon: onAbandon)
     }
@@ -211,6 +229,13 @@ enum MatchPurpose: Codable, Hashable {
         }
     }
 
+    var wearsProfileBoots: Bool {
+        switch self {
+        case .quick, .competition, .daily, .shootout: return true
+        default: return false
+        }
+    }
+
     var isResumable: Bool {
         switch self {
         case .trial, .demo: return false
@@ -222,4 +247,12 @@ enum MatchPurpose: Codable, Hashable {
 struct SavedMatch: Codable {
     var context: MatchPurpose
     var state: MatchState
+}
+
+extension MatchTeamSetup {
+    /// Puts the whole side in one model of boot.
+    mutating func wear(_ boot: Int) {
+        for i in starters.indices { starters[i].boot = boot }
+        for i in bench.indices { bench[i].boot = boot }
+    }
 }

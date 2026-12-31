@@ -69,6 +69,19 @@ final class LanguageManager {
 
     func callAsFunction(_ key: String) -> String { t(key) }
 
+    /// A sentence the careers hand over as a key plus arguments, some of which are keys themselves.
+    func t(_ text: KeyedText) -> String {
+        String(format: t(text.key), locale: locale, arguments: text.formatArguments(resolving: { t($0) }))
+    }
+
+    /// A manager-career sentence: positional arguments, with money arriving in a neutral form.
+    func t(_ key: String, career arguments: [String]) -> String {
+        let shown = CareerText.display(arguments) { Money.compact($0, locale: locale) }
+        return String(format: t(key), locale: locale, arguments: shown)
+    }
+
+    func t(_ text: LocalisedText) -> String { t(text.key, career: text.arguments) }
+
     func has(_ key: String) -> Bool {
         bundle.localizedString(forKey: key, value: "\u{1}", table: nil) != "\u{1}"
     }

@@ -41,6 +41,20 @@ struct RootView: View {
                     .transition(.opacity)
             }
         }
+        .overlay(alignment: .top) {
+            if !model.showSplash, model.activeMatch == nil, let toast = model.profile.toasts.first {
+                ToastView(toast: toast)
+                    .id(toast.id)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .task {
+                        model.audio.play(.uiConfirm)
+                        try? await Task.sleep(for: .seconds(2.8))
+                        withAnimation(Tokens.gentle) { model.profile.toasts.removeAll { $0.id == toast.id } }
+                    }
+                    .padding(.top, Tokens.Space.m)
+            }
+        }
+        .animation(Tokens.spring, value: model.profile.toasts.first?.id)
         .environment(router)
         .task {
             await model.bootstrap()
@@ -108,3 +122,35 @@ struct AppCommands: Commands {
     }
 }
 #endif
+
+/// A short notice that something was earned. It leaves by itself.
+struct ToastView: View {
+    let toast: Toast
+
+    var body: some View {
+        HStack(spacing: Tokens.Space.m) {
+            Image(systemName: toast.icon)
+                .font(.title3.weight(.bold))
+                .foregroundStyle(Tokens.onAccent)
+                .frame(width: 40, height: 40)
+                .background(Tokens.brandGradient, in: Circle())
+            VStack(alignment: .leading, spacing: 1) {
+                Text(toast.title)
+                    .font(Tokens.body(.caption, weight: .bold))
+                    .foregroundStyle(Tokens.accent)
+                Text(toast.detail)
+                    .font(Tokens.title(.subheadline))
+                    .foregroundStyle(Tokens.text)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+        }
+        .padding(.horizontal, Tokens.Space.l)
+        .padding(.vertical, Tokens.Space.s)
+        .background(.regularMaterial, in: Capsule())
+        .overlay(Capsule().strokeBorder(Tokens.stroke))
+        .shadow(color: Tokens.scrim.opacity(0.3), radius: 12, y: 4)
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("toast")
+    }
+}
