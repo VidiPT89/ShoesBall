@@ -18,6 +18,8 @@ struct MatchView: View {
     @State private var showTeam = false
     @State private var showControls = false
     @State private var confirmQuit = false
+    /// The save slot of the player career this match belongs to, if it belongs to one.
+    private var playerSlot: Int?
 
     init(match: ActiveMatch, model: AppModel, onFinish: @escaping (MatchResult) -> Void, onAbandon: @escaping () -> Void,
          onRematch: ((MatchResult) -> Void)? = nil) {
@@ -26,9 +28,9 @@ struct MatchView: View {
         made.commentary = match.commentator
         let context = match.context
         made.onCheckpoint = { [weak model] state in model?.checkpoint(state, context: context) }
-        if case .player(let slot) = context { made.coachObjectives = model.playerSession(slot: slot)?.career.pending?.objectives ?? [] }
         _session = State(initialValue: made)
         self.canAbandon = match.canAbandon
+        if case .player(let slot) = context { playerSlot = slot }
         self.onFinish = onFinish
         self.onAbandon = onAbandon
     }
@@ -84,6 +86,7 @@ struct MatchView: View {
             model.audio.setMusic(.none)
             model.keyboard.capturing = true
             session.audio?.setCrowd(active: true, intensity: 0.2)
+            if let playerSlot { session.coachObjectives = model.playerSession(slot: playerSlot)?.career.pending?.objectives ?? [] }
         }
         .onDisappear {
             model.keyboard.capturing = false

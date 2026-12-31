@@ -51,6 +51,8 @@ extension PlayerSeasonReview: Identifiable {
 final class PlayerSlotIndex {
     private(set) var slots: [SlotSummary] = []
     private(set) var isLoaded = false
+    /// A slot the main menu asked for: the slots screen opens it as soon as it appears.
+    @ObservationIgnored var openOnArrival: Int?
     @ObservationIgnored private let saves: SaveStore
 
     init(saves: SaveStore) {
@@ -346,7 +348,10 @@ extension AppModel {
         let detail = [summary["name"], summary["club"]].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")
         return ContinueItem(id: "player", icon: "figure.soccer", title: language.t("plr.continue"), detail: detail) { [weak self] in
             guard let self else { return }
-            _ = self.playerSession(slot: latest.slot)
+            if self.playerSession?.slot != latest.slot {
+                self.playerSession = nil
+                self.playerSlots.openOnArrival = latest.slot
+            }
             self.router.open(.playerSaves)
         }
     }

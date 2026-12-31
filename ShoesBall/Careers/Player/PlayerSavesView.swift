@@ -22,7 +22,7 @@ struct PlayerSavesView: View {
     @Environment(LanguageManager.self) private var lang
     @State private var deleting: SlotSummary?
     @State private var opening: Int?
-    @State private var failed: SlotSummary?
+    @State private var failed: Int?
 
     var body: some View {
         ScreenScaffold(title: lang.t("menu.player")) {
@@ -33,10 +33,7 @@ struct PlayerSavesView: View {
                 if !model.playerSlots.isLoaded {
                     ProgressView().tint(Tokens.orange).frame(maxWidth: .infinity, minHeight: 120)
                 } else {
-                    ViewThatFits(in: .horizontal) {
-                        HStack(alignment: .top, spacing: Tokens.Space.l) { slots }
-                        VStack(spacing: Tokens.Space.l) { slots }
-                    }
+                    HStack(alignment: .top, spacing: Tokens.Space.l) { slots }
                 }
             }
         }
@@ -58,6 +55,10 @@ struct PlayerSavesView: View {
         .onAppear {
             model.audio.setMusic(.career)
             model.playerSlots.refresh()
+            if let slot = model.playerSlots.openOnArrival {
+                model.playerSlots.openOnArrival = nil
+                open(slot)
+            }
         }
     }
 
@@ -84,7 +85,10 @@ struct PlayerSavesView: View {
                 case .ready(let header), .recoverable(let header):
                     summary(header, damaged: slot.state == .recoverable(header))
                     HStack(spacing: Tokens.Space.s) {
-                        Button(lang.t("common.continue")) { open(slot) }
+                        Button(lang.t("common.continue")) {
+                            model.audio.play(.uiConfirm)
+                            open(slot.slot)
+                        }
                             .buttonStyle(PrimaryButtonStyle(compact: true))
                             .disabled(opening != nil)
                             .accessibilityIdentifier("plr.slot.\(slot.slot)")
@@ -161,20 +165,19 @@ struct PlayerSavesView: View {
     }
 
     /// Loads the career away from the main thread: the file holds a whole world.
-    private func open(_ slot: SlotSummary) {
+    private func open(_ slot: Int) {
         guard opening == nil else { return }
-        model.audio.play(.uiConfirm)
-        opening = slot.slot
+        opening = slot
         let saves = model.saves
         Task.detached(priority: .userInitiated) {
-            let outcome = saves.load(PlayerCareer.self, kind: PlayerCareer.saveKind, slot: slot.slot)
+            let outcome = saves.load(PlayerCareer.self, kind: PlayerCareer.saveKind, slot: slot)
             await MainActor.run {
                 opening = nil
                 switch outcome {
                 case .loaded(let career, _):
-                    model.playerSession = PlayerSession(career: career, slot: slot.slot, model: model)
+                    model.playerSession = PlayerSession(career: career, slot: slot, model: model)
                 case .recoveredFromBackup(let career, _):
-                    model.playerSession = PlayerSession(career: career, slot: slot.slot, model: model, recovered: true)
+                    model.playerSession = PlayerSession(career: career, slot: slot, model: model, recovered: true)
                 case .missing, .unreadable:
                     // Nothing is written over a file that could not be read; the user decides what happens to it.
                     failed = slot
