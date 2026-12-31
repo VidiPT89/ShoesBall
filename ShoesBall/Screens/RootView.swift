@@ -101,6 +101,10 @@ struct RootView: View {
             case .daily: DailyChallengeView()
             case .settings: SettingsView()
             case .about: AboutView()
+            case .boots: BootsView()
+            case .editor: EditorView()
+            case .records: RecordsView()
+            case .achievements: AchievementsView()
             default: MainMenuView()
             }
         }
