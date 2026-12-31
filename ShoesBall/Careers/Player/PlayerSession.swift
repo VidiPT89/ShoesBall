@@ -111,8 +111,14 @@ final class PlayerSession {
     private(set) var trainingResult: PlayerTrainingResult?
     private(set) var offerAnswer: PlayerOfferAnswer?
     var showsRetrospective = false
-    /// The manager slot the retired footballer's new career was written to.
-    var managerSlot: Int?
+    /// The manager slot the retired footballer's new career was written to. Kept in the save, so the offer is made once.
+    var managerSlot: Int? {
+        get { career.managerSlot }
+        set {
+            career.managerSlot = newValue
+            save()
+        }
+    }
 
     @ObservationIgnored private let saves: SaveStore
     @ObservationIgnored private let profile: ProfileStore

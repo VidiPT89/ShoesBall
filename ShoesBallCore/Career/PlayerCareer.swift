@@ -65,6 +65,8 @@ struct PlayerCareer: Codable {
     /// Days missed through the injury the footballer has just recovered from; 0 when there is none to mark.
     var returningAfterDays: Int
     var retired: Bool
+    /// The manager save the retired footballer's second career was written to, once he has taken the job.
+    var managerSlot: Int?
 
     init(world: World, season: SeasonState, playerID: Int, random: SeededRandom, archetype: PlayerArchetype) {
         self.world = world
@@ -132,6 +134,7 @@ struct PlayerCareer: Codable {
         moments = loadedMoments
         shownMoments = c.lenient(.shownMoments, or: loadedMoments.count)
         events = c.lenient(.events, or: [])
+        managerSlot = c.lenient(.managerSlot, or: nil)
         book = c.lenient(.book, or: [])
         isCaptain = c.lenient(.isCaptain, or: false)
         captaincyOffered = c.lenient(.captaincyOffered, or: false)
