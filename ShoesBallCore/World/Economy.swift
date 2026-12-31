@@ -57,3 +57,37 @@ enum Economy {
         return Int((Double(value) * multiple / 10_000).rounded()) * 10_000
     }
 }
+
+extension Economy {
+    /// Weeks of income and wages in a season.
+    static let weeksPerSeason = SeasonState.length / 7
+
+    /// Broadcasting and sponsorship money a club receives every week.
+    static func weeklyIncome(reputation: Int) -> Int {
+        wageBudget(reputation: reputation) * 82 / 100
+    }
+
+    /// Gate receipts of one home match.
+    static func gateReceipts(for club: Club) -> Int {
+        let season = Double(wageBudget(reputation: club.reputation) * weeksPerSeason) * 0.2
+        return Int(season / 15 * (0.85 + Double(club.stadium.atmosphere) * 0.05))
+    }
+
+    /// Prize for a final league position (0 = champion).
+    static func leaguePrize(position: Int, division: Int, reputation: Int) -> Int {
+        let share = Double(World.clubsPerDivision - position) / Double(World.clubsPerDivision)
+        return Int(Double(scale(reputation: reputation)) * share * (division == 0 ? 0.3 : 0.15))
+    }
+
+    /// Owners cover the worst losses and take out the largest surpluses, so that no club
+    /// drifts out of the range its size justifies.
+    static func balanceBounds(reputation: Int) -> ClosedRange<Int> {
+        let unit = scale(reputation: reputation)
+        return -unit...(unit * 5)
+    }
+
+    static func transferBudget(balance: Int, reputation: Int) -> Int {
+        let unit = scale(reputation: reputation)
+        return clamp(balance * 45 / 100, unit * 15 / 100, unit * 3)
+    }
+}

@@ -201,6 +201,18 @@ struct World: Codable {
         }
     }
 
+    /// Applies a change to every footballer in one pass (daily recovery, end of season).
+    mutating func updateAllPlayers(_ body: (inout Player) -> Void) {
+        var moved = false
+        for i in players.indices {
+            let id = players[i].id, club = players[i].clubID
+            body(&players[i])
+            players[i].id = id
+            if players[i].clubID != club { moved = true }
+        }
+        if moved { rebuildIndexes() }
+    }
+
     /// Adds a footballer and returns the id he was given.
     @discardableResult
     mutating func addPlayer(_ player: Player) -> Int {
