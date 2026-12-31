@@ -59,4 +59,38 @@ final class ShoesBallUITests: XCTestCase {
             XCTAssertTrue(button.isSelected)
         }
     }
+
+    func testStartAndPauseAMatch() {
+        let app = launch(["-skipSplash", "-language", "en", "-screen", "quickMatch"])
+        let play = app.buttons["quick.play"]
+        XCTAssertTrue(play.waitForExistence(timeout: 8))
+        play.tap()
+        let pause = app.buttons["match.pause"]
+        XCTAssertTrue(pause.waitForExistence(timeout: 8))
+        pause.tap()
+        let resume = app.buttons["match.resume"]
+        XCTAssertTrue(resume.waitForExistence(timeout: 3))
+        resume.tap()
+        XCTAssertTrue(pause.waitForExistence(timeout: 3))
+        pause.tap()
+        app.buttons["match.quit"].tap()
+    }
+
+    func testTrainingCentreStartsADrillThatCanBeLeft() {
+        let app = launch(["-skipSplash", "-language", "en", "-screen", "training"])
+        let drill = app.buttons["training.drill.shooting"]
+        XCTAssertTrue(drill.waitForExistence(timeout: 8))
+        drill.tap()
+        let pause = app.buttons["practice.pause"]
+        XCTAssertTrue(pause.waitForExistence(timeout: 8))
+        pause.tap()
+        app.buttons["practice.leave"].tap()
+        XCTAssertTrue(drill.waitForExistence(timeout: 5))
+    }
+
+    func testMatchOfTheDayOffersTodaysScenario() {
+        let app = launch(["-skipSplash", "-language", "en", "-screen", "daily"])
+        XCTAssertTrue(app.buttons["daily.play"].waitForExistence(timeout: 8))
+        XCTAssertTrue(app.staticTexts["daily.streak"].exists || app.otherElements["daily.streak"].exists)
+    }
 }
