@@ -29,6 +29,11 @@ extension MatchEngine {
     mutating func thinkKeeper(_ k: Int, _ dt: Double) {
         let p = state.players[k]
         let team = p.team
+        if practice?.manualKeeper == true, isHuman(k) {
+            // His positioning and his dives are the human's; only the ball in his hands is still looked after.
+            if p.action == .hold { holdBall(k, dt) }
+            return
+        }
         guard !isHuman(k) || state.owner != k else { return }
         let ball = ballXY
         let goal = ownGoal(team)
@@ -139,6 +144,30 @@ extension MatchEngine {
         state.players[k].target = target
         state.players[k].effort = effort
         state.players[k].faceTarget = ball
+    }
+
+    /// A human in goal throws himself the way the stick points, or at the ball when the stick is at rest.
+    /// Going the right way the dive is measured to meet the shot, as the AI keeper's is.
+    mutating func humanKeeperDive(_ k: Int, stick: Vec2) {
+        guard state.players[k].canAct else { return }
+        let p = state.players[k]
+        let most = lerp(4.3, 6.7, Double(p.attributes.reflexes) / 99)
+        let steered = abs(stick.y) > 0.3
+        var side: Double = steered ? (stick.y > 0 ? 1 : -1) : (ballXY.y >= p.pos.y ? 1 : -1)
+        var speed = most
+        var peak = 0.3
+        var duration = 0.6
+        if let t = threat(to: k) {
+            let lateral = t.y - p.pos.y
+            let ballSide: Double = lateral >= 0 ? 1 : -1
+            if !steered { side = ballSide }
+            if side == ballSide {
+                speed = min(abs(lateral) / max(t.time - 0.04, 0.1), most)
+                peak = clamp(t.z * 0.62, 0.1, 1.5)
+                duration = clamp(t.time + 0.25, 0.45, 0.75)
+            }
+        }
+        begin(.dive, for: k, duration: duration, direction: Vec2(side * speed, peak))
     }
 
     /// The keeper has it in his hands: wait for the team to spread, then throw or kick.

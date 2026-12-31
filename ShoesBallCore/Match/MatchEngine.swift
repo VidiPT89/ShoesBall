@@ -1,5 +1,14 @@
 import Foundation
 
+/// Switches the practice drills flip on the engine they wrap. A normal match never sets them,
+/// so it plays exactly as it would without them.
+struct PracticeHooks {
+    /// Players a drill moves by hand: the team and player AI leave their targets alone.
+    var puppets: Set<Int> = []
+    /// The human steers and dives with the goalkeeper himself instead of only watching the AI do it.
+    var manualKeeper = false
+}
+
 /// The whole match as a value: feed it one `PadInput` per controller every step and read the state back.
 /// Nothing here knows about the screen, which is what lets whole matches run in tests and replays
 /// be rebuilt from a snapshot plus the inputs that followed it.
@@ -14,6 +23,9 @@ struct MatchEngine {
     var ballPath: [Ball] = []
     static let pathInterval = 0.1
     static let pathDuration = 3.6
+
+    /// Nil in every real match. Not part of the saved state: a drill is rebuilt, never resumed.
+    var practice: PracticeHooks?
 
     var setup: MatchSetup { state.setup }
     /// Match seconds that pass per real second.
@@ -169,6 +181,10 @@ struct MatchEngine {
 
     func isHuman(_ index: Int) -> Bool {
         state.controlled.contains(index)
+    }
+
+    func isPuppet(_ index: Int) -> Bool {
+        practice?.puppets.contains(index) ?? false
     }
 
     func controller(of index: Int) -> Int? {

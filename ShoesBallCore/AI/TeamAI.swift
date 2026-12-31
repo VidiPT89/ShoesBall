@@ -203,6 +203,7 @@ extension MatchEngine {
         let supporters = Set(supportPool.prefix(2))
 
         for i in outfield {
+            if isPuppet(i) { continue }
             var p = state.players[i]
             if p.runTimer > 0 { p.runTimer -= 0.1 }
             let slotInfo = tactic.formation.slots[p.slot]

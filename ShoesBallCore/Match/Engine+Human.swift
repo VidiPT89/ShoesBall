@@ -246,6 +246,13 @@ extension MatchEngine {
                     if input.through, !previous.through { requestBall(i, .through) }
                     if input.shoot, !previous.shoot { requestBall(i, .shot) }
                 } else if !teamHasBall {
+                    if practice?.manualKeeper == true, p.slot == 0 {
+                        // In goal the tackle buttons are the dive.
+                        if (input.shoot && !previous.shoot) || (input.slide && !previous.slide) {
+                            humanKeeperDive(i, stick: input.move)
+                        }
+                        continue
+                    }
                     if input.shoot, !previous.shoot { startTackle(i, sliding: false) }
                     if (input.through && !previous.through) || (input.slide && !previous.slide) { startTackle(i, sliding: true) }
                     if input.callPress { state.teams[team].extraPress = 0.5 }

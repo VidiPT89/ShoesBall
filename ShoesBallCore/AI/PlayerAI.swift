@@ -20,6 +20,7 @@ extension MatchEngine {
         for i in state.players.indices where state.players[i].onPitch {
             if state.players[i].reactionTimer > 0 { state.players[i].reactionTimer -= dt }
             if state.players[i].decisionTimer > 0 { state.players[i].decisionTimer -= dt }
+            if isPuppet(i) { continue }
             if state.players[i].slot == 0 {
                 thinkKeeper(i, dt)
                 continue
