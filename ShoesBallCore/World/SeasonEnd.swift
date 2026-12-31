@@ -166,7 +166,8 @@ extension SeasonRunner {
         let age = p.position == .gk ? p.age - 3 : p.age
         guard age >= 31 else { return }
         let heavy = age >= 34
-        for key in Attributes.Key.physical {
+        // In declaration order: a set is walked in a different order on every launch, and the draws must not be.
+        for key in Attributes.Key.allCases where Attributes.Key.physical.contains(key) {
             p.attributes[key] = p.attributes[key] - rng.int(heavy ? 2...4 : 1...3)
         }
         if p.position == .gk {
