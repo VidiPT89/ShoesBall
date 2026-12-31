@@ -594,9 +594,10 @@ final class PitchScene: SKScene {
         case .tactical: metres = 88
         case .dynamic: metres = 46 + min(16, overlay.ballSpeed * 0.55)
         }
-        // On a squarer window, keep enough of the pitch's depth in view.
+        // A squarer window already shows more of the pitch's depth, so it only widens the view a little:
+        // on a tablet the footballers stay a comfortable size.
         let aspect = Double(size.width / size.height)
-        let fit = max(1, 1.9 / aspect)
+        let fit = max(1, (1.9 / aspect).squareRoot())
         let targetScale = CGFloat(metres * overlay.zoom * fit) * Projection.ppm / size.width
         let target = Projection.point(overlay.focus)
 

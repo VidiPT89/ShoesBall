@@ -107,7 +107,7 @@ struct ManagerInboxView: View {
                     Text(lang.career(message.titleKey, message.arguments))
                         .font(Tokens.body(.subheadline, weight: message.isRead ? .regular : .bold))
                         .foregroundStyle(Tokens.text)
-                        .lineLimit(1)
+                        .lineLimit(2)
                     Text(verbatim: date(message))
                         .font(Tokens.body(.caption2))
                         .foregroundStyle(Tokens.textSecondary)

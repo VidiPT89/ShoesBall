@@ -49,8 +49,13 @@ import CoreGraphics
 import Foundation
 let pid = Int(CommandLine.arguments[1]) ?? 0
 let windows = CGWindowListCopyWindowInfo([.optionOnScreenOnly], kCGNullWindowID) as? [[String: Any]] ?? []
-if let window = windows.first(where: { ($0[kCGWindowOwnerPID as String] as? Int) == pid }),
-   let number = window[kCGWindowNumber as String] as? Int {
+// The app owns its menu bar as well: the game is its largest window.
+func area(_ window: [String: Any]) -> Double {
+    let bounds = window[kCGWindowBounds as String] as? [String: Double] ?? [:]
+    return (bounds["Width"] ?? 0) * (bounds["Height"] ?? 0)
+}
+let own = windows.filter { ($0[kCGWindowOwnerPID as String] as? Int) == pid }
+if let window = own.max(by: { area($0) < area($1) }), let number = window[kCGWindowNumber as String] as? Int {
     print(number)
 }
 SWIFT

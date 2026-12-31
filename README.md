@@ -11,6 +11,7 @@
   <img src="docs/screenshots/match.png" width="400" alt="A match in progress">
   <img src="docs/screenshots/manager.png" width="400" alt="Manager career squad screen">
   <img src="docs/screenshots/player.png" width="400" alt="Player career home screen">
+  <img src="docs/screenshots/mac-match.png" width="400" alt="A match on the Mac">
 </p>
 
 ## ✨ Features
