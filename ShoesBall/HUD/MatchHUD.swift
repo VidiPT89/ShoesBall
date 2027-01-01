@@ -213,7 +213,7 @@ struct StatsTable: View {
     @Environment(LanguageManager.self) private var lang
 
     var body: some View {
-        VStack(spacing: 6) {
+        VStack(spacing: 4) {
             row("stats.possession", "\(Int((possession * 100).rounded()))%", "\(100 - Int((possession * 100).rounded()))%", possession)
             row("stats.shots", "\(home.shots)", "\(away.shots)", share(Double(home.shots), Double(away.shots)))
             row("stats.onTarget", "\(home.shotsOnTarget)", "\(away.shotsOnTarget)", share(Double(home.shotsOnTarget), Double(away.shotsOnTarget)))
@@ -235,13 +235,13 @@ struct StatsTable: View {
     private func share(_ a: Double, _ b: Double) -> Double { a + b > 0 ? a / (a + b) : 0.5 }
 
     private func row(_ key: String, _ left: String, _ right: String, _ share: Double) -> some View {
-        VStack(spacing: 2) {
-            HStack {
-                Text(left).frame(width: 90, alignment: .leading)
-                Spacer()
-                Text(lang.t(key)).foregroundStyle(Tokens.textSecondary)
-                Spacer()
-                Text(right).frame(width: 90, alignment: .trailing)
+        VStack(spacing: 1) {
+            HStack(spacing: 4) {
+                Text(left).frame(width: 78, alignment: .leading)
+                Spacer(minLength: 0)
+                Text(lang.t(key)).foregroundStyle(Tokens.textSecondary).lineLimit(1).minimumScaleFactor(0.7).layoutPriority(1)
+                Spacer(minLength: 0)
+                Text(right).frame(width: 78, alignment: .trailing)
             }
             .font(Tokens.number(.footnote))
             .foregroundStyle(Tokens.text)

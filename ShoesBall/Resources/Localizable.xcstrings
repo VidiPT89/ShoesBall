@@ -10167,6 +10167,23 @@
         }
       }
     },
+    "lk.editor.numberKept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restored. He keeps number %d: his first one belongs to a team-mate now."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reposto. Fica com o número %d: o original pertence agora a um colega."
+          }
+        }
+      }
+    },
     "lk.editor.pattern": {
       "extractionState": "manual",
       "localizations": {

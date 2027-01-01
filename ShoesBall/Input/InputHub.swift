@@ -8,8 +8,9 @@ final class InputHub {
     /// True for one read after the pause control was used on a keyboard or controller.
     private var pauseRequested = false
     private var pauseWasDown = false
-    private var sprintWasDown = false
-    private var sprintLatched = false
+    /// One press to sprint, kept for each player on his own: first the local one, then the second.
+    private var sprintWasDown = [false, false]
+    private var sprintLatched = [false, false]
     private var remotePauseWasDown = false
     private let keyboard: KeyboardMonitor
 
@@ -22,8 +23,8 @@ final class InputHub {
     func reset() {
         touch = PadInput()
         keyboard.releaseAll()
-        sprintLatched = false
-        sprintWasDown = false
+        sprintLatched = [false, false]
+        sprintWasDown = [false, false]
     }
 
     func consumePause() -> Bool {
@@ -91,16 +92,17 @@ final class InputHub {
             pauseDown = pauseDown || gamepad.buttonMenu.isPressed
         }
 
+        let who = local ? 0 : 1
+        if settings.sprintToggle {
+            // Each new press flips the sprint; standing still lets go of it.
+            if pad.sprint, !sprintWasDown[who] { sprintLatched[who].toggle() }
+            sprintWasDown[who] = pad.sprint
+            if move.length < 0.05 { sprintLatched[who] = false }
+            pad.sprint = sprintLatched[who]
+        } else {
+            sprintLatched[who] = false
+        }
         if local {
-            if settings.sprintToggle {
-                // Each new press flips the sprint; standing still lets go of it.
-                if pad.sprint, !sprintWasDown { sprintLatched.toggle() }
-                sprintWasDown = pad.sprint
-                if move.length < 0.05 { sprintLatched = false }
-                pad.sprint = sprintLatched
-            } else {
-                sprintLatched = false
-            }
             if pauseDown, !pauseWasDown { pauseRequested = true }
             pauseWasDown = pauseDown
         } else {

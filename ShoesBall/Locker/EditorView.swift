@@ -24,6 +24,8 @@ private struct EditorScreen: View {
     @State private var picking: Picking?
     @State private var prompt: Prompt?
     @State private var justSaved = false
+    /// Set when a restored player kept the shirt he wears, because his first one now belongs to a team-mate.
+    @State private var keptNumber: Int?
 
     private enum Picking: String, Identifiable {
         case club, player
@@ -93,7 +95,7 @@ private struct EditorScreen: View {
             model.hasUnsavedEdits = clubDirty || playerDirty
         }
         .onChange(of: player) { _, _ in
-            if playerDirty { justSaved = false }
+            if playerDirty { justSaved = false; keptNumber = nil }
             model.hasUnsavedEdits = clubDirty || playerDirty
         }
         .onChange(of: justSaved) { _, _ in model.hasUnsavedEdits = clubDirty || playerDirty }
@@ -187,6 +189,12 @@ private struct EditorScreen: View {
                     .font(Tokens.body(.caption, weight: .semibold))
                     .foregroundStyle(Tokens.accent)
                     .accessibilityIdentifier("lk.editor.unsaved")
+            } else if let keptNumber {
+                Label(lang.t("lk.editor.numberKept", keptNumber), systemImage: "info.circle.fill")
+                    .font(Tokens.body(.caption, weight: .semibold))
+                    .foregroundStyle(Tokens.accent)
+                    .lineLimit(2)
+                    .accessibilityIdentifier("lk.editor.numberKept")
             } else if justSaved {
                 Label(lang.t("lk.editor.saved"), systemImage: "checkmark.circle.fill")
                     .font(Tokens.body(.caption, weight: .semibold))
@@ -262,7 +270,7 @@ private struct EditorScreen: View {
     }
 
     private func open(player id: Int) {
-        playerID = id
+        playerID = id; keptNumber = nil
         player = world.player(id).map(PlayerEdit.init)
     }
 
@@ -306,6 +314,7 @@ private struct EditorScreen: View {
             let taken = made.map { number in squad.contains { $0.id != playerID && $0.number == number } } ?? false
             let kept = taken ? PlayerOverride(number: worldPlayer?.number) : PlayerOverride()
             model.profile.update { $0.setOverride(kept, forPlayer: playerID) }
+            keptNumber = taken ? worldPlayer?.number : nil
         }
         model.refreshWorld()
         // This view still holds the world from before the refresh: read the restored values from the model.
