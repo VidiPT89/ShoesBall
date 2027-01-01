@@ -215,6 +215,45 @@ final class GameplayFeelTests: XCTestCase {
         XCTAssertLessThan(Double(slow) / Double(answered), 0.05, "\(slow) passes of \(answered) left the foot late")
     }
 
+    func testTheSwitchButtonGivesTheBestPlacedManAndASecondPressMovesOn() {
+        var checked = 0
+        for seed: UInt64 in [21, 22, 23] {
+            var m = humanMatch(seed: seed)
+            var ticks = 0
+            var phase = 0, first = -1, start = -1, pressedAt = 0
+            while m.state.phase != .finished, ticks < 60 * 60 * 10, checked < 40 {
+                var pad = PadInput()
+                let defending = m.state.phase == .play && (m.state.owner.map { m.state.players[$0].team == 1 } ?? false)
+                if defending, phase == 0, ticks - pressedAt > 240, let candidate = m.switchCandidate(0) {
+                    // The man offered is never further from the ball than twice the nearest free team-mate.
+                    let me = m.state.controlled[0]
+                    let free = m.state.players.indices.filter { m.state.players[$0].onPitch && m.state.players[$0].team == 0 && m.state.players[$0].slot != 0 && $0 != me }
+                    let nearest = free.map { m.state.players[$0].pos.distance(to: m.ballXY) }.min() ?? 0
+                    XCTAssertLessThan(m.state.players[candidate].pos.distance(to: m.ballXY), nearest * 2 + 6)
+                    start = me
+                    first = candidate
+                    pad.switchPlayer = true
+                    phase = 1
+                    pressedAt = ticks
+                } else if phase == 1 {
+                    XCTAssertEqual(m.state.controlled[0], first, "the button gave somebody other than the man it showed")
+                    phase = 2
+                } else if phase == 2, ticks - pressedAt == 12 {
+                    pad.switchPlayer = true
+                    phase = 3
+                } else if phase == 3 {
+                    if defending { XCTAssertNotEqual(m.state.controlled[0], start, "a second press handed back the player just left") }
+                    checked += 1
+                    phase = 0
+                }
+                if m.state.phase == .halfTime { m.resume() }
+                m.step(inputs: [pad])
+                ticks += 1
+            }
+        }
+        XCTAssertGreaterThan(checked, 10)
+    }
+
     func testPassesPlayedWithHelpMostlyReachATeamMateEvenFromCarelessHands() {
         // A careless player: runs straight at goal and only passes, straight ahead, when someone closes him down.
         var played = 0, completed = 0

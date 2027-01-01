@@ -13,6 +13,8 @@ struct SceneOverlay {
     var receiver: Int?
     /// The team-mate a pass played now would go to.
     var passTarget: Int?
+    /// The team-mate the switch button would select, shown while defending.
+    var nextPlayer: Int?
     /// Where the player on the ball is pointing: from his feet, in pitch metres.
     var heading: (from: Vec2, direction: Vec2)?
     /// A set-piece target: where the ball is, and the point in the goal being aimed at.
@@ -65,6 +67,7 @@ final class PitchScene: SKScene {
     private let receiverRing = SKSpriteNode(texture: Textures.ring)
     private var glows: [SKSpriteNode] = []
     private let passRing = SKSpriteNode(texture: Textures.ring)
+    private let nextPointer = SKSpriteNode(texture: Textures.triangle)
     private let headingArrow = SKSpriteNode(texture: Textures.triangle)
     private let ballRim = SKSpriteNode(texture: Textures.disc)
     private let ballGlow = SKSpriteNode(texture: Textures.glow)
@@ -139,6 +142,12 @@ final class PitchScene: SKScene {
         passRing.zPosition = -38
         passRing.isHidden = true
         world.addChild(passRing)
+        nextPointer.colorBlendFactor = 1
+        nextPointer.color = PlatformColor(hex: 0xF7F3EA)
+        nextPointer.alpha = 0.55
+        nextPointer.zPosition = 8999
+        nextPointer.isHidden = true
+        world.addChild(nextPointer)
         headingArrow.colorBlendFactor = 1
         headingArrow.color = PlatformColor(hex: 0xFCBB00)
         headingArrow.zPosition = -37
@@ -727,6 +736,14 @@ final class PitchScene: SKScene {
             passRing.size = CGSize(width: 1.35 * Projection.ppm * big * pulse, height: 1.35 * Projection.ppm * Projection.tilt * big * pulse)
         } else {
             passRing.isHidden = true
+        }
+        if let n = overlay.nextPlayer, frame.players.indices.contains(n), frame.players[n].onPitch {
+            let top = Projection.point(frame.players[n].pos, height: frame.players[n].height + 2.05 * Double(Projection.figureScale))
+            nextPointer.isHidden = false
+            nextPointer.size = CGSize(width: 11 * k * big, height: 9 * k * big)
+            nextPointer.position = CGPoint(x: top.x, y: top.y + 8 * k * big)
+        } else {
+            nextPointer.isHidden = true
         }
         if let heading = overlay.heading {
             let tip = Projection.point(heading.from + heading.direction * 1.9)

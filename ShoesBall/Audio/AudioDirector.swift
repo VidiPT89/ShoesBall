@@ -12,6 +12,7 @@ enum SoundEffect {
     case post
     case net
     case tackle
+    case gloves
     case whistleShort
     case whistleLong
     case whistleFullTime
@@ -71,6 +72,21 @@ private final class SynthCore {
     var crowdMid: Float = 0
     var crowdSlow: Float = 0
     var chantPhase: Float = 0
+    var chantClock: Float = 0
+    var nextChant: Float = 6
+
+    /// The home end clapping out a rhythm: three slow, three quick, with a drum under the first of each bar.
+    func startChant(level: Float) {
+        let beat: Float = 0.27
+        let hits: [Float] = [0, 2, 4, 5, 6, 8, 10, 12, 13, 14]
+        for (n, hit) in hits.enumerated() {
+            let at = hit * beat
+            add(Voice(kind: .noise, bus: 2, duration: 0.07, gain: min(0.3, level), attack: 0.002, cutoff: 0.55, delay: at, pan: n % 2 == 0 ? -0.5 : 0.5))
+            if hit == 0 || hit == 8 {
+                add(Voice(kind: .drop, bus: 2, duration: 0.2, frequency: 110, endFrequency: 48, gain: min(0.3, level), delay: at))
+            }
+        }
+    }
 
     // Music.
     var theme: MusicTheme = .none
@@ -217,6 +233,15 @@ private final class SynthCore {
             }
 
             // Crowd: noise shaped into a murmur, brighter and louder as the danger rises.
+            // Now and then, while the ground is full of noise, the crowd falls into a chant.
+            if crowdTarget > 0.05 {
+                chantClock += dt
+                if chantClock > nextChant {
+                    chantClock = 0
+                    nextChant = 9 + (random() + 1) * 5
+                    if crowdSwell < 0.2 { startChant(level: crowdLevel) }
+                }
+            }
             crowdLevel += (crowdTarget - crowdLevel) * 0.00004
             crowdSwell *= 1 - crowdSwellDecay * dt
             let level = crowdLevel + crowdSwell
@@ -324,12 +349,21 @@ final class AudioDirector {
             case .goalHome:
                 core.crowdSwell = 0.9
                 core.crowdSwellDecay = 0.35
+                // Thousands of voices going up together: a chord that swells under the roar.
+                for (i, note) in [Float(196), 247, 294, 392].enumerated() {
+                    core.add(Voice(kind: .pad, bus: 2, duration: 3.2, frequency: note, gain: 0.07, attack: 0.25, pan: Float(i) * 0.4 - 0.6))
+                }
+                core.chantClock = 0
             case .goalAway:
                 core.crowdSwell = 0.3
                 core.crowdSwellDecay = 0.9
             case .nearMiss:
                 core.crowdSwell = max(core.crowdSwell, 0.42)
                 core.crowdSwellDecay = 1.6
+                // The "ooh" of a ground that thought it was in: voices sliding down together.
+                for (i, note) in [Float(330), 262].enumerated() {
+                    core.add(Voice(kind: .tone, bus: 2, duration: 1.1, frequency: note, endFrequency: note * 0.72, gain: 0.07, attack: 0.08, pan: i == 0 ? -0.4 : 0.4))
+                }
             case .save:
                 core.crowdSwell = max(core.crowdSwell, 0.3)
                 core.crowdSwellDecay = 1.8
@@ -346,22 +380,31 @@ final class AudioDirector {
         }
     }
 
-    func play(_ effect: SoundEffect) {
+    /// `pan` places the sound across the speakers, -1 left to 1 right: where on the pitch it happened.
+    func play(_ effect: SoundEffect, pan: Double = 0) {
+        let where_ = Float(clamp(pan, -1, 1))
         locked { core in
             switch effect {
             case .kick(let power):
                 let p = Float(power)
-                core.add(Voice(kind: .drop, duration: 0.18, frequency: 170 + 90 * p, endFrequency: 62, gain: 0.25 + 0.45 * p))
+                // A pass is a light tap; a shot is a thump with the crack of the boot on top of it.
+                core.add(Voice(kind: .drop, duration: 0.12 + 0.1 * p, frequency: 190 + 70 * p, endFrequency: 70 - 14 * p, gain: 0.2 + 0.5 * p, pan: where_))
+                if p > 0.55 {
+                    core.add(Voice(kind: .noise, duration: 0.07, gain: 0.1 + 0.3 * (p - 0.55), attack: 0.001, cutoff: 0.7, pan: where_))
+                }
             case .bounce(let power):
-                core.add(Voice(kind: .drop, duration: 0.1, frequency: 150, endFrequency: 80, gain: 0.08 + 0.2 * Float(power)))
+                core.add(Voice(kind: .drop, duration: 0.1, frequency: 150, endFrequency: 80, gain: 0.08 + 0.2 * Float(power), pan: where_))
+            case .gloves:
+                core.add(Voice(kind: .drop, duration: 0.14, frequency: 210, endFrequency: 95, gain: 0.34, pan: where_))
+                core.add(Voice(kind: .noise, duration: 0.09, gain: 0.14, attack: 0.002, cutoff: 0.3, pan: where_))
             case .post:
                 core.add(Voice(kind: .bell, duration: 0.7, frequency: 620, gain: 0.4))
                 core.add(Voice(kind: .drop, duration: 0.12, frequency: 300, endFrequency: 120, gain: 0.4))
             case .net:
                 core.add(Voice(kind: .noise, duration: 0.45, gain: 0.5, attack: 0.02, cutoff: 0.35))
             case .tackle:
-                core.add(Voice(kind: .drop, duration: 0.12, frequency: 120, endFrequency: 50, gain: 0.3))
-                core.add(Voice(kind: .noise, duration: 0.12, gain: 0.16, attack: 0.002, cutoff: 0.5))
+                core.add(Voice(kind: .drop, duration: 0.12, frequency: 120, endFrequency: 50, gain: 0.3, pan: where_))
+                core.add(Voice(kind: .noise, duration: 0.12, gain: 0.16, attack: 0.002, cutoff: 0.5, pan: where_))
             case .whistleShort:
                 core.add(Voice(kind: .whistle, duration: 0.28, frequency: 2850, gain: 0.2, attack: 0.01))
             case .whistleLong:

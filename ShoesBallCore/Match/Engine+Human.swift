@@ -117,36 +117,39 @@ extension MatchEngine {
         }
     }
 
-    private mutating func manualSwitch(_ c: Int) {
-        guard !isLocked(c) else { return }
+    /// The team-mate the switch button would give this controller now: the one best placed to get at the
+    /// ball, nearest first and goal side of it for preference. The stick only settles close calls, because
+    /// it is nearly always being held towards the ball already. Pressed again within a moment, the button
+    /// moves on to the next man instead of handing back the one just left.
+    func switchCandidate(_ c: Int) -> Int? {
+        guard state.controlled.indices.contains(c), !isLocked(c) else { return nil }
         let team = setup.controllers[c].team
         let current = state.controlled[c]
         let others = Set(state.controlled.enumerated().filter { $0.offset != c }.map { $0.element })
-        let pool = onPitch(team).filter { state.players[$0].slot != 0 && $0 != current && !others.contains($0) }
-        guard !pool.isEmpty else { return }
+        var pool = onPitch(team).filter { state.players[$0].slot != 0 && $0 != current && !others.contains($0) }
+        if let left = state.switchedFrom, let at = state.switchedAtTick, state.tick - at < 75, pool.count > 1 {
+            pool.removeAll { $0 == left }
+        }
+        guard !pool.isEmpty else { return nil }
         let stick = state.inputs[c].move
         let focus = state.receiver.map { state.players[$0].pos } ?? ballXY
-        var chosen: Int?
-        if stick.length > 0.4, current >= 0 {
-            // With a direction: the team-mate on that side.
-            let from = state.players[current].pos
-            var bestScore = 1e9
-            for i in pool {
-                let to = state.players[i].pos - from
-                guard to.length > 1 else { continue }
-                let angle = abs(angleDelta(stick.angle, to.angle))
-                guard angle < 1.1 else { continue }
-                let score = angle * 22 + to.length * 0.6 + state.players[i].pos.distance(to: focus) * 0.25
-                if score < bestScore {
-                    bestScore = score
-                    chosen = i
-                }
-            }
+        let from = current >= 0 ? state.players[current].pos : focus
+        func cost(_ i: Int) -> Double {
+            let p = state.players[i]
+            var value = p.pos.distance(to: focus)
+            value += max(0, relX(p.pos, team: team) - relX(focus, team: team)) * 0.7
+            let to = p.pos - from
+            if stick.length > 0.4, to.length > 1 { value += abs(angleDelta(stick.angle, to.angle)) * 1.2 }
+            return value
         }
-        if chosen == nil {
-            chosen = pool.min { state.players[$0].pos.distance(to: focus) < state.players[$1].pos.distance(to: focus) }
-        }
-        if let i = chosen { setControl(c, to: i) }
+        return pool.min { cost($0) < cost($1) }
+    }
+
+    private mutating func manualSwitch(_ c: Int) {
+        guard let next = switchCandidate(c) else { return }
+        state.switchedFrom = state.controlled[c]
+        state.switchedAtTick = state.tick
+        setControl(c, to: next)
     }
 
     // MARK: - Inputs

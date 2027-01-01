@@ -33,6 +33,12 @@ final class PlayerNode: SKNode {
     private var forearms: [SKSpriteNode] = []
 
     private var side: CGFloat = 1
+    // What the joints were last frame: poses are eased into, never snapped to.
+    private var eased: [CGFloat] = Array(repeating: 0, count: 11)
+    private var easedReady = false
+    private var lastTime = 0.0
+    private var lastFacing = 0.0
+    private var turn: CGFloat = 0
     private var buildScale: CGFloat = 1
     private var heightScale: CGFloat = 1
     private(set) var style: Style
@@ -214,18 +220,40 @@ final class PlayerNode: SKNode {
         switch p.action {
         case .none:
             if p.speed < 0.3 {
-                // Standing: a slow breath so nobody looks frozen.
-                bob = CGFloat(sin(time * 2.2 + p.pos.x)) * 0.008
+                // Standing: a slow breath and a shift of weight so nobody looks frozen.
+                let breath = CGFloat(sin(time * 2.2 + p.pos.x))
+                bob = breath * 0.01
+                arm = [0.12 + breath * 0.04, -0.12 - breath * 0.04]
+                elbow = [0.35, 0.35]
+                lean += CGFloat(sin(time * 0.9 + p.pos.y)) * 0.02
+            }
+            if style.keeper, p.speed < 3 {
+                // A keeper waits on his toes: knees bent, hands out in front of him.
+                let ready = 1 - run
+                thigh = [thigh[0] - 0.35 * ready, thigh[1] + 0.3 * ready]
+                knee = [knee[0] - 0.55 * ready, knee[1] - 0.5 * ready]
+                arm = [0.9 * ready + arm[0] * (1 - ready), 0.7 * ready + arm[1] * (1 - ready)]
+                elbow = [0.8, 0.8]
+                drop = 0.06 * ready
+                bob += abs(CGFloat(sin(time * 5 + p.pos.y))) * 0.012 * ready
+            } else if p.speed > 6.2 {
+                // Flat out: the body goes forward and the arms pump.
+                lean *= 1.35
+                elbow = [1.25, 1.25]
+                arm = [swing * 1.1, -swing * 1.1]
             }
         case .kick:
             let back = min(1, prog / 0.45)
             let through = clamp((prog - 0.45) / 0.3, 0, 1)
-            thigh[1] = -0.95 * back + 2.1 * through
-            knee[1] = -1.2 * back * (1 - through)
-            thigh[0] = 0.15
-            knee[0] = -0.1
-            arm = [0.7, -0.8]
-            lean = side * (0.12 - 0.3 * through) * profile
+            thigh[1] = -1.05 * back + 2.25 * through
+            knee[1] = -1.45 * back * (1 - through)
+            // The standing leg gives a little as the weight goes through the ball.
+            thigh[0] = 0.18 + 0.12 * through
+            knee[0] = -0.12 - 0.25 * back * (1 - through)
+            arm = [0.9 - 0.5 * through, -1.0 + 0.4 * through]
+            elbow = [0.5, 0.7]
+            lean = side * (0.16 * back - 0.34 * through) * profile
+            drop = 0.03 * back * (1 - through)
         case .tackle:
             thigh[1] = 1.15
             knee[1] = 0
@@ -291,14 +319,54 @@ final class PlayerNode: SKNode {
             knee = [-0.2, -0.3]
         case .celebrate:
             let wave = CGFloat(sin(time * 9 + p.pos.x))
-            arm = [2.7 + wave * 0.25, 2.8 - wave * 0.25]
-            elbow = [0.2, 0.2]
-            bob += max(0, wave) * 0.12
+            // Not everyone celebrates alike: arms aloft, a pumped fist, or both arms out wide on the run.
+            switch abs(Int(p.pos.x * 7 + p.pos.y * 3)) % 3 {
+            case 0:
+                arm = [2.7 + wave * 0.25, 2.8 - wave * 0.25]
+                elbow = [0.2, 0.2]
+                bob += max(0, wave) * 0.14
+            case 1:
+                arm = [0.3, 2.5 + wave * 0.5]
+                elbow = [0.4, 1.1 - wave * 0.4]
+                bob += max(0, wave) * 0.09
+            default:
+                arm = [1.6 + wave * 0.12, 1.5 - wave * 0.12]
+                elbow = [0.05, 0.05]
+                bob += abs(wave) * 0.05
+            }
         case .throwIn:
             arm = [3.0 - 1.4 * prog, 3.0 - 1.4 * prog]
             elbow = [-0.5 * (1 - prog), -0.5 * (1 - prog)]
             lean = side * 0.2 * (1 - 2 * prog)
         }
+
+        // Ease every joint towards where this frame wants it. A new action still reads at once, because the
+        // easing is quick; what it removes is the snap between one pose and the next.
+        let dt = lastTime == 0 ? 1.0 / 60 : clamp(time - lastTime, 0, 0.1)
+        lastTime = time
+        let turned = CGFloat(angleDelta(lastFacing, p.facing)) / CGFloat(max(dt, 1.0 / 240))
+        lastFacing = p.facing
+        // Running through a turn he leans into it.
+        let wantedTurn = max(-1, min(1, turned / 6)) * run
+        turn += (wantedTurn - turn) * CGFloat(1 - exp(-dt * 8))
+        lean += -turn * 0.16 * (1 - profile * 0.5)
+        var wanted: [CGFloat] = thigh + knee + arm + elbow + [lean, drop, bob]
+        let sudden = p.action == .dive || p.action == .slide || p.action == .tackle || p.action == .kick
+        let ease = CGFloat(1 - exp(-dt * (sudden ? 34 : 20)))
+        if !easedReady || dt > 0.09 {
+            eased = wanted
+            easedReady = true
+        } else {
+            for index in wanted.indices { eased[index] += (wanted[index] - eased[index]) * ease }
+        }
+        wanted = eased
+        thigh = [wanted[0], wanted[1]]
+        knee = [wanted[2], wanted[3]]
+        arm = [wanted[4], wanted[5]]
+        elbow = [wanted[6], wanted[7]]
+        lean = wanted[8]
+        drop = wanted[9]
+        bob = wanted[10]
 
         let frontal = 1 - profile
         position = Projection.point(p.pos)

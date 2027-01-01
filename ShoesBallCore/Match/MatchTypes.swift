@@ -620,6 +620,10 @@ struct MatchState: Codable, Hashable {
     /// Seconds since a pass left a boot, until the next touch of any kind. Nil when the last touch was not
     /// a pass, and in matches saved before this was kept.
     var passAge: Double?
+    /// The player a controller last switched away from with the button, and when: so that a second press
+    /// moves on down the list. Optional, as matches saved earlier do not carry them.
+    var switchedFrom: Int?
+    var switchedAtTick: Int?
     var restartImmunity = 0.0
     var lastRestartKind: RestartKind?
     var firstTouchAfterRestart = false

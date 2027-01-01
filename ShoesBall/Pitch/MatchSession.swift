@@ -405,6 +405,10 @@ final class MatchSession {
         if let team = humanTeam, s.owner == nil, let r = s.receiver, s.players[r].team == team, s.phase == .play {
             overlay.receiver = r
         }
+        // Without the ball, a faint marker shows who the switch button would give.
+        if s.phase == .play, let team = humanTeam, let o = s.owner, s.players[o].team != team {
+            overlay.nextPlayer = engine.switchCandidate(0)
+        }
         // The player on the ball sees where he is pointing and who a pass would find.
         if s.phase == .play, let me = s.controlled.first, me >= 0, s.owner == me, s.players[me].action != .down {
             overlay.passTarget = engine.passPreview(controller: 0, stick: lastInput.move)
@@ -558,14 +562,14 @@ final class MatchSession {
                 started = true
                 audio?.crowd(.kickOff)
             case .kick(let player, let kind, let speed):
-                audio?.play(.kick(power: clamp(speed / 30, 0.15, 1)))
+                audio?.play(.kick(power: clamp(speed / 30, 0.15, 1)), pan: s.ball.pos.x / Pitch.halfLength * 0.7)
                 let boot = BootCatalog.model(s.players[player].boot)
                 trail = boot.trail
                 if engine.isHuman(player) { haptics?.play(.kick(power: clamp(speed / 30, 0.2, 1))) }
                 if speed > 17, kind != .header { scene.kickUpTurf(at: s.ball.pos.xy, strength: (speed - 12) / 20) }
                 if speed > 23, kind == .shot || kind == .freeKick || kind == .penalty { scene.punchCamera(clamp((speed - 20) / 120, 0.03, 0.09)) }
             case .bounce(let speed):
-                if speed > 2 { audio?.play(.bounce(power: clamp(speed / 14, 0.1, 1))) }
+                if speed > 2 { audio?.play(.bounce(power: clamp(speed / 14, 0.1, 1)), pan: s.ball.pos.x / Pitch.halfLength * 0.7) }
                 if speed > 5 { scene.kickUpTurf(at: s.ball.pos.xy, strength: speed / 22) }
             case .post(let speed):
                 audio?.play(.post)
@@ -598,10 +602,11 @@ final class MatchSession {
                 break
             case .save(let keeper, _, _):
                 audio?.crowd(.save)
+                audio?.play(.gloves, pan: s.ball.pos.x / Pitch.halfLength * 0.7)
                 if engine.isHuman(keeper) { haptics?.play(.collision) }
                 scene.sparkle(at: s.ball.pos.xy, height: s.ball.pos.z)
             case .tackle(let player, let won, _):
-                audio?.play(.tackle)
+                audio?.play(.tackle, pan: s.players[player].pos.x / Pitch.halfLength * 0.7)
                 if engine.isHuman(player), won { haptics?.play(.light) }
                 scene.kickUpTurf(at: s.players[player].pos, strength: s.players[player].action == .slide ? 1 : 0.45)
             case .collision(let a, let b, let force):
