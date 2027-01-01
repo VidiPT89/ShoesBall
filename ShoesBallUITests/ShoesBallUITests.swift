@@ -76,6 +76,21 @@ final class ShoesBallUITests: XCTestCase {
         app.buttons["match.quit"].tap()
     }
 
+    func testReplayFromThePauseMenuComesBackToIt() {
+        let app = launch(["-skipSplash", "-language", "en", "-screen", "match"])
+        let pause = app.buttons["match.pause"]
+        XCTAssertTrue(pause.waitForExistence(timeout: 15))
+        // A few seconds of play, so that there is something on record to show again.
+        sleep(5)
+        pause.tap()
+        let replay = app.buttons["match.pause.replay"]
+        XCTAssertTrue(replay.waitForExistence(timeout: 5))
+        replay.tap()
+        let resume = app.buttons["match.resume"]
+        XCTAssertTrue(resume.waitForNonExistence(timeout: 5))
+        XCTAssertTrue(resume.waitForExistence(timeout: 30))
+    }
+
     func testTrainingCentreStartsADrillThatCanBeLeft() {
         let app = launch(["-skipSplash", "-language", "en", "-screen", "training"])
         let drill = app.buttons["training.drill.shooting"]

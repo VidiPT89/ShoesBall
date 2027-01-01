@@ -86,6 +86,11 @@ struct MatchView: View {
             model.audio.setMusic(.none)
             model.keyboard.capturing = true
             session.audio?.setCrowd(active: true, intensity: 0.2)
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-startPaused") {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 6) { session.isPaused = true }
+            }
+            #endif
             if let playerSlot { session.coachObjectives = model.playerSession(slot: playerSlot)?.career.pending?.objectives ?? [] }
         }
         .onDisappear {
@@ -215,40 +220,72 @@ struct MatchView: View {
 
     // MARK: - Pause
 
+    private func pauseSide(_ team: Int) -> some View {
+        Text(session.teamName(team))
+            .font(Tokens.body(.subheadline, weight: .semibold))
+            .foregroundStyle(Tokens.textSecondary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(maxWidth: .infinity, alignment: team == 0 ? .trailing : .leading)
+    }
+
+    private func pauseAction(_ key: String, icon: String, action: @escaping () -> Void) -> some View {
+        Button {
+            model.audio.play(.uiTap)
+            action()
+        } label: {
+            Label(lang.t(key), systemImage: icon)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity)
+        }
+        .buttonStyle(SecondaryButtonStyle(compact: true))
+    }
+
     private var pausePanel: some View {
         ZStack {
             Tokens.scrim.ignoresSafeArea()
             Card(padding: Tokens.Space.xl) {
                 VStack(spacing: Tokens.Space.m) {
                     Text(lang.t("match.paused"))
-                        .font(Tokens.title(.title))
-                        .foregroundStyle(Tokens.text)
-                    Text(verbatim: "\(session.teamName(0))  \(session.homeGoals) – \(session.awayGoals)  \(session.teamName(1))")
-                        .font(Tokens.number(.subheadline))
-                        .foregroundStyle(Tokens.textSecondary)
-                    Button(lang.t("match.resume")) {
+                        .font(Tokens.display(26))
+                        .foregroundStyle(Tokens.brandGradient)
+                    HStack(spacing: Tokens.Space.m) {
+                        pauseSide(0)
+                        Text(verbatim: "\(session.homeGoals) – \(session.awayGoals)")
+                            .font(Tokens.number(.title2, weight: .black))
+                            .foregroundStyle(Tokens.text)
+                            .fixedSize()
+                        pauseSide(1)
+                    }
+                    .accessibilityElement(children: .combine)
+                    Button {
                         model.audio.play(.uiConfirm)
                         session.isPaused = false
+                    } label: {
+                        Label(lang.t("match.resume"), systemImage: "play.fill").frame(maxWidth: .infinity)
                     }
                     .buttonStyle(PrimaryButtonStyle())
                     .keyboardShortcut(.defaultAction)
                     .accessibilityIdentifier("match.resume")
-                    if session.humanTeam != nil {
-                        Button(lang.t("match.team")) { showTeam = true }
-                            .buttonStyle(SecondaryButtonStyle())
-                    }
-                    Button(lang.t("match.controls")) { showControls = true }
-                        .buttonStyle(SecondaryButtonStyle())
-                    if canAbandon {
-                        Button(lang.t("match.quit")) { confirmQuit = true }
-                            .buttonStyle(SecondaryButtonStyle())
-                            .accessibilityIdentifier("match.quit")
-                    } else {
-                        Button(lang.t("match.simulate")) { session.simulateToEnd() }
-                            .buttonStyle(SecondaryButtonStyle())
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: Tokens.Space.s), GridItem(.flexible())], spacing: Tokens.Space.s) {
+                        if session.humanTeam != nil {
+                            pauseAction("match.team", icon: "person.3.fill") { showTeam = true }
+                        }
+                        if session.canWatchReplay {
+                            pauseAction("match.pause.replay", icon: "backward.end.fill") { session.watchReplay() }
+                                .accessibilityIdentifier("match.pause.replay")
+                        }
+                        pauseAction("match.controls", icon: "gamecontroller.fill") { showControls = true }
+                        if canAbandon {
+                            pauseAction("match.quit", icon: "rectangle.portrait.and.arrow.right") { confirmQuit = true }
+                                .accessibilityIdentifier("match.quit")
+                        } else {
+                            pauseAction("match.simulate", icon: "forward.end.fill") { session.simulateToEnd() }
+                        }
                     }
                 }
-                .frame(width: 320)
+                .frame(width: 400)
             }
         }
         .confirmationDialog(lang.t("match.quit.confirm"), isPresented: $confirmQuit, titleVisibility: .visible) {

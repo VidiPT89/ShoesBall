@@ -632,6 +632,20 @@ final class MatchSession {
 
     // MARK: - Replays
 
+    /// True while the replay on screen was asked for from the pause menu: it ends back in that menu.
+    @ObservationIgnored private var replayOnDemand = false
+
+    /// Whether there is enough play on record to show again.
+    var canWatchReplay: Bool { practice == nil && result == nil && history.count > 60 }
+
+    /// Shows the last seconds of play again in slow motion, then returns to the pause menu.
+    func watchReplay() {
+        guard canWatchReplay, !isReplaying else { return }
+        replayOnDemand = true
+        isPaused = false
+        beginReplay()
+    }
+
     private func beginReplay() {
         guard history.count > 60 else { return }
         // The last seven seconds or so, recorded at thirty frames a second.
@@ -646,6 +660,10 @@ final class MatchSession {
         isReplaying = false
         replay.removeAll()
         snapCamera = true
+        if replayOnDemand {
+            replayOnDemand = false
+            isPaused = true
+        }
     }
 
     private func replayFrame(_ dt: Double) -> (RenderFrame, SceneOverlay)? {
@@ -654,7 +672,7 @@ final class MatchSession {
         guard isReplaying, replay.count > 1 else { return (current, makeOverlay()) }
         // Slow motion for the last second and a half before the ball goes in.
         let remaining = Double(replay.count) - replayCursor
-        let rate = remaining < 75 && remaining > 20 ? 0.4 : 0.8
+        let rate = replayOnDemand ? 0.5 : (remaining < 75 && remaining > 20 ? 0.4 : 0.8)
         replayCursor += dt * 30 * rate
         if replayCursor >= Double(replay.count - 1) {
             skipReplay()

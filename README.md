@@ -35,7 +35,7 @@
 - ✅ Broadcast, tactical and dynamic cameras, a camera that follows your footballer in Player Career, replays with the offside line, and celebrations you steer yourself
 - ✅ Afternoon, sunset and night matches, rain, fog and snow that change how the ball runs
 - ✅ Touch controls you can resize and move, left-handed and two-button modes, game controllers, a keyboard you can remap, and two players on one device
-- ✅ Written commentary, live ratings in Player Career and full-time statistics with a shot map and a heat map
+- ✅ Written commentary, live ratings in Player Career and full-time statistics with a shot map and a heat map, and a slow-motion replay of the last seconds from the pause menu
 - ✅ Three save slots per career, autosave, saves you can export and import, and matches that resume where they stopped
 - ✅ A short opening presentation, then straight into the home screen
 - ✅ Language in Settings: Português (PT-PT) and English, independent of the system language
