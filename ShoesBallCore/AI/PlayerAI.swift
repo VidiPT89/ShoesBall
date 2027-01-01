@@ -128,7 +128,8 @@ extension MatchEngine {
         let tackling = Double(p.attributes.tackling) / 99
         // The moment to go in is when the ball is off his foot and within reach.
         if reach < 1.45 {
-            let open = unlerp(0.6, 1.4, gap)
+            // How far the ball is off his foot is judged against how close that carrier keeps it.
+            let open = isHuman(c) ? unlerp(0.45, 1.05, gap) : unlerp(0.6, 1.4, gap)
             var urge = open * 0.75 + tackling * 0.12 + (reach < 0.9 ? 0.2 : 0)
             if dawdling { urge += lerp(0.12, 0.5, clamp(aggression - 0.5, 0, 1)) }
             urge *= aggression

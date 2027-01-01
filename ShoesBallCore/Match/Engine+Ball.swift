@@ -104,8 +104,11 @@ extension MatchEngine {
             let d = p.pos.distance(to: ballXY)
             let z = state.ball.pos.z
             let header = z > 1.25
-            let inRange = header ? (d < 0.75 && z < 2.5) : (d < 1.05 && z < 1.25)
-            if inRange, p.touchCooldown <= 0, let intent = p.intent {
+            // The user's man on the ball plays it from wherever his last touch left it: a button is answered at
+            // once, without catching the ball up first or waiting out the pause after a dribbling touch.
+            let mine = state.owner == i && isHuman(i)
+            let inRange = header ? (d < 0.75 && z < 2.5) : (d < (mine ? 1.7 : 1.05) && z < 1.25)
+            if inRange, p.touchCooldown <= 0 || mine, let intent = p.intent {
                 if header {
                     begin(.jump, for: i, duration: 0.42)
                     state.players[i].intent = intent
@@ -226,7 +229,10 @@ extension MatchEngine {
         let along = max(p.vel.dot(dir), 0)
         let pace = max(along, wanted * 0.4)
         let fraction = clamp(pace / 9.2, 0, 1)
-        var lead = lerp(0.4, 2.2, fraction * fraction) * (1.3 - 0.6 * dribbling)
+        // In the user's hands the ball is kept close, so that a pass or a shot asked for at any moment can be
+        // played at once; left to themselves players knock it further ahead at speed.
+        var lead = isHuman(i) ? lerp(0.35, 1.3, fraction * fraction) * (1.2 - 0.45 * dribbling)
+                              : lerp(0.4, 2.2, fraction * fraction) * (1.3 - 0.6 * dribbling)
         let turning = p.vel.length > 1 ? max(0, 1 - p.vel.normalized.dot(dir)) : 0
         lead *= 1 - 0.45 * min(1, turning)
         if p.action == .skill { lead *= 0.6 }
@@ -302,7 +308,9 @@ extension MatchEngine {
         }
         if dir == .zero { dir = Vec2(direction(p.team), 0) }
         let loose = relative.normalized.rotated(by: state.random.double(-0.9, 0.9)) * (relSpeed * error * 0.4)
-        let base = dir * (p.vel.length * 0.9 + 1.4)
+        // Sized by how fast he is already going that way: turned across his run, the touch is a cushion that
+        // drops the ball at his feet, not a push that sends it off without him.
+        let base = isHuman(i) ? dir * (max(p.vel.dot(dir), 0) * 0.9 + 1.3) : dir * (p.vel.length * 0.9 + 1.4)
         state.ball.vel = Vec3(base + loose, ball.pos.z > 0.6 ? -1 : 0)
         if ball.pos.z <= 0.6 { state.ball.pos.z = Pitch.ballRadius }
         state.ball.spin = 0
@@ -331,7 +339,8 @@ extension MatchEngine {
         switch intent.kind {
         case .header: reachable = d < 1.0 && state.ball.pos.z < 2.7
         case .throwIn: reachable = d < 1.4 && state.ball.pos.z < 2.4
-        default: reachable = d < 1.4 && state.ball.pos.z < 1.4
+        // A swing that began with the ball at his feet is finished even if the ball has rolled on a little.
+        default: reachable = d < (isHuman(i) && (state.owner == i || state.lastTouch == i) ? 2.0 : 1.4) && state.ball.pos.z < 1.4
         }
         guard reachable else { return }
 

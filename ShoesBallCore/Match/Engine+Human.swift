@@ -55,9 +55,17 @@ extension MatchEngine {
     /// Outfield player of `team` best placed to get to the ball.
     private func bestDefender(team: Int, excluding: Set<Int>) -> Int? {
         let focus = state.receiver.map { state.players[$0].pos } ?? ballXY
+        let defending = state.possessionTeam != team
+        // Nearest to the ball, but a man already behind it is worth less than one who can still get in its way.
+        func cost(_ i: Int) -> Double {
+            let p = state.players[i]
+            var c = p.pos.distance(to: focus)
+            if defending { c += max(0, relX(p.pos, team: team) - relX(focus, team: team)) * 0.7 }
+            return c
+        }
         return onPitch(team)
             .filter { state.players[$0].slot != 0 && !excluding.contains($0) }
-            .min { state.players[$0].pos.distance(to: focus) < state.players[$1].pos.distance(to: focus) }
+            .min { cost($0) < cost($1) }
     }
 
     /// The team-mate who now has the ball becomes the controlled player.
@@ -182,9 +190,13 @@ extension MatchEngine {
                         dir = toBall
                         effort = 0.6
                     }
+                } else if distance > 1.3 {
+                    // It has got away from him: nothing else matters until he is back on it.
+                    dir = toBall
+                    effort = 1
                 } else if dir.dot(toBall) < 0.94 {
                     dir = (dir * 0.4 + toBall * 0.6).normalized
-                    effort = max(effort, 0.62)
+                    effort = max(effort, 0.8)
                 }
             } else if !hasBall, expecting, dir == .zero || (state.receiver == i && config.passAssist != .manual) {
                 // The pass is his: he goes to meet it. Control has only just jumped to him, and the stick is still

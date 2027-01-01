@@ -17,6 +17,8 @@ extension MatchEngine {
     func acceleration(_ i: Int) -> Double {
         let p = state.players[i]
         var a = lerp(4, 7, Double(p.attributes.acceleration) / 99) * (1 + p.effects.acceleration)
+        // The player in the user's hands answers the stick at once: it is the stick that is felt, not the boots.
+        if isHuman(i) { a *= 1.6 }
         a *= min(1, weather.footing * (1 + p.effects.grip))
         if p.energy < 0.3 { a *= lerp(0.85, 1, p.energy / 0.3) }
         return a
@@ -158,8 +160,8 @@ extension MatchEngine {
             let dv = desired - p.vel
             // Braking is quicker than building speed, and the ball at your feet slows every change.
             var step = limit * dt
-            if dv.dot(p.vel) < 0 { step *= 1.9 }
-            if state.owner == i { step *= 0.86 }
+            if dv.dot(p.vel) < 0 { step *= isHuman(i) ? 2.5 : 1.9 }
+            if state.owner == i { step *= isHuman(i) ? 0.92 : 0.86 }
             p.vel += dv.clamped(maxLength: step)
 
             let before = p.pos

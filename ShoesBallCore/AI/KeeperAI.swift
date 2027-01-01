@@ -134,7 +134,7 @@ extension MatchEngine {
                     effort = 0.95
                     // The ball has run away from him: go down at his feet.
                     let gap = attacker.pos.distance(to: ball)
-                    if p.pos.distance(to: ball) < 2.2, gap > 0.7, state.players[k].reactionTimer <= 0 {
+                    if p.pos.distance(to: ball) < 2.2, gap > 0.5, state.players[k].reactionTimer <= 0 {
                         let towards = (ball - p.pos)
                         begin(.dive, for: k, duration: 0.5, direction: Vec2(clamp(towards.y, -1, 1) * 4.5, 0.15))
                         state.players[k].vel = towards.normalized * 4
