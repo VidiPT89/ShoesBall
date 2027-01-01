@@ -82,6 +82,8 @@ struct RootView: View {
         switch screen {
         case "tutorial":
             model.startTutorial()
+        case "freePlay":
+            model.startFreePlay()
         case let name where name.hasPrefix("drill."):
             if let drill = Challenges.drill(String(name.dropFirst(6))) { model.startDrill(drill) }
         case "match", "watch", "fullTime":

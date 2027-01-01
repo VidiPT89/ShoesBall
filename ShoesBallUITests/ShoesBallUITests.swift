@@ -103,6 +103,37 @@ final class ShoesBallUITests: XCTestCase {
         XCTAssertTrue(drill.waitForExistence(timeout: 5))
     }
 
+    func testFreeTrainingHasNoEndAndCanBeLeft() {
+        let app = launch(["-skipSplash", "-language", "en", "-screen", "training"])
+        let free = app.buttons["training.freePlay"]
+        XCTAssertTrue(free.waitForExistence(timeout: 8))
+        free.tap()
+        let pause = app.buttons["practice.pause"]
+        XCTAssertTrue(pause.waitForExistence(timeout: 8))
+        // Left alone it carries on: there is no clock to run out.
+        sleep(6)
+        XCTAssertTrue(pause.exists)
+        pause.tap()
+        app.buttons["practice.leave"].tap()
+        XCTAssertTrue(free.waitForExistence(timeout: 5))
+    }
+
+    func testDraggingAStarterOntoAnotherSwapsThem() {
+        let app = launch(["-skipSplash", "-language", "en", "-managerDemo", "-managerTab", "tactics"])
+        let first = app.buttons["mgr.tactics.slot.9"]
+        let second = app.buttons["mgr.tactics.slot.10"]
+        XCTAssertTrue(first.waitForExistence(timeout: 15))
+        let before = (first.label.components(separatedBy: ", ").last ?? "", second.label.components(separatedBy: ", ").last ?? "")
+        XCTAssertNotEqual(before.0, before.1)
+        // By coordinates: both strikers are on screen, and nothing should scroll on the way.
+        first.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
+            .press(forDuration: 0.2, thenDragTo: second.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4)))
+        let swapped = NSPredicate { _, _ in
+            (first.label.components(separatedBy: ", ").last ?? "") == before.1 && (second.label.components(separatedBy: ", ").last ?? "") == before.0
+        }
+        wait(for: [expectation(for: swapped, evaluatedWith: nil)], timeout: 5)
+    }
+
     func testMatchOfTheDayOffersTodaysScenario() {
         let app = launch(["-skipSplash", "-language", "en", "-screen", "daily"])
         XCTAssertTrue(app.buttons["daily.play"].waitForExistence(timeout: 8))

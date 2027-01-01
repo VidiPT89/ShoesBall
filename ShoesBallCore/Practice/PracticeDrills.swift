@@ -280,6 +280,41 @@ extension PracticeEngine {
         }
     }
 
+    // MARK: - Free play
+
+    /// The user with the ball some way out, a team-mate to play off and a keeper to beat. Nothing is asked of him.
+    mutating func setUpFreePlay() {
+        let goal = Vec2(goalLine, 0)
+        let spot = Vec2(goalLine - rng.double(24, 34), rng.double(-14, 14))
+        scene.spot = spot
+        clearPitch(ball: spot)
+        place(cast.user, at: spot - (goal - spot).normalized * 0.4, facing: goal, slot: 9)
+        giveBall(to: cast.user)
+        place(cast.mates[0], at: Vec2(goalLine - 18, spot.y > 0 ? -11 : 11), facing: goal, slot: 10)
+        place(cast.awayKeeper, at: match.keeperHome(team: 1, ball: spot), facing: spot, slot: 0)
+        targets = []
+        timeLeft = 0
+    }
+
+    /// Goals are counted; a ball out of play or in the keeper's hands simply comes back for another go.
+    mutating func observeFreePlay(_ events: [MatchEvent]) {
+        for e in events {
+            if case .goal(let team, _, _, _, _) = e {
+                if team == 0 {
+                    resolve(1, at: Vec2(goalLine, match.state.ball.pos.y), .goal)
+                } else {
+                    fail(.goalConceded)
+                }
+                return
+            }
+        }
+        if match.state.owner == cast.awayKeeper {
+            fail(.saved)
+        } else if match.state.phase != .play {
+            fail(.offTarget)
+        }
+    }
+
     // MARK: - Free kicks
 
     /// Distance to the middle of the goal and offset from the middle of the pitch.

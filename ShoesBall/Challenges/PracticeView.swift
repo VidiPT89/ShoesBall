@@ -84,7 +84,11 @@ struct PracticeView: View {
     }
 
     private var title: String {
-        practice.kind == .tutorial ? lang.t("practice.tutorial") : lang.t("ch.drill." + drillID)
+        switch practice.kind {
+        case .tutorial: return lang.t("practice.tutorial")
+        case .freePlay: return lang.t("practice.free")
+        default: return lang.t("ch.drill." + drillID)
+        }
     }
 
     /// The catalogue calls the goalkeeper drill by another name than the engine does.
@@ -218,7 +222,7 @@ struct PracticeView: View {
                 VStack(spacing: Tokens.Space.m) {
                     Text(title).font(Tokens.title(.title2)).foregroundStyle(Tokens.text)
                     if practice.kind != .tutorial {
-                        Text(lang.t("ch.drill.\(drillID).body"))
+                        Text(lang.t(practice.kind == .freePlay ? "practice.free.body" : "ch.drill.\(drillID).body"))
                             .font(Tokens.body(.subheadline))
                             .foregroundStyle(Tokens.textSecondary)
                             .multilineTextAlignment(.center)

@@ -44,14 +44,19 @@ final class ProfileStore {
     /// Changes the profile, saves it and queues an announcement for whatever the change earned.
     @discardableResult
     func update(_ change: (inout Profile) -> ProfileUpdate) -> ProfileUpdate {
-        let result = change(&profile)
+        // On a copy, so that a change may read the profile it is changing without overlapping the write.
+        var draft = profile
+        let result = change(&draft)
+        profile = draft
         save()
         announce(result)
         return result
     }
 
     func mutate(_ change: (inout Profile) -> Void) {
-        change(&profile)
+        var draft = profile
+        change(&draft)
+        profile = draft
         save()
     }
 

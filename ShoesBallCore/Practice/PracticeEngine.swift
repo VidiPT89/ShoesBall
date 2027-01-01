@@ -54,7 +54,7 @@ struct PracticeEngine {
         case .passing, .shooting, .goalkeeping: attempts = 10
         case .freeKicks, .crossing, .defending: attempts = 8
         case .tutorial: attempts = PracticeTutorialStep.allCases.count
-        case .slalom: attempts = 0
+        case .slalom, .freePlay: attempts = 0
         }
         begin(1)
     }
@@ -80,6 +80,8 @@ struct PracticeEngine {
         case .defending: return PracticeScoreGuide(bronze: 240, silver: 400, gold: 560, max: 800)
         case .goalkeeping: return PracticeScoreGuide(bronze: 300, silver: 480, gold: 660, max: 1000)
         case .tutorial: return PracticeScoreGuide(bronze: 400, silver: 600, gold: 700, max: 700)
+        // Never reached: free play has no end. The marks only keep the guide well formed.
+        case .freePlay: return PracticeScoreGuide(bronze: 1, silver: 2, gold: 3, max: Int.max)
         }
     }
 
@@ -135,7 +137,7 @@ struct PracticeEngine {
         case .crossing: directCrossing()
         case .goalkeeping: directGoalkeeping()
         case .tutorial: directTutorial()
-        case .slalom, .shooting, .freeKicks, .defending: break
+        case .slalom, .shooting, .freeKicks, .defending, .freePlay: break
         }
     }
 
@@ -148,6 +150,7 @@ struct PracticeEngine {
         case .defending: observeDefending(events)
         case .goalkeeping: observeGoalkeeping(events)
         case .tutorial: observeTutorial(events, input)
+        case .freePlay: observeFreePlay(events)
         }
     }
 
@@ -161,6 +164,7 @@ struct PracticeEngine {
         case .defending: setUpDefending()
         case .goalkeeping: setUpGoalkeeping()
         case .tutorial: setUpTutorial()
+        case .freePlay: setUpFreePlay()
         }
     }
 
@@ -176,7 +180,7 @@ struct PracticeEngine {
     }
 
     private mutating func advance() {
-        if attempt >= attempts {
+        if kind != .freePlay, attempt >= attempts {
             finish()
         } else {
             begin(attempt + 1)

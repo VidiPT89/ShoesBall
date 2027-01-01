@@ -12,6 +12,7 @@ struct TrainingCentreView: View {
         ScreenScaffold(title: lang.t("menu.training")) {
             VStack(alignment: .leading, spacing: Tokens.Space.l) {
                 tutorialCard(profile)
+                freePlayCard
                 SectionHeader(text: lang.t("training.drills"))
                 LazyVGrid(columns: columns, spacing: Tokens.Space.m) {
                     ForEach(Challenges.drills) { drill in
@@ -48,6 +49,32 @@ struct TrainingCentreView: View {
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .accessibilityIdentifier("training.tutorial")
+            }
+        }
+    }
+
+    private var freePlayCard: some View {
+        Card {
+            HStack(spacing: Tokens.Space.m) {
+                Image(systemName: "figure.soccer")
+                    .font(.system(size: 34))
+                    .foregroundStyle(Tokens.brandGradient)
+                    .frame(width: 52)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(lang.t("practice.free")).font(Tokens.title(.headline)).foregroundStyle(Tokens.text)
+                    Text(lang.t("practice.free.body"))
+                        .font(Tokens.body(.subheadline))
+                        .foregroundStyle(Tokens.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: Tokens.Space.m)
+                Button(lang.t("training.start")) {
+                    model.audio.play(.uiConfirm)
+                    model.startFreePlay()
+                }
+                .buttonStyle(SecondaryButtonStyle())
+                .accessibilityIdentifier("training.freePlay")
             }
         }
     }
@@ -107,5 +134,10 @@ extension AppModel {
     /// The playable tutorial. Each lesson is ticked off the moment it is done, so leaving early loses nothing.
     func startTutorial() {
         practise(.tutorial) { _ in }
+    }
+
+    /// A kickabout with no clock: nothing is kept from it but the fun.
+    func startFreePlay() {
+        practise(.freePlay) { _ in }
     }
 }

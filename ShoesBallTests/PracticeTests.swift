@@ -92,6 +92,9 @@ struct PracticeBot {
                 }
             }
 
+        case .freePlay:
+            pad.move = (goal - me.pos).normalized
+            pad.shoot = tick % 90 < 12
         case .tutorial:
             guard let step = p.prompt?.step else { break }
             let marked = p.scene.marked.map { s.players[$0].pos } ?? .zero
@@ -177,7 +180,7 @@ final class PracticeTests: XCTestCase {
     // MARK: Every drill
 
     func testEveryDrillFinishesAndASimpleBotBeatsIdleHands() {
-        for kind in PracticeKind.allCases {
+        for kind in PracticeKind.scored {
             let guide = PracticeEngine.scoreGuide(for: kind)
             XCTAssertLessThan(guide.bronze, guide.silver, "\(kind)")
             XCTAssertLessThan(guide.silver, guide.gold, "\(kind)")
@@ -206,7 +209,7 @@ final class PracticeTests: XCTestCase {
 
     func testEveryLevelCanBePlayed() {
         for difficulty in Difficulty.allCases {
-            for kind in PracticeKind.allCases {
+            for kind in PracticeKind.scored {
                 var p = PracticeTests.practice(kind, seed: 41, difficulty: difficulty)
                 PracticeTests.run(&p, bot: true)
                 XCTAssertTrue(p.isFinished, "\(kind) \(difficulty)")
@@ -237,10 +240,35 @@ final class PracticeTests: XCTestCase {
         XCTAssertEqual(p.score, p.results.reduce(0, +))
     }
 
+    // MARK: Free play
+
+    func testFreePlayNeverEndsAndLaysTheBallOutAgain() {
+        var idle = PracticeTests.practice(.freePlay, seed: 4)
+        for _ in 0..<2400 { idle.step(input: .idle) }
+        XCTAssertFalse(idle.isFinished)
+        XCTAssertEqual(idle.match.state.phase, .play)
+
+        // Shooting at goal again and again: every ball that goes in, wide or to the keeper comes back.
+        var p = PracticeTests.practice(.freePlay, seed: 4)
+        var goals = 0
+        for tick in 0..<12_000 {
+            var pad = PadInput()
+            pad.move = Vec2(1, 0)
+            pad.shoot = tick % 90 < 12
+            for e in p.step(input: pad) {
+                if case .scored = e { goals += 1 }
+            }
+        }
+        XCTAssertFalse(p.isFinished)
+        XCTAssertGreaterThan(p.attempt, 3, "the ball was laid out again after each shot")
+        XCTAssertEqual(p.score, goals)
+        XCTAssertTrue(p.targets.isEmpty)
+    }
+
     // MARK: Determinism
 
     func testSameSeedAndInputsGiveTheSameDrill() {
-        for kind in PracticeKind.allCases {
+        for kind in PracticeKind.scored {
             var a = PracticeTests.practice(kind, seed: 17)
             var b = PracticeTests.practice(kind, seed: 17)
             PracticeTests.run(&a, bot: true)

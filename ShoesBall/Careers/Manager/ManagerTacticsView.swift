@@ -54,6 +54,19 @@ struct ManagerTacticsView: View {
     @Environment(LanguageManager.self) private var lang
 
     @State private var width: CGFloat = 800
+    /// The player being dragged off the pitch drawing, and how far he has been carried.
+    @State private var drag: ChipDrag?
+    /// Whoever the dragged player would change places with if he were let go now.
+    @State private var dropTarget: Int?
+    @State private var pitchFrame = CGRect.zero
+    @State private var rowFrames: [Int: CGRect] = [:]
+
+    private struct ChipDrag: Equatable {
+        var id: Int
+        var offset: CGSize
+    }
+
+    private static let board = "mgr.tactics.board"
 
     private var career: ManagerCareer { session.career }
     private var index: Int { clamp(session.editingPlan, 0, max(0, career.plans.count - 1)) }
@@ -69,12 +82,18 @@ struct ManagerTacticsView: View {
                 layout {
                     VStack(alignment: .leading, spacing: Tokens.Space.m) {
                         pitch(plan, byID: byID)
+                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(ManagerTacticsView.board)) } action: { pitchFrame = $0 }
+                        Label(lang.t("mgr.tactics.dragHint"), systemImage: "hand.draw.fill")
+                            .font(Tokens.body(.caption))
+                            .foregroundStyle(Tokens.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                         selectionCard(plan, byID: byID)
                         list(title: lang.t("team.bench"), ids: plan.bench, byID: byID, emptySeats: SquadPicker.benchSize - plan.bench.count)
                         let used = Set(plan.lineup + plan.bench)
                         list(title: lang.t("mgr.tactics.reserves"), ids: career.squad.map(\.id).filter { !used.contains($0) }, byID: byID, emptySeats: 0)
                     }
                     .frame(maxWidth: 360)
+                    .coordinateSpace(name: ManagerTacticsView.board)
                     VStack(alignment: .leading, spacing: Tokens.Space.m) {
                         formationCard(plan)
                         shapeCard(plan)
@@ -181,6 +200,45 @@ struct ManagerTacticsView: View {
         session.change { $0.setLineup(lineup, bench: bench, plan: index) }
     }
 
+    /// Who is under a point of the board: a starter on the drawing, or a player in the lists below it.
+    private func player(at point: CGPoint, plan: GamePlan, except id: Int) -> Int? {
+        let slots = plan.tactic.formation.slots
+        for i in plan.lineup.indices where i < slots.count && plan.lineup[i] != id {
+            let centre = CGPoint(x: pitchFrame.minX + pitchFrame.width * (0.5 - slots[i].side * 0.44),
+                                 y: pitchFrame.minY + pitchFrame.height * (0.93 - slots[i].depth * 1.08))
+            if hypot(point.x - centre.x, point.y - centre.y) < 32 { return plan.lineup[i] }
+        }
+        let starters = Set(plan.lineup)
+        return rowFrames.first { !starters.contains($0.key) && $0.value.contains(point) }?.key
+    }
+
+    /// Carrying a starter onto another player swaps the two, exactly as tapping one and then the other does.
+    /// The gesture starts at the first touch, so the page behind does not scroll away with the player; a touch
+    /// that goes nowhere is a tap.
+    private func chipDrag(_ id: Int, plan: GamePlan) -> some Gesture {
+        DragGesture(minimumDistance: 0, coordinateSpace: .named(ManagerTacticsView.board))
+            .onChanged { value in
+                guard drag?.id == id || hypot(value.translation.width, value.translation.height) > 8 else { return }
+                if drag?.id != id { model.haptics.play(.selection) }
+                drag = ChipDrag(id: id, offset: value.translation)
+                dropTarget = player(at: value.location, plan: plan, except: id)
+            }
+            .onEnded { value in
+                guard drag?.id == id else {
+                    tap(id, plan: plan)
+                    return
+                }
+                let target = player(at: value.location, plan: plan, except: id)
+                withAnimation(Tokens.snappy) {
+                    drag = nil
+                    dropTarget = nil
+                }
+                guard let target else { return }
+                session.tacticSelection = id
+                tap(target, plan: plan)
+            }
+    }
+
     /// Puts the selected player into a place nobody holds: the next free slot of the eleven, or a free seat on the bench.
     private func fill(lineup toLineup: Bool, plan: GamePlan) {
         guard let selected = session.tacticSelection else { return }
@@ -216,6 +274,7 @@ struct ManagerTacticsView: View {
                 .stroke(Tokens.warmWhite.opacity(0.45), lineWidth: 1.5)
                 ForEach(slots.indices, id: \.self) { i in
                     slotChip(i, slot: slots[i], plan: plan, byID: byID)
+                        .zIndex(plan.lineup.indices.contains(i) && drag?.id == plan.lineup[i] ? 1 : 0)
                         .position(x: w * (0.5 - slots[i].side * 0.44), y: h * (0.93 - slots[i].depth * 1.08))
                 }
             }
@@ -228,7 +287,8 @@ struct ManagerTacticsView: View {
     @ViewBuilder
     private func slotChip(_ i: Int, slot: FormationSlot, plan: GamePlan, byID: [Int: Player]) -> some View {
         if plan.lineup.indices.contains(i), let p = byID[plan.lineup[i]] {
-            let selected = session.tacticSelection == p.id
+            let selected = session.tacticSelection == p.id || dropTarget == p.id
+            let carried = drag?.id == p.id
             Button {
                 tap(p.id, plan: plan)
             } label: {
@@ -259,6 +319,10 @@ struct ManagerTacticsView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .scaleEffect(carried ? 1.2 : 1)
+            .shadow(color: .black.opacity(carried ? 0.45 : 0), radius: 8, y: 6)
+            .offset(carried ? (drag?.offset ?? .zero) : .zero)
+            .highPriorityGesture(chipDrag(p.id, plan: plan))
             .accessibilityLabel("\(lang.position(slot.position)), \(p.fullName)")
             .accessibilityAddTraits(selected ? .isSelected : [])
             .accessibilityIdentifier("mgr.tactics.slot.\(i)")
@@ -340,7 +404,7 @@ struct ManagerTacticsView: View {
             SectionHeader(text: title)
             ForEach(ids, id: \.self) { id in
                 if let p = byID[id] {
-                    let selected = session.tacticSelection == id
+                    let selected = session.tacticSelection == id || dropTarget == id
                     Button {
                         if let plan = career.plans.indices.contains(index) ? career.plans[index] : nil { tap(id, plan: plan) }
                     } label: {
@@ -372,6 +436,7 @@ struct ManagerTacticsView: View {
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(ManagerTacticsView.board)) } action: { rowFrames[id] = $0 }
                     .accessibilityAddTraits(selected ? .isSelected : [])
                     .accessibilityIdentifier("mgr.tactics.player.\(id)")
                 }

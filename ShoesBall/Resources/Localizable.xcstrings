@@ -22611,6 +22611,23 @@
         }
       }
     },
+    "mgr.tactics.dragHint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drag a player onto another to swap them, or tap one and then the other."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrasta um jogador para cima de outro para trocarem, ou toca num e depois no outro."
+          }
+        }
+      }
+    },
     "mgr.tactics.emptySeat": {
       "extractionState": "manual",
       "localizations": {
@@ -35221,6 +35238,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tentar outra vez"
+          }
+        }
+      }
+    },
+    "practice.free": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free training"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Treino livre"
+          }
+        }
+      }
+    },
+    "practice.free.body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No clock and no score to beat: shoot, dribble and pass for as long as you like."
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sem relógio nem pontuação a bater: remata, finta e passa o tempo que quiseres."
           }
         }
       }

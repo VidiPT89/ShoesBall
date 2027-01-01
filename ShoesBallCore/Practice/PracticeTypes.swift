@@ -2,6 +2,11 @@ import Foundation
 
 enum PracticeKind: String, Codable, CaseIterable {
     case passing, slalom, shooting, freeKicks, crossing, defending, goalkeeping, tutorial
+    /// A kickabout in front of goal with no clock and nothing to beat: it only ends when the user leaves.
+    case freePlay
+
+    /// The kinds that run to an end and give a score.
+    static let scored: [PracticeKind] = allCases.filter { $0 != .freePlay }
 }
 
 /// The lessons of the playable tutorial, in the order they are taught.

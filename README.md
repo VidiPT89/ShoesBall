@@ -20,14 +20,14 @@
 - ✅ Passing, through balls, lofted balls, placed shots, chips, skill moves, shielding and one-twos
 - ✅ Teams that think: build-up, counter-attacks, pressing and low blocks, with five difficulty levels that never touch the physics
 - ✅ A referee with the real laws: offside, advantage, cards, free kicks, penalties, injuries, stoppage time, extra time and shootouts
-- ✅ Manager Career: board objectives, three game plans, training, scouting, a youth academy, press conferences and a transfer market that keeps moving without you
+- ✅ Manager Career: board objectives, three game plans with a line-up you set by dragging players on the pitch, training, scouting, a youth academy, press conferences and a transfer market that keeps moving without you
 - ✅ Player Career: start at 17 from the academy or a playable trial, earn your place, grow through a skill tree, win the league's individual awards and play all the way to retirement, then carry on as manager of your last club
 - ✅ Four leagues, 96 clubs, national cups, a continental competition and national teams, all original
 - ✅ Custom leagues, cups and tournaments with scorers and assists tables, alone or with friends taking turns on the same device
 - ✅ Match of the Day: one scenario per calendar day, the same on every device, with a streak for consecutive days
 - ✅ Ten classic scenarios that never change, with up to three stars each for beating them on harder levels
 - ✅ Three objectives every calendar week, the same on every device
-- ✅ Training Centre with seven scored drills, medals and a playable tutorial
+- ✅ Training Centre with seven scored drills, medals, a playable tutorial and free training with no clock
 - ✅ Standalone penalty shootouts
 - ✅ Boots with character: 36 pairs to earn, each with its own small effects, trail and history of matches, goals and trophies
 - ✅ Club and player editor: names, kits, crests, colours and appearance
@@ -101,7 +101,7 @@ The match engine, the rules, the careers, storage and the text catalogue are tes
 
 The checks cover ball physics, every offside case, cards and stoppage time, team shape and decision making, identical results from identical inputs, ten simulated seasons in a row, old and damaged saves, and that every user-facing string exists in both languages.
 
-In Xcode, `⌘U` runs the interface tests on the simulator: the opening presentation, language and appearance, starting and pausing a match, a training drill, and creating a career of each kind.
+In Xcode, `⌘U` runs the interface tests on the simulator: the opening presentation, language and appearance, starting and pausing a match, the replay from the pause menu, a training drill, free training, dragging players in the tactics, and creating a career of each kind.
 
 ## 🔒 Privacy
 

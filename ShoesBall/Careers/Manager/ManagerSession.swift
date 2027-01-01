@@ -182,7 +182,10 @@ final class ManagerSession {
     /// Changes the career and writes it to its slot.
     @discardableResult
     func change<T>(_ body: (inout ManagerCareer) -> T) -> T {
-        let out = body(&career)
+        // On a copy, so that a change may read the career it is changing without overlapping the write.
+        var draft = career
+        let out = body(&draft)
+        career = draft
         save()
         return out
     }
