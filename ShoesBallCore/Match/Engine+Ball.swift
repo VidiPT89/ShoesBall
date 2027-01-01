@@ -110,7 +110,7 @@ extension MatchEngine {
         for i in state.players.indices where state.players[i].onPitch && state.players[i].intent != nil {
             guard state.players[i].action == .none || state.players[i].action == .shield || state.players[i].action == .skill else { continue }
             // A pass struck a moment ago cannot be hit first time by the opponent beside the passer either.
-            if isCaughtCold(i) { continue }
+            if state.owner == nil, state.ball.vel.xy.length > 8, state.ball.pos.z <= 1.3, isCaughtCold(i) { continue }
             state.players[i].intentAge += dt
             let p = state.players[i]
             let d = p.pos.distance(to: ballXY)
@@ -119,8 +119,11 @@ extension MatchEngine {
             // The user's man on the ball plays it from wherever his last touch left it: a button is answered at
             // once, without catching the ball up first or waiting out the pause after a dribbling touch.
             let mine = state.owner == i && isHuman(i)
+            // A ball he has just brought down and that is still in the air is left to drop: he asked for a
+            // pass or a shot, not for a jump at it.
+            if header, mine, p.intent?.kind != .header { continue }
             let inRange = header ? (d < 0.75 && z < 2.5) : (d < (mine ? 1.7 : 1.05) && z < 1.25)
-            if inRange, p.touchCooldown <= 0 || mine, let intent = p.intent {
+            if inRange, p.touchCooldown <= 0 || (mine && !header), let intent = p.intent {
                 if header {
                     begin(.jump, for: i, duration: 0.42)
                     state.players[i].intent = intent
@@ -347,7 +350,7 @@ extension MatchEngine {
         case .header: reachable = d < 1.0 && state.ball.pos.z < 2.7
         case .throwIn: reachable = d < 1.4 && state.ball.pos.z < 2.4
         // A swing that began with the ball at his feet is finished even if the ball has rolled on a little.
-        default: reachable = d < (isHuman(i) && (state.owner == i || state.lastTouch == i) ? 2.0 : 1.4) && state.ball.pos.z < 1.4
+        default: reachable = d < (isHuman(i) && (state.owner == i || state.lastTouch == i) ? 2.3 : 1.4) && state.ball.pos.z < 1.4
         }
         guard reachable else { return }
 

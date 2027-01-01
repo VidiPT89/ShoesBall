@@ -36,6 +36,7 @@ final class PlayerNode: SKNode {
     // What the joints were last frame: poses are eased into, never snapped to.
     private var eased: [CGFloat] = Array(repeating: 0, count: 11)
     private var easedReady = false
+    private let celebration = Int.random(in: 0..<3)
     private var lastTime = 0.0
     private var lastFacing = 0.0
     private var turn: CGFloat = 0
@@ -320,7 +321,7 @@ final class PlayerNode: SKNode {
         case .celebrate:
             let wave = CGFloat(sin(time * 9 + p.pos.x))
             // Not everyone celebrates alike: arms aloft, a pumped fist, or both arms out wide on the run.
-            switch abs(Int(p.pos.x * 7 + p.pos.y * 3)) % 3 {
+            switch celebration {
             case 0:
                 arm = [2.7 + wave * 0.25, 2.8 - wave * 0.25]
                 elbow = [0.2, 0.2]
@@ -352,7 +353,8 @@ final class PlayerNode: SKNode {
         lean += -turn * 0.16 * (1 - profile * 0.5)
         var wanted: [CGFloat] = thigh + knee + arm + elbow + [lean, drop, bob]
         let sudden = p.action == .dive || p.action == .slide || p.action == .tackle || p.action == .kick
-        let ease = CGFloat(1 - exp(-dt * (sudden ? 34 : 20)))
+        // The faster he runs the less the stride itself is held back: it is the change of pose that is eased.
+        let ease = CGFloat(1 - exp(-dt * (sudden ? 34 : 20 + 50 * Double(run))))
         if !easedReady || dt > 0.09 {
             eased = wanted
             easedReady = true

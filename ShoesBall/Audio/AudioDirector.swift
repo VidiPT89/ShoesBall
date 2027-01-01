@@ -75,6 +75,12 @@ private final class SynthCore {
     var chantClock: Float = 0
     var nextChant: Float = 6
 
+    /// Claps that have not sounded yet are dropped: nobody chants over a goal against, or in the menu.
+    func stopChant() {
+        for i in voices.indices where voices[i].bus == 2 && voices[i].delay > 0 { voices[i].kind = .off }
+        chantClock = 0
+    }
+
     /// The home end clapping out a rhythm: three slow, three quick, with a drum under the first of each bar.
     func startChant(level: Float) {
         let beat: Float = 0.27
@@ -339,6 +345,7 @@ final class AudioDirector {
     func setCrowd(active: Bool, intensity: Double) {
         locked { core in
             core.crowdTarget = active ? Float(0.1 + 0.2 * clamp(intensity, 0, 1)) : 0
+            if !active { core.stopChant() }
             core.crowdBright = Float(0.1 + 0.1 * clamp(intensity, 0, 1))
         }
     }
@@ -355,6 +362,7 @@ final class AudioDirector {
                 }
                 core.chantClock = 0
             case .goalAway:
+                core.stopChant()
                 core.crowdSwell = 0.3
                 core.crowdSwellDecay = 0.9
             case .nearMiss:

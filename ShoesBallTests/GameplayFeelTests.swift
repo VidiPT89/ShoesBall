@@ -105,7 +105,7 @@ final class GameplayFeelTests: XCTestCase {
 
     /// A passer at the centre spot, a team-mate fourteen metres up the pitch, one opponent placed by the test
     /// and everybody else sent to the corners. Returns who touched the ball next, and how far it had gone.
-    private func passPastAnOpponent(offLine: Double, along: Double) -> (touchedByOpponent: Bool, controlledByOpponent: Bool, travelled: Double) {
+    private func passPastAnOpponent(offLine: Double, along: Double, opponentSwinging: Bool = false) -> (touchedByOpponent: Bool, controlledByOpponent: Bool, travelled: Double, swungEarly: Bool) {
         var setup = TestSquads.match(seed: 9, halfMinutes: 3, difficulty: .professional)
         setup.controllers = [ControllerSetup(team: 0)]
         var m = MatchEngine(setup: setup)
@@ -129,18 +129,27 @@ final class GameplayFeelTests: XCTestCase {
         m.state.ball.pos = Vec3(0.4 * d, 0, Pitch.ballRadius)
         m.state.ball.vel = .zero
         m.state.owner = passer
+        m.state.passAge = nil
         m.state.lastTouch = passer
         m.state.possessionTeam = 0
         m.state.controlled[0] = passer
         m.requestKick(passer, KickIntent(kind: .pass, direction: Vec2(d, 0), power: 0.4, targetIndex: mate))
+
         var touchedByOpponent = false, controlled = false
+        var asked = false, swungEarly = false
         for _ in 0..<120 {
             m.step(inputs: [PadInput()])
+            if opponentSwinging, !asked, m.state.passAge != nil {
+                // The instant the pass leaves, he asks for a kick of his own and waits for it to come within reach.
+                asked = true
+                m.requestKick(opponent, KickIntent(kind: .pass, direction: Vec2(-d, 0), power: 0.4, targetIndex: nil))
+            }
+            if m.state.players[opponent].action == .kick, (m.state.passAge ?? 1) < 0.1 { swungEarly = true }
             if let last = m.state.lastTouch, m.state.players[last].team == 1 { touchedByOpponent = true }
             if let o = m.state.owner, m.state.players[o].team == 1 { controlled = true }
             if touchedByOpponent || m.state.owner == mate { break }
         }
-        return (touchedByOpponent, controlled, abs(m.ballXY.x))
+        return (touchedByOpponent, controlled, abs(m.ballXY.x), swungEarly)
     }
 
     func testAPassGoesPastTheOpponentStandingBesideThePasser() {
@@ -148,6 +157,12 @@ final class GameplayFeelTests: XCTestCase {
         let beside = passPastAnOpponent(offLine: 0.55, along: 1.2)
         XCTAssertFalse(beside.touchedByOpponent, "the man beside the passer took a pass he had no time to move for")
         XCTAssertGreaterThan(beside.travelled, 3)
+    }
+
+    func testAnOpponentAlreadySwingingCannotHitAFreshPassFirstTime() {
+        let swinging = passPastAnOpponent(offLine: 0.55, along: 1.2, opponentSwinging: true)
+        XCTAssertFalse(swinging.touchedByOpponent, "the man beside the passer hit first time a pass he had no time to move for")
+        XCTAssertFalse(swinging.swungEarly, "he swung at a pass before he could have seen it leave")
     }
 
     func testAPassStruckStraightAtAnOpponentIsBlockedButNotBroughtUnderControl() {
@@ -215,6 +230,45 @@ final class GameplayFeelTests: XCTestCase {
         XCTAssertLessThan(Double(slow) / Double(answered), 0.05, "\(slow) passes of \(answered) left the foot late")
     }
 
+    func testAPassAskedForUnderADroppingBallIsPlayedWhenItComesDown() {
+        for height in [1.5, 1.7, 1.9] {
+            var setup = TestSquads.match(seed: 9, halfMinutes: 3, difficulty: .professional)
+            setup.controllers = [ControllerSetup(team: 0)]
+            var m = MatchEngine(setup: setup)
+            var guardTicks = 0
+            while m.state.phase != .play, guardTicks < 600 { m.step(inputs: [PadInput()]); guardTicks += 1 }
+            let d = m.direction(0)
+            let mine = m.state.players.indices.filter { m.state.players[$0].onPitch && m.state.players[$0].team == 0 && m.state.players[$0].slot != 0 }
+            let me = mine[0], mate = mine[1]
+            for i in m.state.players.indices where m.state.players[i].onPitch && i != me && i != mate && m.state.players[i].slot != 0 {
+                m.state.players[i].pos = Vec2(-40 * d, m.state.players[i].team == 0 ? 30 : -30)
+            }
+            m.state.players[me].pos = .zero
+            m.state.players[me].vel = .zero
+            m.state.players[me].action = .none
+            m.state.players[me].touchCooldown = 0.3
+            m.state.players[mate].pos = Vec2(12 * d, 0)
+            m.state.ball.pos = Vec3(0.2 * d, 0, height)
+            m.state.ball.vel = Vec3(0, 0, -1)
+            m.state.owner = me
+            m.state.lastTouch = me
+            m.state.passAge = nil
+            m.state.possessionTeam = 0
+            m.state.controlled[0] = me
+            m.requestKick(me, KickIntent(kind: .pass, direction: Vec2(d, 0), power: 0.4, targetIndex: mate))
+            var kicked = false, jumped = false
+            for _ in 0..<90 {
+                for event in m.step(inputs: [PadInput()]) {
+                    if case .kick(let player, _, _) = event, player == me { kicked = true }
+                }
+                if m.state.players[me].action == .jump { jumped = true }
+                if kicked { break }
+            }
+            XCTAssertTrue(kicked, "a pass asked for under a ball dropping from \(height) m was never played")
+            XCTAssertFalse(jumped, "he jumped at a ball he had been asked to pass")
+        }
+    }
+
     func testTheSwitchButtonGivesTheBestPlacedManAndASecondPressMovesOn() {
         var checked = 0
         for seed: UInt64 in [21, 22, 23] {
@@ -242,7 +296,10 @@ final class GameplayFeelTests: XCTestCase {
                     pad.switchPlayer = true
                     phase = 3
                 } else if phase == 3 {
-                    if defending { XCTAssertNotEqual(m.state.controlled[0], start, "a second press handed back the player just left") }
+                    if defending {
+                        XCTAssertNotEqual(m.state.controlled[0], start, "a second press handed back the player just left")
+                        XCTAssertNotEqual(m.state.controlled[0], first, "a second press did nothing")
+                    }
                     checked += 1
                     phase = 0
                 }

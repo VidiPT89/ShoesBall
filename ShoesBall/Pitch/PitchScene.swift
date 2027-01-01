@@ -378,18 +378,23 @@ final class PitchScene: SKScene {
         if !calm {
             // The boards along the far touchline are lit: a bright band runs down them, over and over.
             let far = Pitch.halfWidth + 7.85
-            let from = Projection.point(Vec2(-Pitch.halfLength - 18, far))
-            let to = Projection.point(Vec2(Pitch.halfLength + 18, far))
+            let from = Projection.point(Vec2(-Pitch.halfLength + 2, far))
+            let to = Projection.point(Vec2(Pitch.halfLength - 2, far))
             let sweep = SKSpriteNode(texture: Textures.glow)
             sweep.colorBlendFactor = 1
             sweep.color = .white
             sweep.blendMode = .add
             sweep.alpha = look.time == .night ? 0.5 : 0.3
             sweep.size = CGSize(width: 16 * Projection.ppm, height: 1.5 * Projection.ppm * Projection.tilt)
+            let level = sweep.alpha
+            sweep.alpha = 0
             sweep.position = from
             sweep.zPosition = -50
             world.addChild(sweep)
-            sweep.run(.repeatForever(.sequence([.move(to: to, duration: 7), .wait(forDuration: 2.5), .move(to: from, duration: 0)])))
+            sweep.run(.repeatForever(.sequence([
+                .fadeAlpha(to: level, duration: 0.6), .move(to: to, duration: 7), .fadeOut(withDuration: 0.6),
+                .wait(forDuration: 2.5), .move(to: from, duration: 0),
+            ])))
         }
         if look.time == .night {
             // Floodlight pools at the four corners.
@@ -692,7 +697,7 @@ final class PitchScene: SKScene {
         }
 
         // A full ground is never still: here and there in the stands somebody takes a picture.
-        if look.time == .night, !options.reduceFlashes, !calm, clock - lastTwinkle > 0.5 {
+        if look.time == .night, look.stadium.capacity > 6000, !options.reduceFlashes, !calm, clock - lastTwinkle > 0.5 {
             lastTwinkle = clock
             let hl = Pitch.halfLength, hw = Pitch.halfWidth
             let spot = Vec2(Double.random(in: -hl...hl), (Bool.random() ? 1 : -1) * (hw + Double.random(in: 11...24)))
