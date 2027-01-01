@@ -84,10 +84,12 @@ struct RootView: View {
             model.startTutorial()
         case let name where name.hasPrefix("drill."):
             if let drill = Challenges.drill(String(name.dropFirst(6))) { model.startDrill(drill) }
-        case "match", "watch":
+        case "match", "watch", "fullTime":
             var setup = QuickMatchView.setup(world: world, home: world.clubs[0].id, away: world.clubs[1].id, settings: model.settings.data,
-                                             side: screen == "watch" ? nil : 0, weather: .clear, time: .night, extraTime: false, seed: 11)
+                                             side: screen == "match" ? 0 : nil, weather: .clear, time: .night, extraTime: false, seed: 11)
             setup.rules.halfMinutes = 2
+            // The closing minutes only, to reach the full-time panel quickly.
+            if screen == "fullTime" { setup.scenario = MatchScenario(homeGoals: 1, awayGoals: 1, minute: 78) }
             model.play(setup, context: .demo)
         default:
             let routes: [String: Route] = ["quickMatch": .quickMatch, "settings": .settings, "about": .about, "competitions": .competitions,
@@ -130,7 +132,9 @@ struct AppCommands: Commands {
     let model: AppModel
 
     /// Menu commands only make sense from the menus: not over the splash, nor in the middle of a match.
-    private var available: Bool { !model.showSplash && model.activeMatch == nil && model.isReady }
+    private var available: Bool {
+        !model.showSplash && model.activeMatch == nil && model.activePractice == nil && model.isReady && !model.hasUnsavedEdits
+    }
 
     var body: some Commands {
         CommandGroup(replacing: .newItem) {

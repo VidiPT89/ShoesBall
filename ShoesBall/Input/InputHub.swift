@@ -22,6 +22,8 @@ final class InputHub {
     func reset() {
         touch = PadInput()
         keyboard.releaseAll()
+        sprintLatched = false
+        sprintWasDown = false
     }
 
     func consumePause() -> Bool {

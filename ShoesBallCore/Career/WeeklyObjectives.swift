@@ -21,7 +21,7 @@ struct WeeklyObjectives: Codable, Hashable {
     /// What a week can ask for, with a target an evening or two of play reaches.
     static let pool: [(metric: ProfileMetric, targets: [Int])] = [
         (.matches, [4, 6, 8]), (.wins, [2, 3, 4]), (.goals, [5, 8, 10]), (.assists, [3, 4, 5]),
-        (.cleanSheets, [1, 2]), (.dailyCompleted, [2, 3, 4]), (.playerOfTheMatch, [1, 2]),
+        (.cleanSheets, [1, 2]), (.dailyCompleted, [2, 3, 4]),
     ]
 
     static let allKeys = pool.map { "weekly.goal." + $0.metric.rawValue }
@@ -61,6 +61,15 @@ extension Profile {
         // A clock set back does not hand out the same week twice.
         guard week > (weekly?.week ?? Int.min) else { return }
         weekly = WeeklyObjectives.make(week: week, profile: self)
+    }
+
+    /// Objectives written by an earlier version may ask for something that no longer exists: they are dealt again.
+    mutating func repairWeekly() {
+        guard let current = weekly else { return }
+        let known = Set(WeeklyObjectives.pool.map(\.metric.rawValue))
+        if !current.objectives.allSatisfy({ known.contains($0.metric) }) {
+            weekly = WeeklyObjectives.make(week: current.week, profile: self)
+        }
     }
 
     /// Counts the week once, the moment its last objective is met.

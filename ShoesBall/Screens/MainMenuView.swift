@@ -30,10 +30,7 @@ struct MainMenuView: View {
         }
         .onAppear {
             model.audio.setMusic(.menu)
-            let today = DailyDate(Calendar.current.dateComponents([.year, .month, .day], from: Date()))
-            if WeeklyObjectives.week(of: today) > (model.profile.profile.weekly?.week ?? Int.min) {
-                model.profile.mutate { $0.refreshWeekly(on: today) }
-            }
+            model.startWeekIfNeeded()
         }
     }
 

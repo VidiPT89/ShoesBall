@@ -131,6 +131,8 @@ final class MatchSession {
     @ObservationIgnored let lockedPlayerID: Int?
     /// Where the match was played, for the map shown at full time.
     @ObservationIgnored private(set) var heat = HeatGrid()
+    /// False for a match picked up again half-way: its map would only tell part of the story.
+    @ObservationIgnored private(set) var heatIsWhole = true
 
     // MARK: Loop state
 
@@ -174,6 +176,7 @@ final class MatchSession {
         self.humanTeam = setup.controllers.first?.team
         self.lockedPlayerID = setup.controllers.first?.lockedPlayerID
         let engine = practice?.match ?? resume.map { MatchEngine(state: $0) } ?? MatchEngine(setup: setup)
+        heatIsWhole = resume == nil
         self.engine = engine
         if let practice {
             drill = DrillStatus(kind: practice.kind, attempts: practice.attempts, timeLeft: practice.timeLeft,

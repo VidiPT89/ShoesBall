@@ -38404,23 +38404,6 @@
         }
       }
     },
-    "weekly.goal.playerOfTheMatch": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Player of the match awards: %d"
-          }
-        },
-        "pt-PT": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Prémios de melhor em campo: %d"
-          }
-        }
-      }
-    },
     "weekly.goal.wins": {
       "extractionState": "manual",
       "localizations": {

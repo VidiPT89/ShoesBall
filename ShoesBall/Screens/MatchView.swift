@@ -272,8 +272,8 @@ struct BreakPanel: View {
         let s = session.state
         ZStack {
             Tokens.scrim.ignoresSafeArea()
-            Card(padding: Tokens.Space.xl) {
-                VStack(spacing: Tokens.Space.m) {
+            Card(padding: Tokens.Space.l) {
+                VStack(spacing: Tokens.Space.s) {
                     Text(lang.t(title(s)))
                         .font(Tokens.title(.title2))
                         .foregroundStyle(Tokens.accent)
@@ -344,8 +344,8 @@ struct FullTimePanel: View {
     var body: some View {
         ZStack {
             Tokens.scrim.ignoresSafeArea()
-            Card(padding: Tokens.Space.xl) {
-                VStack(spacing: Tokens.Space.m) {
+            Card(padding: Tokens.Space.l) {
+                VStack(spacing: Tokens.Space.s) {
                     Text(lang.t("match.fullTime"))
                         .font(Tokens.title(.title2))
                         .foregroundStyle(Tokens.accent)
@@ -384,7 +384,7 @@ struct FullTimePanel: View {
                                     .frame(width: 180, height: 110)
                                     .accessibilityLabel(lang.t("match.shotMap"))
                             }
-                            if session.heat.samples >= 20 {
+                            if session.heatIsWhole, session.heat.samples >= 20 {
                                 HeatMap(grid: session.heat)
                                     .frame(width: 180, height: 110)
                                     .accessibilityLabel(lang.t(session.lockedPlayerID == nil ? "match.heat.ball" : "match.heat.you"))

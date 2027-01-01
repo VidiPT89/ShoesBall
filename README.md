@@ -23,9 +23,10 @@
 - ✅ Manager Career: board objectives, three game plans, training, scouting, a youth academy, press conferences and a transfer market that keeps moving without you
 - ✅ Player Career: start at 17 from the academy or a playable trial, earn your place, grow through a skill tree, win the league's individual awards and play all the way to retirement, then carry on as manager of your last club
 - ✅ Four leagues, 96 clubs, national cups, a continental competition and national teams, all original
-- ✅ Custom leagues, cups and tournaments, alone or with friends taking turns on the same device
+- ✅ Custom leagues, cups and tournaments with scorers and assists tables, alone or with friends taking turns on the same device
 - ✅ Match of the Day: one scenario per calendar day, the same on every device, with a streak for consecutive days
 - ✅ Ten classic scenarios that never change, with up to three stars each for beating them on harder levels
+- ✅ Three objectives every calendar week, the same on every device
 - ✅ Training Centre with seven scored drills, medals and a playable tutorial
 - ✅ Standalone penalty shootouts
 - ✅ Boots with character: 36 pairs to earn, each with its own small effects, trail and history of matches, goals and trophies
@@ -34,7 +35,7 @@
 - ✅ Broadcast, tactical and dynamic cameras, a camera that follows your footballer in Player Career, replays with the offside line, and celebrations you steer yourself
 - ✅ Afternoon, sunset and night matches, rain, fog and snow that change how the ball runs
 - ✅ Touch controls you can resize and move, left-handed and two-button modes, game controllers, a keyboard you can remap, and two players on one device
-- ✅ Written commentary, live ratings in Player Career and full-time statistics with a shot map
+- ✅ Written commentary, live ratings in Player Career and full-time statistics with a shot map and a heat map
 - ✅ Three save slots per career, autosave, saves you can export and import, and matches that resume where they stopped
 - ✅ A short opening presentation, then straight into the home screen
 - ✅ Language in Settings: Português (PT-PT) and English, independent of the system language

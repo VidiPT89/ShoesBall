@@ -88,8 +88,16 @@ private struct EditorScreen: View {
             if clubID < 0, let first = world.clubs(inLeague: 0, division: 0).first ?? world.clubs.first { open(club: first.id) }
         }
         // Saving tidies the drafts itself (trimmed names); only a real edit takes the confirmation away.
-        .onChange(of: club) { _, _ in if clubDirty { justSaved = false } }
-        .onChange(of: player) { _, _ in if playerDirty { justSaved = false } }
+        .onChange(of: club) { _, _ in
+            if clubDirty { justSaved = false }
+            model.hasUnsavedEdits = clubDirty || playerDirty
+        }
+        .onChange(of: player) { _, _ in
+            if playerDirty { justSaved = false }
+            model.hasUnsavedEdits = clubDirty || playerDirty
+        }
+        .onChange(of: justSaved) { _, _ in model.hasUnsavedEdits = clubDirty || playerDirty }
+        .onDisappear { model.hasUnsavedEdits = false }
         .sheet(item: $picking) { target in
             Group {
                 switch target {

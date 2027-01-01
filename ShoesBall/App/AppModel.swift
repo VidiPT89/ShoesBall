@@ -213,11 +213,28 @@ final class AppModel {
 
     /// Every finished match comes through here, whichever mode it belonged to.
     func complete(_ result: MatchResult, context: MatchPurpose, setup: MatchSetup) {
+        // A match finished after midnight on Sunday belongs to the new week's objectives.
+        startWeekIfNeeded()
         clearInterruptedMatch { $0 == context }
         completion.handle(result, context: context, setup: setup, model: self)
     }
 
     @ObservationIgnored lazy var completion = MatchCompletion()
+
+    /// True while a screen holds edits that leaving it would throw away.
+    var hasUnsavedEdits = false
+
+    /// Deals the objectives of the calendar week the first time the app is used in it.
+    func startWeekIfNeeded() {
+        let today = DailyDate(Calendar.current.dateComponents([.year, .month, .day], from: Date()))
+        let known = Set(WeeklyObjectives.pool.map(\.metric.rawValue))
+        let stale = profile.profile.weekly.map { !$0.objectives.allSatisfy { known.contains($0.metric) } } ?? false
+        guard stale || WeeklyObjectives.week(of: today) > (profile.profile.weekly?.week ?? Int.min) else { return }
+        profile.mutate {
+            $0.repairWeekly()
+            $0.refreshWeekly(on: today)
+        }
+    }
 
     /// What the menu offers under "Continue", most pressing first.
     func continueItems() -> [ContinueItem] {
