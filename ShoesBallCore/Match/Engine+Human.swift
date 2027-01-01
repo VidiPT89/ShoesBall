@@ -199,6 +199,13 @@ extension MatchEngine {
                         dir = .zero
                         effort = 0
                     }
+                } else if state.receiver == i {
+                    // It will not come to him where he stands: he goes after it.
+                    let to = ballRestPoint - p.pos
+                    if to.length > 0.5 {
+                        dir = dir == .zero ? to.normalized : (dir * 0.25 + to.normalized * 0.75).normalized
+                        effort = 1
+                    }
                 }
             } else if !attacking, !teamHasBall, input.pass, let o = state.owner {
                 // Holding press: close the carrier down, goal side.
@@ -439,7 +446,8 @@ extension MatchEngine {
                 space = min(space, op.distance(to: q.pos))
                 let (across, t) = distanceToSegment(op, origin, q.pos)
                 guard t * dist > 0.6, t < 0.97 else { continue }
-                let reach = 0.8 + t * dist * 0.11
+                // The further along the pass he stands, the longer he has to step across to it.
+                let reach = 0.8 + max(0, t * dist / 14 - 0.22) * 4.6
                 if across < reach { blocked = max(blocked, 1 - across / reach) }
                 // Right on the passer's toes he blocks it whatever the angle.
                 if t * dist < 3.2, across < 1.3 { blocked = 1 }

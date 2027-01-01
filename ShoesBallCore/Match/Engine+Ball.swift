@@ -127,15 +127,29 @@ extension MatchEngine {
         let ball = state.ball
         var best: Int?
         var bestDistance = 10.0
+        // A ball that has only just been struck is past the man beside the kicker before he can move for it:
+        // for a moment an opponent only stops it with his body, by standing in its way.
+        let kickerTeam = state.lastTouch.map { state.players[$0].team }
+        let fresh = state.owner == nil && ball.vel.xy.length > 8 && ball.pos.z <= 1.3
+        var blocked = false
         for i in state.players.indices where state.players[i].onPitch {
             let p = state.players[i]
             guard p.touchCooldown <= 0 else { continue }
+            var caughtCold = false
+            if fresh, let kickerTeam, p.team != kickerTeam, !p.isKeeper {
+                let window = isHuman(i) ? 0.14 : 0.1 + difficulty(of: p.team).reaction * 0.42
+                if state.looseTime < window {
+                    guard p.pos.distance(to: ball.pos.xy) <= 0.34 else { continue }
+                    caughtCold = true
+                }
+            }
             guard p.action == .none || p.action == .shield || p.action == .skill || p.action == .jump else { continue }
             let d = p.pos.distance(to: ball.pos.xy)
             let z = ball.pos.z
             let reach: Double
             if z <= 0.55 {
-                reach = 0.62
+                // The man the pass is meant for is set for it and stretches a leg to it.
+                reach = state.receiver == i && state.owner == nil ? 0.98 : 0.62
             } else if z <= 2.0 + p.height {
                 reach = 0.46
             } else {
@@ -146,13 +160,14 @@ extension MatchEngine {
             if d <= reach, effective < bestDistance {
                 best = i
                 bestDistance = effective
+                blocked = caughtCold
             }
         }
         guard let i = best else { return }
         if state.owner == i {
             dribbleTouch(i)
         } else {
-            receive(i)
+            receive(i, blockOnly: blocked)
         }
     }
 
@@ -221,7 +236,7 @@ extension MatchEngine {
     }
 
     /// First touch on a ball the player did not have: control it, or see it bounce off.
-    private mutating func receive(_ i: Int) {
+    private mutating func receive(_ i: Int, blockOnly: Bool = false) {
         let p = state.players[i]
         let ball = state.ball
         let relative = ball.vel.xy - p.vel
@@ -250,7 +265,7 @@ extension MatchEngine {
         let expected = state.receiver == i
         let limit = 13 + 13 * touch + (expected ? 4 : 0)
 
-        if relSpeed > limit * 1.2 {
+        if relSpeed > limit * 1.2 || blockOnly {
             // Too hot to handle: a block or a ricochet.
             let incoming = relative.normalized
             // Most blocks only take the pace off and turn the ball aside, which is where corners come from;

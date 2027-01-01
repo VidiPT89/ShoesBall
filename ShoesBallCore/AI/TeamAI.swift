@@ -183,6 +183,8 @@ extension MatchEngine {
             // A human defender does the pressing himself unless he is far from it.
             let humans = ranked.filter { isHuman($0) && setup.controllers[controller(of: $0) ?? 0].lockedPlayerID == nil }
             let humanClose = humans.contains { state.players[$0].pos.distance(to: focus) < 11 }
+            // With the simple controls a team-mate closes down as well: defending is not left to one pair of hands.
+            if humanClose, humans.contains(where: { setup.controllers[controller(of: $0) ?? 0].twoButton }) { wanted = max(wanted, 2) }
             for i in ranked {
                 if pressers.count >= wanted { break }
                 if isHuman(i) {
