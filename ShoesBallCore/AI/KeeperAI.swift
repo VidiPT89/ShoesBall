@@ -34,6 +34,12 @@ extension MatchEngine {
             if p.action == .hold { holdBall(k, dt) }
             return
         }
+        // The ball in his hands is looked after here whoever steers him: it is held there, and it is from
+        // here that a human's buttons throw or kick it.
+        if p.action == .hold {
+            holdBall(k, dt)
+            return
+        }
         guard !isHuman(k) || state.owner != k else { return }
         let ball = ballXY
         let goal = ownGoal(team)
@@ -41,10 +47,6 @@ extension MatchEngine {
         let reflexes = Double(p.attributes.reflexes) / 99
         let rushing = Double(p.attributes.rushing) / 99
 
-        if p.action == .hold {
-            holdBall(k, dt)
-            return
-        }
         guard !p.isBusy else { return }
 
         // With the ball at his feet he plays like anyone else, only more carefully.
@@ -190,6 +192,8 @@ extension MatchEngine {
             // A human who has the keeper selected distributes with the usual buttons.
             let input = state.inputs[c], previous = state.previousInputs[c]
             let dir = input.move.length > 0.25 ? input.move.normalized : front
+            // The through-ball button throws it out like a pass: no button is dead with the ball in his hands.
+            if previous.through, !input.through { intent = humanIntent(k, controller: c, kind: .pass, direction: dir, power: 0.55, hasStick: input.move.length > 0.25) }
             if previous.pass, !input.pass { intent = humanIntent(k, controller: c, kind: .pass, direction: dir, power: 0.4, hasStick: input.move.length > 0.25) }
             if previous.lob, !input.lob { intent = humanIntent(k, controller: c, kind: .lob, direction: dir, power: 0.8, hasStick: input.move.length > 0.25) }
             if previous.shoot, !input.shoot { intent = humanIntent(k, controller: c, kind: .lob, direction: dir, power: 1, hasStick: input.move.length > 0.25) }

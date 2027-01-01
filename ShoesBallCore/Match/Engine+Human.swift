@@ -186,13 +186,18 @@ extension MatchEngine {
                     dir = (dir * 0.4 + toBall * 0.6).normalized
                     effort = max(effort, 0.62)
                 }
-            } else if !hasBall, dir == .zero, expecting {
-                // No stick: step onto the pass.
+            } else if !hasBall, expecting, dir == .zero || (state.receiver == i && config.passAssist != .manual) {
+                // The pass is his: he goes to meet it. Control has only just jumped to him, and the stick is still
+                // where the passer was heading, so with help on it only nudges the run instead of steering it away.
                 if let hit = interception(by: i, reaction: 0) {
                     let to = hit.point - p.pos
                     if to.length > 0.4 {
-                        dir = to.normalized
-                        effort = 0.85
+                        let auto = to.normalized
+                        dir = dir == .zero ? auto : (dir * 0.25 + auto * 0.75).normalized
+                        effort = max(effort, 0.95)
+                    } else {
+                        dir = .zero
+                        effort = 0
                     }
                 }
             } else if !attacking, !teamHasBall, input.pass, let o = state.owner {
@@ -327,7 +332,8 @@ extension MatchEngine {
 
         switch kind {
         case .pass, .throwIn:
-            let cone: Double? = config.passAssist == .assisted ? 0.95 : (config.passAssist == .semi ? 0.5 : nil)
+            // Full help looks well to either side of the stick, so that a man standing in the way can be played round.
+            let cone: Double? = config.passAssist == .assisted ? 1.5 : (config.passAssist == .semi ? 0.5 : nil)
             if let cone, let r = chooseReceiver(i, direction: dir, cone: hasStick ? cone : 3.2, preferForward: false) {
                 return KickIntent(kind: kind, direction: (state.players[r].pos - origin).normalized, power: power, targetIndex: r)
             }
@@ -413,6 +419,22 @@ extension MatchEngine {
             guard angle < cone else { continue }
             if q.slot == 0, angle > 0.25 { continue }
             var score = angle * 30 + abs(dist - 15) * 0.3
+            // Help that is worth having reads the game a little: a team-mate with an opponent standing in the way,
+            // or with one on his shoulder, is a worse answer than the free man a few degrees to the side.
+            var blocked = 0.0
+            var space = 20.0
+            for o in onPitch(1 - team) {
+                let op = state.players[o].pos
+                space = min(space, op.distance(to: q.pos))
+                let (across, t) = distanceToSegment(op, origin, q.pos)
+                guard t * dist > 0.6, t < 0.97 else { continue }
+                let reach = 0.8 + t * dist * 0.11
+                if across < reach { blocked = max(blocked, 1 - across / reach) }
+                // Right on the passer's toes he blocks it whatever the angle.
+                if t * dist < 3.2, across < 1.3 { blocked = 1 }
+            }
+            score += blocked * 60 + (1 - unlerp(1.2, 4, space)) * 8
+            if dist > 30 { score += (dist - 30) * 0.9 }
             if preferForward {
                 score -= (relX(q.pos, team: team) - relX(origin, team: team)) * 0.25
                 if q.role == .run { score -= 6 }

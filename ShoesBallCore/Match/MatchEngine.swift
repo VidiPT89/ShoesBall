@@ -242,6 +242,7 @@ struct MatchEngine {
         thinkPlayers(dt)
         updateActions(dt)
         movePlayers(dt)
+        giveKeeperRoom(dt)
         resolveCollisions()
         resolveBallContacts(dt)
         stepBall(dt)

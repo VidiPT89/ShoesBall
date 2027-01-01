@@ -27,6 +27,17 @@ extension MatchEngine {
             }
             guard !isHuman(i) else { continue }
             guard !state.players[i].isBusy else { continue }
+            // A keeper with the ball in his hands is left alone: whoever is near him drops off.
+            if let room = keeperRoom, state.players[i].team != room.team {
+                let away = state.players[i].pos - room.centre
+                if away.length < MatchEngine.keeperRoomRadius + 3 {
+                    let out = away.length > 0.1 ? away.normalized : Vec2(direction(room.team), 0)
+                    state.players[i].target = Pitch.clampInside(room.centre + out * (MatchEngine.keeperRoomRadius + 4), margin: 1)
+                    state.players[i].effort = 0.75
+                    state.players[i].faceTarget = room.centre
+                    continue
+                }
+            }
 
             switch state.players[i].role {
             case .carrier:
@@ -41,6 +52,28 @@ extension MatchEngine {
                     chaseBall(i)
                 }
             }
+        }
+    }
+
+    /// How far opponents keep from a keeper who holds the ball.
+    static let keeperRoomRadius = 8.0
+
+    /// The keeper holding the ball in his hands right now, if any.
+    var keeperRoom: (team: Int, centre: Vec2)? {
+        guard let o = state.owner, state.players[o].slot == 0, state.players[o].action == .hold else { return nil }
+        return (state.players[o].team, state.players[o].pos)
+    }
+
+    /// Nobody may crowd a keeper who has caught it. Opponents who are too close are moved out, so that
+    /// the throw or kick that follows cannot be taken off his fingertips.
+    mutating func giveKeeperRoom(_ dt: Double) {
+        guard let room = keeperRoom else { return }
+        for i in state.players.indices where state.players[i].onPitch && state.players[i].team != room.team {
+            let away = state.players[i].pos - room.centre
+            let gap = MatchEngine.keeperRoomRadius - away.length
+            guard gap > 0 else { continue }
+            let out = away.length > 0.1 ? away.normalized : Vec2(direction(room.team), 0)
+            state.players[i].pos = Pitch.clampInside(state.players[i].pos + out * min(gap, 9 * dt), margin: 0.5)
         }
     }
 
@@ -73,11 +106,14 @@ extension MatchEngine {
 
         // From distance run to cut him off; up close hold a yard off and wait for the touch.
         let lead = carrier.vel * min(distance / 9, 0.9)
+        let dawdling = carrier.vel.length < 1.3 && carrier.action != .kick
         if distance > 5 {
             state.players[i].target = carrier.pos + lead + goalSide * 2.2
             state.players[i].effort = 1
         } else {
-            let standOff = lerp(1.9, 1.1, clamp(aggression - 0.5, 0, 1))
+            // A carrier who stands over the ball invites the challenge: nobody waits a yard off for ever.
+            let keen = clamp(aggression - 0.5, 0, 1)
+            let standOff = dawdling ? lerp(1.35, 0.6, keen) : lerp(1.9, 1.1, keen)
             state.players[i].target = carrier.pos + lead * 0.5 + goalSide * standOff
             state.players[i].effort = distance > 2.4 ? 0.95 : 0.8
         }
@@ -91,6 +127,7 @@ extension MatchEngine {
         if reach < 1.45 {
             let open = unlerp(0.6, 1.4, gap)
             var urge = open * 0.75 + tackling * 0.12 + (reach < 0.9 ? 0.2 : 0)
+            if dawdling { urge += lerp(0.12, 0.5, clamp(aggression - 0.5, 0, 1)) }
             urge *= aggression
             if carrier.action == .shield { urge *= 0.3 }
             if carrier.action == .skill { urge *= 0.5 }
