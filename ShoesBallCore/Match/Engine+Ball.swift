@@ -95,10 +95,22 @@ extension MatchEngine {
 
     // MARK: - Contacts
 
+    /// True while a pass is so newly struck that this opponent of the passer has not had time to move for it.
+    /// Keepers are never caught like this, and nor is anybody once the ball has been touched again.
+    func isCaughtCold(_ i: Int) -> Bool {
+        guard let age = state.passAge, let passer = state.lastTouch else { return false }
+        let p = state.players[i]
+        guard p.team != state.players[passer].team, !p.isKeeper else { return false }
+        let window = isHuman(i) ? 0.14 : 0.1 + difficulty(of: p.team).reaction * 0.42
+        return age < window
+    }
+
     mutating func resolveBallContacts(_ dt: Double) {
         // Players who have asked for a kick start their swing once the ball is within range.
         for i in state.players.indices where state.players[i].onPitch && state.players[i].intent != nil {
             guard state.players[i].action == .none || state.players[i].action == .shield || state.players[i].action == .skill else { continue }
+            // A pass struck a moment ago cannot be hit first time by the opponent beside the passer either.
+            if isCaughtCold(i) { continue }
             state.players[i].intentAge += dt
             let p = state.players[i]
             let d = p.pos.distance(to: ballXY)
@@ -135,22 +147,17 @@ extension MatchEngine {
         // A pass that has only just been struck is past the man beside the passer before he can move for it:
         // for a moment an opponent only stops it with his body, by standing in its way. Shots are left out,
         // so a defender throwing himself in front of one blocks it as he always did.
-        let kickerTeam = state.passAge == nil ? nil : state.lastTouch.map { state.players[$0].team }
-        let passAge = state.passAge ?? 1
         let fresh = state.owner == nil && ball.vel.xy.length > 8 && ball.pos.z <= 1.3
         var blocked = false
         for i in state.players.indices where state.players[i].onPitch {
             let p = state.players[i]
             guard p.touchCooldown <= 0 else { continue }
             var caughtCold = false
-            if fresh, let kickerTeam, p.team != kickerTeam, !p.isKeeper {
-                let window = isHuman(i) ? 0.14 : 0.1 + difficulty(of: p.team).reaction * 0.42
-                if passAge < window {
-                    // Measured against the stretch the ball covers this step, so a fast one cannot slip through him.
-                    let previous = ball.pos.xy - ball.vel.xy * dt
-                    guard distanceToSegment(p.pos, previous, ball.pos.xy).0 <= 0.34 else { continue }
-                    caughtCold = true
-                }
+            if fresh, isCaughtCold(i) {
+                // Measured against the stretch the ball covers this step, so a fast one cannot slip through him.
+                let previous = ball.pos.xy - ball.vel.xy * dt
+                guard distanceToSegment(p.pos, previous, ball.pos.xy).0 <= 0.34 else { continue }
+                caughtCold = true
             }
             guard p.action == .none || p.action == .shield || p.action == .skill || p.action == .jump else { continue }
             let d = p.pos.distance(to: ball.pos.xy)

@@ -103,6 +103,118 @@ final class GameplayFeelTests: XCTestCase {
         XCTAssertGreaterThan(caught, 1)
     }
 
+    /// A passer at the centre spot, a team-mate fourteen metres up the pitch, one opponent placed by the test
+    /// and everybody else sent to the corners. Returns who touched the ball next, and how far it had gone.
+    private func passPastAnOpponent(offLine: Double, along: Double) -> (touchedByOpponent: Bool, controlledByOpponent: Bool, travelled: Double) {
+        var setup = TestSquads.match(seed: 9, halfMinutes: 3, difficulty: .professional)
+        setup.controllers = [ControllerSetup(team: 0)]
+        var m = MatchEngine(setup: setup)
+        var guardTicks = 0
+        while m.state.phase != .play, guardTicks < 600 { m.step(inputs: [PadInput()]); guardTicks += 1 }
+        let d = m.direction(0)
+        let mine = m.state.players.indices.filter { m.state.players[$0].onPitch && m.state.players[$0].team == 0 && m.state.players[$0].slot != 0 }
+        let theirs = m.state.players.indices.filter { m.state.players[$0].onPitch && m.state.players[$0].team == 1 && m.state.players[$0].slot != 0 }
+        let passer = mine[0], mate = mine[1], opponent = theirs[0]
+        for (n, i) in (mine.dropFirst(2) + theirs.dropFirst()).enumerated() {
+            m.state.players[i].pos = Vec2(-40 * d, n % 2 == 0 ? 30 : -30)
+            m.state.players[i].vel = .zero
+        }
+        for i in [passer, mate, opponent] { m.state.players[i].vel = .zero; m.state.players[i].action = .none; m.state.players[i].touchCooldown = 0 }
+        m.state.players[passer].pos = .zero
+        m.state.players[passer].facing = d > 0 ? 0 : .pi
+        m.state.players[mate].pos = Vec2(14 * d, 0)
+        m.state.players[opponent].pos = Vec2(along * d, offLine)
+        // He stands his ground: the test is about the ball going past him, not about a tackle.
+        m.state.players[opponent].reactionTimer = 5
+        m.state.ball.pos = Vec3(0.4 * d, 0, Pitch.ballRadius)
+        m.state.ball.vel = .zero
+        m.state.owner = passer
+        m.state.lastTouch = passer
+        m.state.possessionTeam = 0
+        m.state.controlled[0] = passer
+        m.requestKick(passer, KickIntent(kind: .pass, direction: Vec2(d, 0), power: 0.4, targetIndex: mate))
+        var touchedByOpponent = false, controlled = false
+        for _ in 0..<120 {
+            m.step(inputs: [PadInput()])
+            if let last = m.state.lastTouch, m.state.players[last].team == 1 { touchedByOpponent = true }
+            if let o = m.state.owner, m.state.players[o].team == 1 { controlled = true }
+            if touchedByOpponent || m.state.owner == mate { break }
+        }
+        return (touchedByOpponent, controlled, abs(m.ballXY.x))
+    }
+
+    func testAPassGoesPastTheOpponentStandingBesideThePasser() {
+        // Half a metre off the line and a metre up it: close enough to have taken it off the passer's toe before.
+        let beside = passPastAnOpponent(offLine: 0.55, along: 1.2)
+        XCTAssertFalse(beside.touchedByOpponent, "the man beside the passer took a pass he had no time to move for")
+        XCTAssertGreaterThan(beside.travelled, 3)
+    }
+
+    func testAPassStruckStraightAtAnOpponentIsBlockedButNotBroughtUnderControl() {
+        let inTheWay = passPastAnOpponent(offLine: 0.05, along: 1.6)
+        XCTAssertTrue(inTheWay.touchedByOpponent, "the ball went through a man standing in its way")
+        XCTAssertFalse(inTheWay.controlledByOpponent, "he killed dead a pass hit at him from a stride away")
+    }
+
+    func testAnOpponentFurtherUpTheLineStillCutsThePassOut() {
+        // Nine metres on he has had time to see it coming.
+        let waiting = passPastAnOpponent(offLine: 0.3, along: 9)
+        XCTAssertTrue(waiting.touchedByOpponent, "a pass hit straight at a waiting opponent got through")
+    }
+
+    func testTheUsersButtonsAreAnsweredAtOnce() {
+        // Tap pass a second and a half after getting the ball, over and over, jogging and sprinting.
+        var answered = 0, ignored = 0, slow = 0
+        for seed: UInt64 in [41, 42] {
+            for sprinting in [false, true] {
+                var m = humanMatch(seed: seed)
+                var ticks = 0, ownedFor = 0
+                var pressAt: Int?, releaseAt: Int?
+                while m.state.phase != .finished, ticks < 60 * 60 * 10 {
+                    var pad = PadInput()
+                    let me = m.state.controlled[0]
+                    if me >= 0, m.state.phase == .play {
+                        let p = m.state.players[me]
+                        let goal = Vec2(Pitch.halfLength * m.direction(0), 0)
+                        if m.state.owner == me {
+                            ownedFor += 1
+                            pad.move = (goal - p.pos).normalized
+                            pad.sprint = sprinting
+                            if pressAt == nil, releaseAt == nil, ownedFor > 90 { pressAt = ticks }
+                            if let pressed = pressAt, releaseAt == nil {
+                                if ticks - pressed < 4 { pad.pass = true } else { releaseAt = ticks }
+                            }
+                        } else {
+                            // The ball was won off him while the button was down: that press is not counted.
+                            if releaseAt == nil { pressAt = nil }
+                            ownedFor = 0
+                            if m.state.owner == nil { pad.move = (m.ballXY - p.pos).normalized }
+                        }
+                    }
+                    if m.state.phase == .halfTime { m.resume() }
+                    let events = m.step(inputs: [pad])
+                    ticks += 1
+                    for event in events {
+                        if case .kick(let player, _, _) = event, let released = releaseAt, m.state.players[player].team == 0 {
+                            answered += 1
+                            if ticks - released > 12 { slow += 1 }
+                            pressAt = nil
+                            releaseAt = nil
+                        }
+                    }
+                    if let released = releaseAt, ticks - released > 60 {
+                        ignored += 1
+                        pressAt = nil
+                        releaseAt = nil
+                    }
+                }
+            }
+        }
+        XCTAssertGreaterThan(answered, 60)
+        XCTAssertLessThan(Double(ignored) / Double(answered + ignored), 0.08, "\(ignored) presses of \(answered + ignored) did nothing")
+        XCTAssertLessThan(Double(slow) / Double(answered), 0.05, "\(slow) passes of \(answered) left the foot late")
+    }
+
     func testPassesPlayedWithHelpMostlyReachATeamMateEvenFromCarelessHands() {
         // A careless player: runs straight at goal and only passes, straight ahead, when someone closes him down.
         var played = 0, completed = 0
