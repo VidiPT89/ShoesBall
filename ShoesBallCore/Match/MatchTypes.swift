@@ -617,6 +617,9 @@ struct MatchState: Codable, Hashable {
     var shotTeam: Int?
     var shotTimer = 0.0
     var looseTime = 0.0
+    /// Seconds since a pass left a boot, until the next touch of any kind. Nil when the last touch was not
+    /// a pass, and in matches saved before this was kept.
+    var passAge: Double?
     var restartImmunity = 0.0
     var lastRestartKind: RestartKind?
     var firstTouchAfterRestart = false

@@ -262,7 +262,8 @@ extension MatchEngine {
             let handling = Double(p.attributes.handling) / 99
             let wasShot = state.lastKickWasShot && state.shotTeam != team
             let stretch = unlerp(0.3, reach, flat)
-            let holdLimit = lerp(13, 25, handling) - (diving ? 5 : 0) - stretch * 4 - (weather == .rain ? 2.5 : 0)
+            // A shot straight at a set keeper is gathered; it is the stretch and the dive that turn a catch into a parry.
+            let holdLimit = lerp(16, 29, handling) - (diving ? 6 : 0) - stretch * 4 - (weather == .rain ? 2.5 : 0)
             let hardness = clamp(speed / 34 * 0.6 + stretch * 0.4 + (diving ? 0.2 : 0), 0, 1)
 
             if speed < holdLimit {

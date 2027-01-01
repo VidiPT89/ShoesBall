@@ -52,6 +52,33 @@ enum GroundPainter {
                 ctx.setFillColor(Textures.rgb(i % 2 == 0 ? grassA : grassB))
                 ctx.fill(CGRect(x: -hl + Double(i) * band, y: -hw, width: band + 0.02, height: Pitch.width))
             }
+            if !snow {
+                // Mown across as well as along, so the surface reads as a chequerboard of light and dark.
+                let rows = 12
+                let row = Pitch.width / Double(rows)
+                for j in 0..<rows where j % 2 == 0 {
+                    ctx.setFillColor(Textures.rgb(0x0B3D1C, 0.1))
+                    ctx.fill(CGRect(x: -hl, y: -hw + Double(j) * row, width: Pitch.length, height: row))
+                }
+                // Grain: thousands of short blades, lighter and darker, so the grass is never a flat colour.
+                ctx.setLineWidth(0.07)
+                for index in 0..<9000 {
+                    let x = rng.double(-hl - 4, hl + 4), y = rng.double(-hw - 4, hw + 4)
+                    ctx.setStrokeColor(index % 2 == 0 ? Textures.rgb(0xCFF5B0, 0.1) : Textures.rgb(0x0A2E14, 0.12))
+                    ctx.move(to: CGPoint(x: x, y: y))
+                    ctx.addLine(to: CGPoint(x: x + rng.double(-0.12, 0.12), y: y + rng.double(0.25, 0.6)))
+                    ctx.strokePath()
+                }
+                // Sun or floodlight falling across the pitch: brighter towards the far touchline.
+                if let sweep = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                          colors: [Textures.rgb(0x000000, 0.1), Textures.rgb(0xFFFFFF, 0), Textures.rgb(0xF6FFD8, 0.09)] as CFArray,
+                                          locations: [0, 0.5, 1]) {
+                    ctx.saveGState()
+                    ctx.clip(to: CGRect(x: -hl - 4, y: -hw - 4, width: (hl + 4) * 2, height: (hw + 4) * 2))
+                    ctx.drawLinearGradient(sweep, start: CGPoint(x: 0, y: -hw - 4), end: CGPoint(x: 0, y: hw + 4), options: [])
+                    ctx.restoreGState()
+                }
+            }
             // Wear in the goalmouths and the centre circle.
             for (x, y, r) in [(-hl + 4, 0.0, 7.0), (hl - 4, 0.0, 7.0), (0.0, 0.0, 6.0)] {
                 if let worn = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),

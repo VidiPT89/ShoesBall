@@ -43,9 +43,29 @@ final class PlayerNode: SKNode {
     private let hipHeight: CGFloat = 0.86
     private let shoulderHeight: CGFloat = 1.42
 
-    init(style: Style) {
+    /// Shadows thrown along the grass: one from the sun, two fainter ones from the floodlights at night.
+    private var casts: [SKSpriteNode] = []
+
+    init(style: Style, light: TimeOfDay = .afternoon) {
         self.style = style
         super.init()
+        let throwsTo: [(angle: CGFloat, length: CGFloat, alpha: CGFloat)]
+        switch light {
+        case .afternoon: throwsTo = [(-0.5, 1.5, 0.34)]
+        case .sunset: throwsTo = [(-0.16, 3.0, 0.38)]
+        // Only the two that fall towards the camera: the others would lie across whoever stands behind.
+        case .night: throwsTo = [(-0.62, 1.7, 0.22), (.pi + 0.62, 1.7, 0.22)]
+        }
+        for cast in throwsTo {
+            let node = SKSpriteNode(texture: Textures.softShadow)
+            node.anchorPoint = CGPoint(x: 0.12, y: 0.5)
+            node.size = CGSize(width: cast.length * u, height: 0.42 * u)
+            node.zRotation = cast.angle
+            node.alpha = cast.alpha
+            node.zPosition = -1.5
+            addChild(node)
+            casts.append(node)
+        }
         build()
         apply(style)
     }
@@ -310,5 +330,7 @@ final class PlayerNode: SKNode {
         let lying = min(1, abs(lean) / 1.2)
         shadow.xScale = (1 + 0.9 * lying) * (1 - 0.4 * air)
         shadow.position = CGPoint(x: -side * lying * 0.5 * u, y: 0)
+        // A man off the ground, or flat on it, throws a shorter shadow.
+        for cast in casts { cast.xScale = (1 - 0.5 * air) * (1 - 0.55 * lying) }
     }
 }

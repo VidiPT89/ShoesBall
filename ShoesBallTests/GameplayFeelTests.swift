@@ -135,7 +135,7 @@ final class GameplayFeelTests: XCTestCase {
             completed += m.state.teams[0].stats.passesCompleted
         }
         XCTAssertGreaterThan(played, 60)
-        XCTAssertGreaterThan(Double(completed) / Double(played), 0.5, "\(completed) of \(played) passes arrived")
+        XCTAssertGreaterThan(Double(completed) / Double(played), 0.55, "\(completed) of \(played) passes arrived")
     }
 }
 

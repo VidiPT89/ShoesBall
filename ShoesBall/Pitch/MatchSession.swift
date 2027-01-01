@@ -563,6 +563,7 @@ final class MatchSession {
                 trail = boot.trail
                 if engine.isHuman(player) { haptics?.play(.kick(power: clamp(speed / 30, 0.2, 1))) }
                 if speed > 17, kind != .header { scene.kickUpTurf(at: s.ball.pos.xy, strength: (speed - 12) / 20) }
+                if speed > 23, kind == .shot || kind == .freeKick || kind == .penalty { scene.punchCamera(clamp((speed - 20) / 120, 0.03, 0.09)) }
             case .bounce(let speed):
                 if speed > 2 { audio?.play(.bounce(power: clamp(speed / 14, 0.1, 1))) }
                 if speed > 5 { scene.kickUpTurf(at: s.ball.pos.xy, strength: speed / 22) }

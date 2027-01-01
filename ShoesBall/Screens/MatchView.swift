@@ -155,7 +155,8 @@ struct MatchView: View {
             Spacer(minLength: 0)
             if settings.data.radar, !session.isReplaying {
                 RadarView(session: session)
-                    .opacity(0.85)
+                    .scaleEffect(0.82, anchor: .bottom)
+                    .opacity(0.78)
                     .allowsHitTesting(false)
                     .padding(.bottom, 4)
             }

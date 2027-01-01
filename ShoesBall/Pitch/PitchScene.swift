@@ -82,6 +82,8 @@ final class PitchScene: SKScene {
     private var cameraPoint = CGPoint.zero
     private var cameraScale: CGFloat = 1
     private var shake = 0.0
+    private var punch = 0.0
+    private var lastPuff = 0.0
     private var hasCamera = false
 
     init(look: GroundPainter.Look, styles: [PlayerNode.Style], options: SceneOptions) {
@@ -184,7 +186,7 @@ final class PitchScene: SKScene {
         ball.addChild(ballRim)
 
         for style in styles {
-            let node = PlayerNode(style: style)
+            let node = PlayerNode(style: style, light: look.time)
             node.isHidden = true
             world.addChild(node)
             playerNodes.append(node)
@@ -276,9 +278,27 @@ final class PitchScene: SKScene {
             let farPath = CGMutablePath()
             farPath.addPath(mesh(p(x0, w, 0), p(x1, w, 0), p(x1, w, backHeight), p(x0, w, h), columns: 4, rows: 5))
             farPath.addPath(mesh(p(x1, -w, 0), p(x1, w, 0), p(x1, w, backHeight), p(x1, -w, backHeight), columns: 12, rows: 5))
+            // The goal's shadow on the grass and a faint sheet behind the mesh, so the net reads as a surface.
+            let shade = CGMutablePath()
+            shade.addLines(between: [p(x0, -w, 0), p(x0, w, 0), p(x1, w, 0), p(x1, -w, 0)])
+            shade.closeSubpath()
+            let shadeNode = SKShapeNode(path: shade)
+            shadeNode.fillColor = PlatformColor(hex: 0x000000, alpha: 0.14)
+            shadeNode.strokeColor = .clear
+            shadeNode.zPosition = -45
+            world.addChild(shadeNode)
+            let sheet = CGMutablePath()
+            sheet.addLines(between: [p(x1, -w, 0), p(x1, w, 0), p(x1, w, backHeight), p(x1, -w, backHeight)])
+            sheet.closeSubpath()
+            let sheetNode = SKShapeNode(path: sheet)
+            sheetNode.fillColor = PlatformColor(hex: 0xFFFFFF, alpha: 0.1)
+            sheetNode.strokeColor = .clear
+            sheetNode.zPosition = Projection.depth(w) - 3
+            world.addChild(sheetNode)
+
             let far = SKShapeNode(path: farPath)
-            far.strokeColor = PlatformColor(hex: 0xFFFFFF, alpha: 0.34)
-            far.lineWidth = 0.8
+            far.strokeColor = PlatformColor(hex: 0xFFFFFF, alpha: 0.5)
+            far.lineWidth = 0.9
             far.zPosition = Projection.depth(w) - 2
             world.addChild(far)
             nets.append(far)
@@ -287,8 +307,8 @@ final class PitchScene: SKScene {
             nearPath.addPath(mesh(p(x0, -w, 0), p(x1, -w, 0), p(x1, -w, backHeight), p(x0, -w, h), columns: 4, rows: 5))
             nearPath.addPath(mesh(p(x0, -w, h), p(x0, w, h), p(x1, w, backHeight), p(x1, -w, backHeight), columns: 12, rows: 3))
             let near = SKShapeNode(path: nearPath)
-            near.strokeColor = PlatformColor(hex: 0xFFFFFF, alpha: 0.26)
-            near.lineWidth = 0.8
+            near.strokeColor = PlatformColor(hex: 0xFFFFFF, alpha: 0.4)
+            near.lineWidth = 0.9
             near.zPosition = Projection.depth(-w) + 2
             world.addChild(near)
             nets.append(near)
@@ -297,9 +317,16 @@ final class PitchScene: SKScene {
                 let path = CGMutablePath()
                 path.move(to: a)
                 path.addLine(to: b)
+                // A dark edge under the white, so the frame stands off grass and net alike.
+                let edge = SKShapeNode(path: path)
+                edge.strokeColor = PlatformColor(hex: 0x05070A, alpha: 0.55)
+                edge.lineWidth = 5.4
+                edge.lineCap = .round
+                edge.zPosition = depth - 0.1
+                world.addChild(edge)
                 let node = SKShapeNode(path: path)
                 node.strokeColor = PlatformColor(hex: 0xFFFFFF)
-                node.lineWidth = 2.6
+                node.lineWidth = 3.4
                 node.lineCap = .round
                 node.zPosition = depth
                 world.addChild(node)
@@ -420,6 +447,12 @@ final class PitchScene: SKScene {
 
     // MARK: - Effects called by the match
 
+    /// The camera jumps in a touch on a thumping strike and eases back out.
+    func punchCamera(_ amount: Double) {
+        guard !options.reduceMotion else { return }
+        punch = max(punch, amount)
+    }
+
     func shakeCamera(_ amount: Double) {
         guard !options.reduceFlashes else { return }
         shake = max(shake, amount)
@@ -490,6 +523,19 @@ final class PitchScene: SKScene {
         }
         let k = CGFloat(clamp(strength, 0.2, 1))
         scatter(at: point, depth: Projection.depth(spot.y), colours: colours, count: Int(4 + 8 * k), speed: 10 + 20 * k, lift: 6 + 14 * k, size: 2.6, seconds: 0.5)
+    }
+
+    private func puff(at spot: Vec2) {
+        guard !calm, effects.children.count < 220 else { return }
+        let node = SKSpriteNode(texture: Textures.glow)
+        node.colorBlendFactor = 1
+        node.color = PlatformColor(hex: look.weather == .rain ? 0xCFE6FF : (look.weather == .snow ? 0xFFFFFF : 0xDDEFC4))
+        node.size = CGSize(width: 7, height: 4.5)
+        node.alpha = 0.42
+        node.position = Projection.point(spot)
+        node.zPosition = -33
+        effects.addChild(node)
+        node.run(.sequence([.group([.scale(to: 2.6, duration: 0.45), .fadeOut(withDuration: 0.45), .moveBy(x: 0, y: 3, duration: 0.45)]), .removeFromParent()]))
     }
 
     /// A bright burst where the ball met something hard: the woodwork, or a keeper's gloves.
@@ -610,6 +656,13 @@ final class PitchScene: SKScene {
                 path.addLines(between: trailPoints)
                 trail.path = path
             }
+        }
+
+        // The man running flat out with the ball leaves little puffs behind his heels.
+        if let o = frame.owner, frame.players.indices.contains(o), frame.players[o].speed > 6.4, frame.players[o].height < 0.05,
+           clock - lastPuff > 0.16 {
+            lastPuff = clock
+            puff(at: frame.players[o].pos)
         }
 
         drawMarkers(frame, overlay)
@@ -789,7 +842,8 @@ final class PitchScene: SKScene {
         // on a tablet the footballers stay a comfortable size.
         let aspect = Double(size.width / size.height)
         let fit = max(1, (1.9 / aspect).squareRoot())
-        let targetScale = CGFloat(metres * overlay.zoom * fit) * Projection.ppm / size.width
+        let targetScale = CGFloat(metres * overlay.zoom * fit * (1 - punch)) * Projection.ppm / size.width
+        punch *= exp(-dt * 3.2)
         let target = Projection.point(overlay.focus)
 
         if !hasCamera || overlay.snapCamera {
@@ -800,7 +854,7 @@ final class PitchScene: SKScene {
             let follow = CGFloat(1 - exp(-dt * 4.2))
             cameraPoint.x += (target.x - cameraPoint.x) * follow
             cameraPoint.y += (target.y - cameraPoint.y) * follow
-            cameraScale += (targetScale - cameraScale) * CGFloat(1 - exp(-dt * 2.4))
+            cameraScale += (targetScale - cameraScale) * CGFloat(1 - exp(-dt * (punch > 0.01 ? 7 : 2.4)))
         }
 
         // Never show beyond the painted surroundings.

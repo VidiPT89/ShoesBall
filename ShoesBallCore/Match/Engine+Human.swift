@@ -199,11 +199,11 @@ extension MatchEngine {
                         dir = .zero
                         effort = 0
                     }
-                } else if state.receiver == i {
-                    // It will not come to him where he stands: he goes after it.
-                    let to = ballRestPoint - p.pos
+                } else if state.receiver == i, dir == .zero {
+                    // It will not come to him where he stands: left to himself he goes after it, as far as the line.
+                    let to = Pitch.clampInside(ballRestPoint, margin: 0.5) - p.pos
                     if to.length > 0.5 {
-                        dir = dir == .zero ? to.normalized : (dir * 0.25 + to.normalized * 0.75).normalized
+                        dir = to.normalized
                         effort = 1
                     }
                 }
@@ -367,7 +367,7 @@ extension MatchEngine {
                 intent.curl = 0
                 return intent
             }
-            if config.passAssist != .manual, let r = chooseReceiver(i, direction: dir, cone: hasStick ? 0.7 : 1.4, preferForward: true, minDistance: 14) {
+            if config.passAssist != .manual, let r = chooseReceiver(i, direction: dir, cone: hasStick ? 0.7 : 1.4, preferForward: true, minDistance: 14, ground: false) {
                 return KickIntent(kind: .lob, direction: (state.players[r].pos - origin).normalized, power: power, targetIndex: r)
             }
             return KickIntent(kind: .lob, direction: dir, power: power, targetPoint: origin + dir * (20 + 32 * power))
@@ -421,7 +421,7 @@ extension MatchEngine {
     }
 
     /// The team-mate a pass in `dir` is most plausibly meant for.
-    func chooseReceiver(_ i: Int, direction dir: Vec2, cone: Double, preferForward: Bool, minDistance: Double = 2.5) -> Int? {
+    func chooseReceiver(_ i: Int, direction dir: Vec2, cone: Double, preferForward: Bool, minDistance: Double = 2.5, ground: Bool = true) -> Int? {
         let p = state.players[i]
         let team = p.team
         let origin = ballXY
@@ -447,10 +447,10 @@ extension MatchEngine {
                 let (across, t) = distanceToSegment(op, origin, q.pos)
                 guard t * dist > 0.6, t < 0.97 else { continue }
                 // The further along the pass he stands, the longer he has to step across to it.
-                let reach = 0.8 + max(0, t * dist / 14 - 0.22) * 4.6
-                if across < reach { blocked = max(blocked, 1 - across / reach) }
+                let reach = min(3.6, 0.8 + max(0, t * dist / 14 - 0.22) * 4.6)
+                if ground, across < reach { blocked = max(blocked, 1 - across / reach) }
                 // Right on the passer's toes he blocks it whatever the angle.
-                if t * dist < 3.2, across < 1.3 { blocked = 1 }
+                if ground, t * dist < 3.2, across < 1.3 { blocked = 1 }
             }
             score += blocked * 60 + (1 - unlerp(1.2, 4, space)) * 8
             if dist > 30 { score += (dist - 30) * 0.9 }

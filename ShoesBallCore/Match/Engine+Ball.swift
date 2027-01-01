@@ -12,6 +12,7 @@ extension MatchEngine {
     /// Records that `i` played the ball. `controlled` means he has it at his feet afterwards.
     mutating func touched(by i: Int, controlled: Bool) {
         let team = state.players[i].team
+        state.passAge = nil
         state.players[i].stats.touches += 1
 
         // Offside is judged when a player who was in an offside position gets involved.
@@ -85,6 +86,7 @@ extension MatchEngine {
             state.teams[team].stats.possessionTicks += 1
         }
         if state.restartImmunity > 0 { state.restartImmunity -= dt }
+        if let age = state.passAge { state.passAge = age + dt }
         for t in 0..<2 {
             state.teams[t].phaseTime += dt
             if state.teams[t].extraPress > 0 { state.teams[t].extraPress -= dt }
@@ -127,9 +129,11 @@ extension MatchEngine {
         let ball = state.ball
         var best: Int?
         var bestDistance = 10.0
-        // A ball that has only just been struck is past the man beside the kicker before he can move for it:
-        // for a moment an opponent only stops it with his body, by standing in its way.
-        let kickerTeam = state.lastTouch.map { state.players[$0].team }
+        // A pass that has only just been struck is past the man beside the passer before he can move for it:
+        // for a moment an opponent only stops it with his body, by standing in its way. Shots are left out,
+        // so a defender throwing himself in front of one blocks it as he always did.
+        let kickerTeam = state.passAge == nil ? nil : state.lastTouch.map { state.players[$0].team }
+        let passAge = state.passAge ?? 1
         let fresh = state.owner == nil && ball.vel.xy.length > 8 && ball.pos.z <= 1.3
         var blocked = false
         for i in state.players.indices where state.players[i].onPitch {
@@ -138,8 +142,10 @@ extension MatchEngine {
             var caughtCold = false
             if fresh, let kickerTeam, p.team != kickerTeam, !p.isKeeper {
                 let window = isHuman(i) ? 0.14 : 0.1 + difficulty(of: p.team).reaction * 0.42
-                if state.looseTime < window {
-                    guard p.pos.distance(to: ball.pos.xy) <= 0.34 else { continue }
+                if passAge < window {
+                    // Measured against the stretch the ball covers this step, so a fast one cannot slip through him.
+                    let previous = ball.pos.xy - ball.vel.xy * dt
+                    guard distanceToSegment(p.pos, previous, ball.pos.xy).0 <= 0.34 else { continue }
                     caughtCold = true
                 }
             }
@@ -157,7 +163,7 @@ extension MatchEngine {
             }
             // The man on the ball keeps a small edge in a tie.
             let effective = state.owner == i ? d - 0.12 : d
-            if d <= reach, effective < bestDistance {
+            if d <= reach || caughtCold, effective < bestDistance {
                 best = i
                 bestDistance = effective
                 blocked = caughtCold
@@ -353,7 +359,10 @@ extension MatchEngine {
             || (intent.kind == .header && intent.targetIndex == nil && isGoalward(outcome.velocity, team: team))
         if isShot {
             registerShot(i, velocity: outcome.velocity, penalty: intent.kind == .penalty)
-        } else if intent.kind != .clearance {
+            state.receiver = nil
+        } else if intent.kind == .clearance {
+            state.receiver = nil
+        } else {
             state.players[i].stats.passes += 1
             state.teams[team].stats.passes += 1
             state.passer = i
@@ -364,6 +373,7 @@ extension MatchEngine {
                 state.players[r].role = .receive
                 preselect(receiver: r, team: team)
             }
+            state.passAge = 0
         }
 
         if setup.rules.offside, !exempt, intent.kind != .penalty {
