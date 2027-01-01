@@ -87,6 +87,7 @@ final class PitchScene: SKScene {
     private var shake = 0.0
     private var punch = 0.0
     private var lastPuff = 0.0
+    private var lastTwinkle = 0.0
     private var hasCamera = false
 
     init(look: GroundPainter.Look, styles: [PlayerNode.Style], options: SceneOptions) {
@@ -374,6 +375,22 @@ final class PitchScene: SKScene {
     }
 
     private func buildAtmosphere() {
+        if !calm {
+            // The boards along the far touchline are lit: a bright band runs down them, over and over.
+            let far = Pitch.halfWidth + 7.85
+            let from = Projection.point(Vec2(-Pitch.halfLength - 18, far))
+            let to = Projection.point(Vec2(Pitch.halfLength + 18, far))
+            let sweep = SKSpriteNode(texture: Textures.glow)
+            sweep.colorBlendFactor = 1
+            sweep.color = .white
+            sweep.blendMode = .add
+            sweep.alpha = look.time == .night ? 0.5 : 0.3
+            sweep.size = CGSize(width: 16 * Projection.ppm, height: 1.5 * Projection.ppm * Projection.tilt)
+            sweep.position = from
+            sweep.zPosition = -50
+            world.addChild(sweep)
+            sweep.run(.repeatForever(.sequence([.move(to: to, duration: 7), .wait(forDuration: 2.5), .move(to: from, duration: 0)])))
+        }
         if look.time == .night {
             // Floodlight pools at the four corners.
             for sx in [-1.0, 1.0] {
@@ -672,6 +689,23 @@ final class PitchScene: SKScene {
            clock - lastPuff > 0.16 {
             lastPuff = clock
             puff(at: frame.players[o].pos)
+        }
+
+        // A full ground is never still: here and there in the stands somebody takes a picture.
+        if look.time == .night, !options.reduceFlashes, !calm, clock - lastTwinkle > 0.5 {
+            lastTwinkle = clock
+            let hl = Pitch.halfLength, hw = Pitch.halfWidth
+            let spot = Vec2(Double.random(in: -hl...hl), (Bool.random() ? 1 : -1) * (hw + Double.random(in: 11...24)))
+            let light = SKSpriteNode(texture: Textures.glow)
+            light.colorBlendFactor = 1
+            light.color = .white
+            light.blendMode = .add
+            light.size = CGSize(width: 18, height: 18)
+            light.position = Projection.point(spot)
+            light.zPosition = 9500
+            light.alpha = 0
+            effects.addChild(light)
+            light.run(.sequence([.fadeAlpha(to: 0.8, duration: 0.04), .fadeOut(withDuration: 0.2), .removeFromParent()]))
         }
 
         drawMarkers(frame, overlay)
