@@ -5,49 +5,71 @@ struct Scoreboard: View {
     @Environment(LanguageManager.self) private var lang
 
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 13, style: .continuous)
         HStack(spacing: 0) {
             team(0)
-            Text(verbatim: "\(session.homeGoals)")
-                .frame(minWidth: 30)
-                .accessibilityIdentifier("hud.homeGoals")
-            Text(verbatim: "–").foregroundStyle(Tokens.warmWhite.opacity(0.5))
-            Text(verbatim: "\(session.awayGoals)")
-                .frame(minWidth: 30)
-                .accessibilityIdentifier("hud.awayGoals")
+            // The score sits on its own plate, as on a broadcast caption, and the digits roll when it changes.
+            HStack(spacing: 5) {
+                Text(verbatim: "\(session.homeGoals)")
+                    .contentTransition(.numericText(value: Double(session.homeGoals)))
+                    .frame(minWidth: 22)
+                    .accessibilityIdentifier("hud.homeGoals")
+                Text(verbatim: "–").foregroundStyle(Tokens.warmWhite.opacity(0.45))
+                Text(verbatim: "\(session.awayGoals)")
+                    .contentTransition(.numericText(value: Double(session.awayGoals)))
+                    .frame(minWidth: 22)
+                    .accessibilityIdentifier("hud.awayGoals")
+            }
+            .font(Tokens.number(.title3, weight: .black))
+            .padding(.horizontal, 10)
+            .frame(minHeight: 38)
+            .background(Color.white.opacity(0.1))
+            .animation(Tokens.snappy, value: session.homeGoals + session.awayGoals)
             team(1)
             HStack(spacing: 4) {
                 Text(session.clockText)
                     .accessibilityIdentifier("hud.clock")
                 if !session.addedText.isEmpty {
-                    Text(session.addedText).foregroundStyle(Tokens.amber)
+                    Text(session.addedText).foregroundStyle(Tokens.ink.opacity(0.6))
                 }
             }
-            .padding(.horizontal, 10)
-            .frame(minHeight: 34)
+            .padding(.horizontal, 12)
+            .frame(minHeight: 38)
             .background(Tokens.brandGradient)
             .foregroundStyle(Tokens.ink)
         }
         .font(Tokens.number(.headline, weight: .heavy))
         .foregroundStyle(Tokens.warmWhite)
-        .background(Tokens.ink.opacity(0.86))
-        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Color.white.opacity(0.12)))
+        .background(LinearGradient(colors: [Color(hex: 0x1B1E31, opacity: 0.94), Color(hex: 0x06070E, opacity: 0.94)], startPoint: .top, endPoint: .bottom))
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(LinearGradient(colors: [.white.opacity(0.35), .white.opacity(0.06)], startPoint: .top, endPoint: .bottom)))
+        .shadow(color: .black.opacity(0.45), radius: 10, y: 4)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: "\(session.teamName(0)) \(session.homeGoals), \(session.teamName(1)) \(session.awayGoals), \(session.clockText)"))
     }
 
     private func team(_ index: Int) -> some View {
-        HStack(spacing: 6) {
+        HStack(spacing: 7) {
             if index == 1 { Spacer(minLength: 0) }
-            RoundedRectangle(cornerRadius: 2)
-                .fill(Color(session.state.teams[index].kit.primary))
-                .frame(width: 6, height: 20)
-                .overlay(RoundedRectangle(cornerRadius: 2).strokeBorder(Color.white.opacity(0.4), lineWidth: 0.5))
-            Text(session.shortName(index))
+            if index == 0 { kit(index) }
+            Text(session.shortName(index)).font(Tokens.label(.subheadline))
+            if index == 1 { kit(index) }
             if index == 0 { Spacer(minLength: 0) }
         }
-        .padding(.horizontal, 8)
-        .frame(width: 78, height: 34)
+        .padding(.horizontal, 9)
+        .frame(width: 86, height: 38)
+    }
+
+    /// The colours of a side, first and second, as a small flag.
+    private func kit(_ index: Int) -> some View {
+        let kit = session.state.teams[index].kit
+        return VStack(spacing: 0) {
+            Color(kit.primary)
+            Color(kit.secondary)
+        }
+        .frame(width: 8, height: 22)
+        .clipShape(RoundedRectangle(cornerRadius: 2.5, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 2.5, style: .continuous).strokeBorder(Color.white.opacity(0.45), lineWidth: 0.5))
     }
 }
 

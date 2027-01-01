@@ -92,8 +92,11 @@ struct ManagerHubView: View {
                         }
                     }
                     .padding(3)
-                    .background(Tokens.surfaceStrong, in: Capsule())
                 }
+                // The strip itself is the pill: tabs scroll inside it and never spill past its ends.
+                .background(Tokens.surfaceStrong, in: Capsule())
+                .clipShape(Capsule())
+                .overlay(Capsule().strokeBorder(Tokens.stroke))
                 .onAppear { proxy.scrollTo(session.tab) }
             }
             VStack(alignment: .trailing, spacing: 0) {

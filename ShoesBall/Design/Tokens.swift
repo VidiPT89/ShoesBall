@@ -23,10 +23,16 @@ enum Tokens {
 
     // MARK: - Surfaces and text, in both appearances
 
-    static let background = Color(light: 0xF7F3EA, dark: 0x0A0A0F)
-    static let backgroundRaised = Color(light: 0xEDE2CB, dark: 0x0D0D18)
-    static let surface = Color(light: 0xFFFDF8, dark: 0x12121F)
-    static let surfaceStrong = Color(light: 0xF1E8D6, dark: 0x1A1A2B)
+    static let background = Color(light: 0xF4EEE1, dark: 0x06070E)
+    static let backgroundRaised = Color(light: 0xEADFC8, dark: 0x0C0E1A)
+    static let surface = Color(light: 0xFFFBF3, dark: 0x10121F)
+    static let surfaceStrong = Color(light: 0xF0E6D2, dark: 0x1B1E31)
+    /// The lit upper edge of a raised surface, and the top of its gradient.
+    static let surfaceHigh = Color(light: 0xFFFFFF, dark: 0x1A1D30)
+    static let highlight = Color(light: 0xFFFFFF, dark: 0xFFFFFF, lightOpacity: 0.95, darkOpacity: 0.18)
+    static let shadow = Color(light: 0x5B3A00, dark: 0x000000, lightOpacity: 0.14, darkOpacity: 0.5)
+    /// The second glow of the backdrop: the green of a floodlit pitch.
+    static let turfGlow = Color(light: 0x1F8A3B, dark: 0x1F8A3B, lightOpacity: 0.10, darkOpacity: 0.22)
     static let stroke = Color(light: 0x735214, dark: 0xFFFFFF, lightOpacity: 0.16, darkOpacity: 0.09)
     static let text = Color(light: 0x0A0A0F, dark: 0xE2E8F0)
     static let textSecondary = Color(light: 0x5B5246, dark: 0x94A3B8)
@@ -61,6 +67,22 @@ enum Tokens {
                                        0x22C55E, 0x15692B, 0x5EEAD4, 0x38BDF8, 0x1D4ED8, 0x1E3A8A, 0x6366F1, 0xC084FC].map { RGB($0) }
 
     static let brandGradient = LinearGradient(colors: [burnt, orange, amber], startPoint: .bottomLeading, endPoint: .topTrailing)
+    /// A raised surface: lit from above.
+    static let surfaceGradient = LinearGradient(colors: [surfaceHigh, surface], startPoint: .top, endPoint: .bottom)
+    /// The rim of a raised surface: bright where the light catches it, fading down the sides.
+    static let rimGradient = LinearGradient(colors: [highlight, stroke, stroke.opacity(0.4)], startPoint: .top, endPoint: .bottom)
+
+    /// The colour each part of the game goes by in the menus.
+    static func tint(for section: String) -> Color {
+        switch section {
+        case "play": return orange
+        case "career": return Color(light: 0xC2410C, dark: 0xFB923C)
+        case "competitions": return Color(light: 0xA97700, dark: 0xFCBB00)
+        case "challenges": return Color(light: 0xBE123C, dark: 0xFB7185)
+        case "locker": return Color(light: 0x0F766E, dark: 0x2DD4BF)
+        default: return Color(light: 0x475569, dark: 0x94A3B8)
+        }
+    }
 
     // MARK: - Metrics
 
@@ -81,13 +103,18 @@ enum Tokens {
 
     // MARK: - Type
 
-    /// Rounded and heavy: titles and anything on the scoreboard.
-    static func display(_ size: CGFloat, weight: Font.Weight = .heavy) -> Font {
-        .system(size: size, weight: weight, design: .rounded)
+    /// Wide and black, as on a broadcast caption: the name of the game and the largest headings.
+    static func display(_ size: CGFloat, weight: Font.Weight = .black) -> Font {
+        .system(size: size, weight: weight).width(.expanded)
     }
 
     static func title(_ style: Font.TextStyle = .title2) -> Font {
-        .system(style, design: .rounded).weight(.heavy)
+        .system(style).weight(.heavy)
+    }
+
+    /// Small capitals for labels and section names.
+    static func label(_ style: Font.TextStyle = .caption) -> Font {
+        .system(style).weight(.heavy).width(.expanded)
     }
 
     static func body(_ style: Font.TextStyle = .body, weight: Font.Weight = .regular) -> Font {
@@ -96,7 +123,7 @@ enum Tokens {
 
     /// Numbers that line up in tables and never jiggle while they count.
     static func number(_ style: Font.TextStyle = .body, weight: Font.Weight = .semibold) -> Font {
-        .system(style, design: .rounded).weight(weight).monospacedDigit()
+        .system(style).weight(weight).monospacedDigit()
     }
 
     // MARK: - Motion

@@ -1,25 +1,55 @@
 import SwiftUI
 
-/// The dark-or-light backdrop every menu screen sits on: the base colour, a warm glow and faint pitch lines.
+/// The backdrop every menu screen sits on: a floodlit glow from one corner, the green of the turf from the other,
+/// and the lines of a pitch fading into the distance.
 struct ScreenBackground: View {
     var body: some View {
         ZStack {
-            Tokens.background
+            LinearGradient(colors: [Tokens.backgroundRaised, Tokens.background], startPoint: .top, endPoint: .bottom)
             GeometryReader { geo in
                 let w = geo.size.width, h = geo.size.height
                 Circle()
-                    .fill(RadialGradient(colors: [Tokens.glow, .clear], center: .center, startRadius: 0, endRadius: w * 0.45))
-                    .frame(width: w * 0.9, height: w * 0.9)
-                    .position(x: w * 0.92, y: -h * 0.1)
+                    .fill(RadialGradient(colors: [Tokens.glow, .clear], center: .center, startRadius: 0, endRadius: w * 0.42))
+                    .frame(width: w * 0.84, height: w * 0.84)
+                    .position(x: w * 0.96, y: -h * 0.12)
+                Circle()
+                    .fill(RadialGradient(colors: [Tokens.turfGlow, .clear], center: .center, startRadius: 0, endRadius: w * 0.4))
+                    .frame(width: w * 0.8, height: w * 0.8)
+                    .position(x: w * 0.02, y: h * 1.12)
                 Path { path in
-                    path.addEllipse(in: CGRect(x: w * 0.5 - h * 0.32, y: h * 0.5 - h * 0.32, width: h * 0.64, height: h * 0.64))
+                    let r = h * 0.34
+                    path.addEllipse(in: CGRect(x: w * 0.5 - r, y: h * 0.5 - r, width: r * 2, height: r * 2))
+                    path.addEllipse(in: CGRect(x: w * 0.5 - 3, y: h * 0.5 - 3, width: 6, height: 6))
                     path.move(to: CGPoint(x: w * 0.5, y: 0))
                     path.addLine(to: CGPoint(x: w * 0.5, y: h))
+                    path.addRect(CGRect(x: -2, y: h * 0.22, width: w * 0.13, height: h * 0.56))
+                    path.addRect(CGRect(x: w * 0.87 + 2, y: h * 0.22, width: w * 0.13, height: h * 0.56))
                 }
-                .stroke(Tokens.stroke, lineWidth: 2)
+                .stroke(Tokens.stroke, lineWidth: 1.5)
+                .mask(LinearGradient(colors: [.black.opacity(0.25), .black, .black.opacity(0.25)], startPoint: .leading, endPoint: .trailing))
             }
         }
         .ignoresSafeArea()
+    }
+}
+
+/// The look of anything raised above the backdrop: lit from above, with a bright rim and a soft shadow.
+struct RaisedSurface: ViewModifier {
+    var radius: CGFloat = Tokens.Radius.m
+    var lifted = true
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
+        content
+            .background(Tokens.surfaceGradient, in: shape)
+            .overlay(shape.strokeBorder(Tokens.rimGradient, lineWidth: 1))
+            .shadow(color: lifted ? Tokens.shadow : .clear, radius: 10, y: 5)
+    }
+}
+
+extension View {
+    func raisedSurface(radius: CGFloat = Tokens.Radius.m, lifted: Bool = true) -> some View {
+        modifier(RaisedSurface(radius: radius, lifted: lifted))
     }
 }
 
@@ -30,8 +60,7 @@ struct Card<Content: View>: View {
     var body: some View {
         content
             .padding(padding)
-            .background(Tokens.surface, in: RoundedRectangle(cornerRadius: Tokens.Radius.m, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: Tokens.Radius.m, style: .continuous).strokeBorder(Tokens.stroke))
+            .raisedSurface()
     }
 }
 
@@ -66,8 +95,11 @@ struct PrimaryButtonStyle: ButtonStyle {
             .padding(.vertical, compact ? Tokens.Space.s : Tokens.Space.m)
             .frame(minHeight: 44)
             .background(Tokens.brandGradient, in: Capsule())
-            .shadow(color: Tokens.glow, radius: configuration.isPressed ? 2 : 10, y: 3)
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            // The sheen of a lit edge along the top, so the button reads as something to press.
+            .overlay(Capsule().strokeBorder(LinearGradient(colors: [.white.opacity(0.65), .white.opacity(0)], startPoint: .top, endPoint: .center), lineWidth: 1.5))
+            .shadow(color: Tokens.glow, radius: configuration.isPressed ? 2 : 12, y: configuration.isPressed ? 1 : 5)
+            .scaleEffect(configuration.isPressed ? 0.95 : 1)
+            .brightness(configuration.isPressed ? -0.04 : 0)
             .opacity(isEnabled ? 1 : 0.4)
             .animation(Tokens.snappy, value: configuration.isPressed)
             .contentShape(Capsule())
@@ -86,9 +118,10 @@ struct SecondaryButtonStyle: ButtonStyle {
             .padding(.horizontal, compact ? Tokens.Space.l : Tokens.Space.xl)
             .padding(.vertical, compact ? Tokens.Space.s : Tokens.Space.m)
             .frame(minHeight: 44)
-            .background(Tokens.surfaceStrong, in: Capsule())
-            .overlay(Capsule().strokeBorder(Tokens.stroke))
-            .scaleEffect(configuration.isPressed ? 0.96 : 1)
+            .background(LinearGradient(colors: [Tokens.surfaceHigh, Tokens.surfaceStrong], startPoint: .top, endPoint: .bottom), in: Capsule())
+            .overlay(Capsule().strokeBorder(Tokens.rimGradient, lineWidth: 1))
+            .shadow(color: Tokens.shadow.opacity(configuration.isPressed ? 0 : 0.6), radius: 6, y: 3)
+            .scaleEffect(configuration.isPressed ? 0.95 : 1)
             .opacity(isEnabled ? 1 : 0.4)
             .animation(Tokens.snappy, value: configuration.isPressed)
             .contentShape(Capsule())
@@ -107,6 +140,8 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
     @Environment(Router.self) private var router
     @Environment(LanguageManager.self) private var lang
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var arrived = false
 
     var body: some View {
         ZStack {
@@ -122,24 +157,28 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
                             .font(.headline.weight(.bold))
                             .foregroundStyle(Tokens.text)
                             .frame(width: 44, height: 44)
-                            .background(Tokens.surfaceStrong, in: Circle())
+                            .background(Tokens.surfaceGradient, in: Circle())
+                            .overlay(Circle().strokeBorder(Tokens.rimGradient, lineWidth: 1))
+                            .shadow(color: Tokens.shadow, radius: 6, y: 3)
                             .contentShape(Circle())
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(TileButtonStyle())
                     .keyboardShortcut(.cancelAction)
                     .accessibilityLabel(lang.t("common.back"))
                     .accessibilityIdentifier("back")
+                    Capsule().fill(Tokens.brandGradient).frame(width: 5, height: 28)
                     Text(title)
-                        .font(Tokens.title(.title))
+                        .font(Tokens.title(.title).width(.expanded))
                         .foregroundStyle(Tokens.text)
                         .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .minimumScaleFactor(0.5)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: Tokens.Space.m)
                     trailing
                 }
                 .padding(.horizontal, Tokens.Space.xl)
                 .padding(.vertical, Tokens.Space.m)
+                Group {
                 if scrolls {
                     ScrollView {
                         content
@@ -153,8 +192,13 @@ struct ScreenScaffold<Content: View, Trailing: View>: View {
                         .padding(.bottom, Tokens.Space.l)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
+                }
+                // The screen settles into place as it opens.
+                .opacity(arrived ? 1 : 0)
+                .offset(y: arrived || reduceMotion ? 0 : 14)
             }
         }
+        .onAppear { withAnimation(Tokens.spring) { arrived = true } }
     }
 }
 
@@ -168,12 +212,18 @@ struct SectionHeader: View {
     let text: String
 
     var body: some View {
-        Text(text.uppercased())
-            .font(Tokens.body(.caption, weight: .bold))
-            .kerning(1.2)
-            .foregroundStyle(Tokens.accent)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
+        HStack(spacing: Tokens.Space.s) {
+            Capsule().fill(Tokens.brandGradient).frame(width: 14, height: 4)
+            Text(text.uppercased())
+                .font(Tokens.label())
+                .kerning(0.8)
+                .foregroundStyle(Tokens.accent)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 }
 
@@ -183,6 +233,7 @@ struct ChoiceBar<Value: Hashable>: View {
     @Binding var selection: Value
     var identifier: String = ""
     @Environment(AppModel.self) private var model
+    @Namespace private var pill
 
     var body: some View {
         HStack(spacing: Tokens.Space.xs) {
@@ -192,7 +243,7 @@ struct ChoiceBar<Value: Hashable>: View {
                     guard !selected else { return }
                     model.audio.play(.uiToggle)
                     model.haptics.play(.selection)
-                    selection = option.value
+                    withAnimation(Tokens.snappy) { selection = option.value }
                 } label: {
                     Text(option.label)
                         .font(Tokens.body(.subheadline, weight: .semibold))
@@ -202,7 +253,12 @@ struct ChoiceBar<Value: Hashable>: View {
                         .padding(.horizontal, Tokens.Space.m)
                         .frame(minHeight: 36)
                         .background {
-                            if selected { Capsule().fill(Tokens.brandGradient) }
+                            // One pill that slides between the choices.
+                            if selected {
+                                Capsule().fill(Tokens.brandGradient)
+                                    .shadow(color: Tokens.glow, radius: 6, y: 2)
+                                    .matchedGeometryEffect(id: "pill", in: pill)
+                            }
                         }
                         .contentShape(Capsule())
                 }
@@ -213,6 +269,7 @@ struct ChoiceBar<Value: Hashable>: View {
         }
         .padding(3)
         .background(Tokens.surfaceStrong, in: Capsule())
+        .overlay(Capsule().strokeBorder(Tokens.stroke))
     }
 }
 

@@ -99,8 +99,10 @@ struct PlayerHubView: View {
                     ForEach(PlayerTab.allCases) { tabButton($0, vertical: false) }
                 }
                 .padding(3)
-                .background(Tokens.surfaceStrong, in: Capsule())
             }
+            .background(Tokens.surfaceStrong, in: Capsule())
+            .clipShape(Capsule())
+            .overlay(Capsule().strokeBorder(Tokens.stroke))
         }
         .padding(.horizontal, Tokens.Space.l)
         .padding(.vertical, Tokens.Space.s)
