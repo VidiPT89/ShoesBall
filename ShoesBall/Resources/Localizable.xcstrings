@@ -37713,13 +37713,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Two-button mode"
+            "value": "Simple controls"
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modo de dois botões"
+            "value": "Controlos simples"
           }
         }
       }
@@ -37730,13 +37730,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Just pass and shoot; the game chooses the rest."
+            "value": "Just pass and shoot, and the game sprints for you. Turn it off for all the buttons."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Só passe e remate; o jogo escolhe o resto."
+            "value": "Só passe e remate, e o jogo faz o sprint por ti. Desliga para teres todos os botões."
           }
         }
       }

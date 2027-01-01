@@ -55,6 +55,15 @@ enum Textures {
         ctx.drawRadialGradient(gradient, startCenter: CGPoint(x: 64, y: 64), startRadius: 0, endCenter: CGPoint(x: 64, y: 64), endRadius: 64, options: [])
     }
 
+    /// Darkens the corners of the view, so the eye stays on the play.
+    static let vignette: SKTexture = texture(width: 256, height: 256) { ctx in
+        let colours = [rgb(0x000000, 0), rgb(0x000000, 0), rgb(0x000000, 0.42)] as CFArray
+        if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colours, locations: [0, 0.55, 1]) {
+            ctx.drawRadialGradient(gradient, startCenter: CGPoint(x: 128, y: 128), startRadius: 0,
+                                   endCenter: CGPoint(x: 128, y: 128), endRadius: 182, options: [.drawsAfterEndLocation])
+        }
+    }
+
     static let ring: SKTexture = texture(width: 128, height: 128) { ctx in
         ctx.setStrokeColor(rgb(0xFFFFFF))
         ctx.setLineWidth(12)

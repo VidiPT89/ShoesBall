@@ -51,7 +51,7 @@ struct SettingsData: Codable, Equatable {
     var language: AppLanguage = .systemDefault
     var appearance: AppearanceChoice = .system
 
-    var difficulty: Difficulty = .professional
+    var difficulty: Difficulty = .amateur
     var halfMinutes = 6
     var camera: CameraChoice = .broadcast
     var autoSwitch: AutoSwitch = .always
@@ -66,7 +66,19 @@ struct SettingsData: Codable, Equatable {
     var buttonOffsetX = 0.0
     var buttonOffsetY = 0.0
     var leftHanded = false
-    var twoButton = false
+    var twoButton = SettingsData.touchFirst
+    /// True once the gentler starting point (simple buttons on touch, an easier level) has been applied to
+    /// settings stored by an earlier version. It is applied once; what the player chooses after that stays.
+    var gentleStart = true
+
+    /// Phones and tablets start with the simple buttons; the Mac, with its keyboard, with all of them.
+    static var touchFirst: Bool {
+        #if os(macOS)
+        return false
+        #else
+        return true
+        #endif
+    }
     /// Sprint switches on and off with a press, for players who cannot hold a button down while steering.
     var sprintToggle = false
     var stickSensitivity = 1.0
@@ -105,6 +117,7 @@ struct SettingsData: Codable, Equatable {
         buttonOffsetY = try c.decodeIfPresent(Double.self, forKey: .buttonOffsetY) ?? d.buttonOffsetY
         leftHanded = try c.decodeIfPresent(Bool.self, forKey: .leftHanded) ?? d.leftHanded
         twoButton = try c.decodeIfPresent(Bool.self, forKey: .twoButton) ?? d.twoButton
+        gentleStart = try c.decodeIfPresent(Bool.self, forKey: .gentleStart) ?? false
         sprintToggle = try c.decodeIfPresent(Bool.self, forKey: .sprintToggle) ?? d.sprintToggle
         stickSensitivity = try c.decodeIfPresent(Double.self, forKey: .stickSensitivity) ?? d.stickSensitivity
         keys = try c.decodeIfPresent([String: String].self, forKey: .keys) ?? d.keys
@@ -143,7 +156,15 @@ final class AppSettings {
         self.defaults = defaults
         if let stored = defaults.data(forKey: AppSettings.storageKey),
            let decoded = try? JSONDecoder().decode(SettingsData.self, from: stored) {
-            data = decoded
+            var stored = decoded
+            if !stored.gentleStart {
+                // Settings from before the controls were simplified: start again from the gentler defaults.
+                stored.gentleStart = true
+                if SettingsData.touchFirst { stored.twoButton = true }
+                if stored.difficulty == .professional { stored.difficulty = .amateur }
+            }
+            data = stored
+            if stored != decoded { save() }
         } else {
             data = SettingsData()
         }

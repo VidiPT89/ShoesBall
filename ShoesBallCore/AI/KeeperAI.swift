@@ -192,11 +192,18 @@ extension MatchEngine {
             // A human who has the keeper selected distributes with the usual buttons.
             let input = state.inputs[c], previous = state.previousInputs[c]
             let dir = input.move.length > 0.25 ? input.move.normalized : front
+            // Only a button pressed with the ball already in his hands counts: one still held from the tackle
+            // or the pressing a moment before the save must not send it straight back out when it is let go.
+            if waited <= dt * 1.5 { state.players[k].charge = 0 }
+            let pressedNow = (input.pass && !previous.pass) || (input.through && !previous.through)
+                || (input.lob && !previous.lob) || (input.shoot && !previous.shoot)
+            if pressedNow { state.players[k].charge = 0.01 }
+            let armed = state.players[k].charge > 0
             // The through-ball button throws it out like a pass: no button is dead with the ball in his hands.
-            if previous.through, !input.through { intent = humanIntent(k, controller: c, kind: .pass, direction: dir, power: 0.55, hasStick: input.move.length > 0.25) }
-            if previous.pass, !input.pass { intent = humanIntent(k, controller: c, kind: .pass, direction: dir, power: 0.4, hasStick: input.move.length > 0.25) }
-            if previous.lob, !input.lob { intent = humanIntent(k, controller: c, kind: .lob, direction: dir, power: 0.8, hasStick: input.move.length > 0.25) }
-            if previous.shoot, !input.shoot { intent = humanIntent(k, controller: c, kind: .lob, direction: dir, power: 1, hasStick: input.move.length > 0.25) }
+            if armed, previous.through, !input.through { intent = humanIntent(k, controller: c, kind: .pass, direction: dir, power: 0.55, hasStick: input.move.length > 0.25) }
+            if armed, previous.pass, !input.pass { intent = humanIntent(k, controller: c, kind: .pass, direction: dir, power: 0.4, hasStick: input.move.length > 0.25) }
+            if armed, previous.lob, !input.lob { intent = humanIntent(k, controller: c, kind: .lob, direction: dir, power: 0.8, hasStick: input.move.length > 0.25) }
+            if armed, previous.shoot, !input.shoot { intent = humanIntent(k, controller: c, kind: .lob, direction: dir, power: 1, hasStick: input.move.length > 0.25) }
         } else if waited > state.players[k].actionDuration {
             release = true
         }
@@ -211,6 +218,7 @@ extension MatchEngine {
             }
         }
         guard let kick = intent else { return }
+        state.players[k].charge = 0
         state.players[k].action = .none
         state.ball.pos = Vec3(p.pos + front * 0.5, kick.kind == .pass ? 0.9 : 0.3)
         state.players[k].intent = kick

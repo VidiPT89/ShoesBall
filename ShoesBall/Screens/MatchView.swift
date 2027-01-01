@@ -159,7 +159,8 @@ struct MatchView: View {
                     .allowsHitTesting(false)
                     .padding(.bottom, 4)
             }
-            if !session.commentaryLine.isEmpty {
+            // During a replay the bottom of the screen belongs to the button that skips it.
+            if !session.commentaryLine.isEmpty, !session.isReplaying {
                 Text(session.commentaryLine)
                     .font(Tokens.body(.subheadline, weight: .semibold))
                     .foregroundStyle(Tokens.warmWhite)
@@ -201,16 +202,13 @@ struct MatchView: View {
 
     private var replayBadge: some View {
         VStack {
-            HStack {
-                Spacer()
-                Text(lang.t("match.replay"))
-                    .font(Tokens.title(.headline))
-                    .foregroundStyle(Tokens.ink)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 6)
-                    .background(Tokens.brandGradient, in: Capsule())
-            }
             Spacer()
+            Text(lang.t("match.replay"))
+                .font(Tokens.title(.headline))
+                .foregroundStyle(Tokens.ink)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 6)
+                .background(Tokens.brandGradient, in: Capsule())
             Button(lang.t("match.replay.skip")) { session.skipReplay() }
                 .buttonStyle(SecondaryButtonStyle(compact: true))
                 .keyboardShortcut(.defaultAction)

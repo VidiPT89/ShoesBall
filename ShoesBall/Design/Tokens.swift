@@ -177,12 +177,6 @@ extension PlatformColor {
 }
 
 extension RGB {
-
     /// Black or white, whichever reads better on this colour.
     var contrasting: RGB { luminance > 0.6 ? RGB(0x0A0A0F) : RGB(0xF7F3EA) }
-
-    func mixed(with other: RGB, _ t: Double) -> RGB {
-        func mix(_ a: UInt8, _ b: UInt8) -> UInt8 { UInt8(clamp(Double(a) + (Double(b) - Double(a)) * t, 0, 255)) }
-        return RGB(r: mix(r, other.r), g: mix(g, other.g), b: mix(b, other.b))
-    }
 }

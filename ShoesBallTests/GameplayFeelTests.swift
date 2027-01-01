@@ -54,20 +54,53 @@ final class GameplayFeelTests: XCTestCase {
     }
 
     func testStandingOverTheBallDoesNotKeepItForEver() {
-        var mine = 0, theirs = 0
+        // The longest the user's own player is left alone with the ball while the controls are untouched.
+        var longest = 0
         for seed: UInt64 in [21, 22] {
             var m = humanMatch(seed: seed)
-            var ticks = 0
+            var ticks = 0, spell = 0
             while m.state.phase != .finished, ticks < 60 * 60 * 10 {
                 if m.state.phase == .halfTime { m.resume() }
                 m.step(inputs: [PadInput()])
                 ticks += 1
-                if m.state.phase == .play, let o = m.state.owner {
-                    if m.state.players[o].team == 0 { mine += 1 } else { theirs += 1 }
+                if m.state.phase == .play, let o = m.state.owner, o == m.state.controlled[0], m.state.players[o].slot != 0 {
+                    spell += 1
+                    longest = max(longest, spell)
+                } else {
+                    spell = 0
                 }
             }
         }
-        XCTAssertGreaterThan(Double(theirs) / Double(mine + theirs), 0.1, "an opponent never takes the ball off a player who just stands there")
+        XCTAssertLessThan(Double(longest) / 60, 25, "a player who just stands on the ball kept it for \(longest / 60) s")
+    }
+
+    func testAButtonStillHeldFromBeforeTheSaveDoesNotThrowTheBallStraightOut() {
+        var caught = 0
+        for seed: UInt64 in [21, 22, 23, 24] {
+            var m = humanMatch(seed: seed)
+            var ticks = 0, heldFor = 0
+            while m.state.phase != .finished, ticks < 60 * 60 * 10 {
+                var pad = PadInput()
+                // Pressing the whole time without the ball, and letting go half a second after the keeper has it.
+                let holding = keeperIsHolding(m, team: 0) != nil
+                heldFor = holding ? heldFor + 1 : 0
+                let teamHasIt = m.state.owner.map { m.state.players[$0].team == 0 } ?? false
+                pad.pass = !teamHasIt || (holding && heldFor < 30)
+                if heldFor == 60 {
+                    caught += 1
+                }
+                if holding, heldFor > 31, heldFor < 90 {
+                    XCTAssertNotNil(keeperIsHolding(m, team: 0))
+                }
+                if m.state.phase == .halfTime { m.resume() }
+                m.step(inputs: [pad])
+                ticks += 1
+                if heldFor >= 31, heldFor < 60 {
+                    XCTAssertNotNil(keeperIsHolding(m, team: 0), "the ball left his hands when a button from before the save was let go")
+                }
+            }
+        }
+        XCTAssertGreaterThan(caught, 1)
     }
 
     func testPassesPlayedWithHelpMostlyReachATeamMateEvenFromCarelessHands() {
@@ -103,5 +136,29 @@ final class GameplayFeelTests: XCTestCase {
         }
         XCTAssertGreaterThan(played, 60)
         XCTAssertGreaterThan(Double(completed) / Double(played), 0.5, "\(completed) of \(played) passes arrived")
+    }
+}
+
+final class KitTellingApartTests: XCTestCase {
+    func testTwoSidesOnThePitchNeverLookAlike() {
+        let palette = KitDesigner.palette
+        var checked = 0
+        for a in palette {
+            for b in palette {
+                for pattern in KitPattern.allCases {
+                    for c in [palette[0], palette[3], palette[5]] {
+                        var setup = TestSquads.match(seed: 3)
+                        setup.home.kit = Kit(pattern: pattern, primary: a, secondary: c, shorts: c, socks: a)
+                        setup.away.kit = Kit(pattern: .stripes, primary: b, secondary: a, shorts: b, socks: b)
+                        let m = MatchEngine(setup: setup)
+                        let home = m.state.teams[0].kit, away = m.state.teams[1].kit
+                        XCTAssertFalse(home.isHardToTell(from: away), "\(home) v \(away)")
+                        XCTAssertEqual(home, setup.home.kit, "the home side keeps its colours")
+                        checked += 1
+                    }
+                }
+            }
+        }
+        XCTAssertGreaterThan(checked, 1000)
     }
 }

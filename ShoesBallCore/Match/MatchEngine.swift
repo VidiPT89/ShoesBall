@@ -74,12 +74,19 @@ struct MatchEngine {
         }
 
         // A clashing away kit is swapped for its inverse so the teams can always be told apart.
-        if teams.count == 2, teams[0].kit.clashes(with: teams[1].kit) {
-            var k = teams[1].kit
-            let old = k.primary
-            k.primary = k.secondary.distance(to: teams[0].kit.primary) > 0.22 ? k.secondary : RGB(0xF7F3EA)
-            k.secondary = old
-            teams[1].kit = k
+        if teams.count == 2, teams[0].kit.isHardToTell(from: teams[1].kit) {
+            teams[1].kit = teams[1].kit.changeStrip(against: teams[0].kit)
+        }
+        // Each keeper must stand apart from both sets of outfield players, and from the other keeper.
+        for t in teams.indices {
+            var others = teams.map { $0.kit.look }
+            if t > 0 { others.append(teams[0].keeperKit.primary) }
+            func clear(_ c: RGB) -> Double { others.map { c.distance(to: $0) }.min() ?? 1 }
+            guard clear(teams[t].keeperKit.look) < 0.25 else { continue }
+            let options = [0x2FBF71, 0xFACC15, 0xA855F7, 0x94A3B8, 0x0A0A0F, 0xF97316, 0x38BDF8].map { RGB(UInt32($0)) }
+            if let colour = options.max(by: { clear($0) < clear($1) }) {
+                teams[t].keeperKit = Kit(pattern: .plain, primary: colour, secondary: RGB(0x0A0A0F), shorts: colour, socks: colour)
+            }
         }
 
         state = MatchState(setup: setup, random: random.fork(1))

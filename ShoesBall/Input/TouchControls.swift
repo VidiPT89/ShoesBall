@@ -80,6 +80,12 @@ struct TouchControls: View {
         let size = 66 * scale
         if data.twoButton {
             HStack(alignment: .bottom, spacing: 14 * scale) {
+                // Without the ball one more small button, to pick another defender.
+                // It keeps its place when it is not offered, so the other two never move under the thumb.
+                PadButton(title: lang.t("controls.switch"), icon: "arrow.triangle.2.circlepath", size: size * 0.8, tint: Tokens.warmWhite) { hub.touch.switchPlayer = $0 }
+                    .opacity(hasBall || setPiece ? 0 : 1)
+                    .allowsHitTesting(!hasBall && !setPiece)
+                    .accessibilityHidden(hasBall || setPiece)
                 PadButton(title: lang.t(hasBall || setPiece ? "controls.pass" : "controls.press"), icon: "arrow.up.right", size: size * 1.2, tint: Tokens.success) { hub.touch.pass = $0 }
                 PadButton(title: lang.t(hasBall || setPiece ? "controls.shoot" : "controls.tackle"), icon: "scope", size: size * 1.35, tint: Tokens.danger) { hub.touch.shoot = $0 }
                     .padding(.bottom, 26 * scale)

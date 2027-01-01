@@ -352,6 +352,12 @@ struct RGB: Codable, Hashable {
         (0.299 * Double(r) + 0.587 * Double(g) + 0.114 * Double(b)) / 255
     }
 
+    /// This colour moved a fraction `t` of the way towards another.
+    func mixed(with other: RGB, _ t: Double) -> RGB {
+        func mix(_ a: UInt8, _ b: UInt8) -> UInt8 { UInt8(clamp(Double(a) + (Double(b) - Double(a)) * t, 0, 255)) }
+        return RGB(r: mix(r, other.r), g: mix(g, other.g), b: mix(b, other.b))
+    }
+
     func distance(to o: RGB) -> Double {
         let dr = Double(r) - Double(o.r), dg = Double(g) - Double(o.g), db = Double(b) - Double(o.b)
         return (dr * dr * 0.3 + dg * dg * 0.59 + db * db * 0.11).squareRoot() / 255
@@ -372,6 +378,36 @@ struct Kit: Codable, Hashable {
     /// True when two kits would be hard to tell apart on the pitch.
     func clashes(with other: Kit) -> Bool {
         primary.distance(to: other.primary) < 0.22
+    }
+
+    /// The single colour the shirt reads as from the stands: a striped shirt blends its two colours.
+    var look: RGB {
+        switch pattern {
+        case .plain: return primary
+        case .sash: return primary.mixed(with: secondary, 0.2)
+        case .stripes, .hoops, .quarters: return primary.mixed(with: secondary, 0.5)
+        }
+    }
+
+    /// Stricter than `clashes`: true when two sides on the same grass would be mistaken for one another at a
+    /// glance, which is what matters once the match is on.
+    func isHardToTell(from other: Kit) -> Bool {
+        clashes(with: other) || look.distance(to: other.look) < 0.3
+    }
+
+    /// A plain change strip that stands well clear of `other` and of the grass.
+    func changeStrip(against other: Kit) -> Kit {
+        let grass = RGB(0x2C9A47)
+        let options = [secondary, primary, RGB(0xF7F3EA), RGB(0xFCBB00), RGB(0x0EA5E9), RGB(0x0A0A0F), RGB(0xDB2777), RGB(0xB91C1C)]
+        func clear(_ c: RGB) -> Double {
+            min(c.distance(to: other.look), c.distance(to: other.primary), c.distance(to: grass) * 1.15)
+        }
+        // The club's own colours are kept when they do the job; otherwise the clearest neutral one.
+        let own = [secondary, primary].first { clear($0) >= 0.36 }
+        let shirt = own ?? options.max { clear($0) < clear($1) } ?? RGB(0xF7F3EA)
+        let trim = shirt.luminance > 0.5 ? RGB(0x0A0A0F) : RGB(0xF7F3EA)
+        let shortsColour = shirt.distance(to: other.shorts) > 0.25 ? shirt : trim
+        return Kit(pattern: .plain, primary: shirt, secondary: trim, shorts: shortsColour, socks: shirt)
     }
 }
 

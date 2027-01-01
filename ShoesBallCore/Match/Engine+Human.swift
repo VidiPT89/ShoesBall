@@ -402,6 +402,17 @@ extension MatchEngine {
         }
     }
 
+    /// The team-mate a pass played now would go to, for the interface to point out before the button is pressed.
+    func passPreview(controller c: Int, stick: Vec2) -> Int? {
+        guard state.phase == .play, state.controlled.indices.contains(c), setup.controllers[c].passAssist != .manual else { return nil }
+        let i = state.controlled[c]
+        guard i >= 0, state.owner == i else { return nil }
+        let hasStick = stick.length > 0.25
+        let dir = hasStick ? stick.normalized : Vec2(angle: state.players[i].facing)
+        let cone = setup.controllers[c].passAssist == .assisted ? 1.5 : 0.5
+        return chooseReceiver(i, direction: dir, cone: hasStick ? cone : 3.2, preferForward: false)
+    }
+
     /// The team-mate a pass in `dir` is most plausibly meant for.
     func chooseReceiver(_ i: Int, direction dir: Vec2, cone: Double, preferForward: Bool, minDistance: Double = 2.5) -> Int? {
         let p = state.players[i]

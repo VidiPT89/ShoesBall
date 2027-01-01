@@ -73,7 +73,7 @@ extension MatchEngine {
             let gap = MatchEngine.keeperRoomRadius - away.length
             guard gap > 0 else { continue }
             let out = away.length > 0.1 ? away.normalized : Vec2(direction(room.team), 0)
-            state.players[i].pos = Pitch.clampInside(state.players[i].pos + out * min(gap, 9 * dt), margin: 0.5)
+            state.players[i].pos = Pitch.clampInside(state.players[i].pos + out * min(gap, 9 * dt), margin: 3.5)
         }
     }
 
@@ -115,6 +115,9 @@ extension MatchEngine {
             let keen = clamp(aggression - 0.5, 0, 1)
             let standOff = dawdling ? lerp(1.35, 0.6, keen) : lerp(1.9, 1.1, keen)
             state.players[i].target = carrier.pos + lead * 0.5 + goalSide * standOff
+            // Against a man who is going nowhere he goes for the ball itself, whichever side of him it lies:
+            // holding station goal side would leave him a stride short of it for as long as the man stood there.
+            if dawdling, distance > standOff { state.players[i].target = ball }
             state.players[i].effort = distance > 2.4 ? 0.95 : 0.8
         }
         state.players[i].faceTarget = ball

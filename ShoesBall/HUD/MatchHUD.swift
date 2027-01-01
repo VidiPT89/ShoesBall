@@ -28,6 +28,8 @@ struct Scoreboard: View {
             team(1)
             HStack(spacing: 4) {
                 Text(session.clockText)
+                    .lineLimit(1)
+                    .fixedSize()
                     .accessibilityIdentifier("hud.clock")
                 if !session.addedText.isEmpty {
                     Text(session.addedText).foregroundStyle(Tokens.ink.opacity(0.6))

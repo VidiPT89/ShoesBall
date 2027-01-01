@@ -22,6 +22,10 @@ final class PlayerNode: SKNode {
     private let head = SKSpriteNode(texture: Textures.disc)
     private let hairNode = SKSpriteNode()
     private let backHair = SKSpriteNode(texture: Textures.disc)
+    /// A dark edge behind the shirt, the shorts and the head, so that a figure stands off the grass whatever he wears.
+    private let torsoEdge = SKSpriteNode()
+    private let shortsEdge = SKSpriteNode(texture: Textures.capsule)
+    private let headEdge = SKSpriteNode(texture: Textures.disc)
     private var thighs: [SKSpriteNode] = []
     private var shins: [SKSpriteNode] = []
     private var boots: [SKSpriteNode] = []
@@ -108,11 +112,22 @@ final class PlayerNode: SKNode {
         flip.addChild(torso)
         flip.addChild(upperArms[1])
 
+
         head.colorBlendFactor = 1
         head.size = CGSize(width: 0.27 * u, height: 0.29 * u)
         head.position = CGPoint(x: 0.01 * u, y: (shoulderHeight + 0.2) * u)
         head.zPosition = 7
         flip.addChild(head)
+        for (edge, part, grow) in [(torsoEdge, torso, CGFloat(1.16)), (shortsEdge, shorts, 1.16), (headEdge, head, 1.2)] {
+            edge.color = PlatformColor(hex: 0x05070A)
+            edge.colorBlendFactor = 1
+            edge.alpha = 0.6
+            edge.size = part.size
+            edge.setScale(grow)
+            // Behind the whole body, whichever part it belongs to.
+            edge.zPosition = -0.5 - part.zPosition
+            part.addChild(edge)
+        }
         hairNode.colorBlendFactor = 1
         hairNode.size = CGSize(width: 0.3 * u, height: 0.37 * u)
         hairNode.position = CGPoint(x: -0.015 * u, y: (shoulderHeight + 0.22) * u)
@@ -131,6 +146,7 @@ final class PlayerNode: SKNode {
         let skin = PlatformColor(hex: Textures.skinTones[clamp(style.appearance.skinTone, 0, 5)])
         let hair = PlatformColor(hex: Textures.hairColours[clamp(style.appearance.hairColour, 0, 5)])
         torso.texture = Textures.shirt(style.kit)
+        torsoEdge.texture = torso.texture
         shorts.color = PlatformColor(style.kit.shorts)
         head.color = skin
         let hairStyle = clamp(style.appearance.hairStyle, 0, 5)

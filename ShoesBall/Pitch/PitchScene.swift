@@ -11,6 +11,10 @@ struct SceneOverlay {
 
     var markers: [Marker] = []
     var receiver: Int?
+    /// The team-mate a pass played now would go to.
+    var passTarget: Int?
+    /// Where the player on the ball is pointing: from his feet, in pitch metres.
+    var heading: (from: Vec2, direction: Vec2)?
     /// A set-piece target: where the ball is, and the point in the goal being aimed at.
     var aimFrom: Vec2?
     var aimTo: Vec3?
@@ -59,6 +63,13 @@ final class PitchScene: SKScene {
     private var labels: [SKLabelNode] = []
     private var chargeBars: [SKSpriteNode] = []
     private let receiverRing = SKSpriteNode(texture: Textures.ring)
+    private var glows: [SKSpriteNode] = []
+    private let passRing = SKSpriteNode(texture: Textures.ring)
+    private let headingArrow = SKSpriteNode(texture: Textures.triangle)
+    private let ballRim = SKSpriteNode(texture: Textures.disc)
+    private let ballGlow = SKSpriteNode(texture: Textures.glow)
+    private let vignette = SKSpriteNode(texture: Textures.vignette)
+    private let effects = SKNode()
     private let aimLine = SKShapeNode()
     private let reticle = SKSpriteNode(texture: Textures.ring)
     private let offsideLine = SKShapeNode()
@@ -121,6 +132,19 @@ final class PitchScene: SKScene {
         receiverRing.isHidden = true
         world.addChild(receiverRing)
 
+        passRing.colorBlendFactor = 1
+        passRing.color = PlatformColor(hex: 0xFCBB00)
+        passRing.zPosition = -38
+        passRing.isHidden = true
+        world.addChild(passRing)
+        headingArrow.colorBlendFactor = 1
+        headingArrow.color = PlatformColor(hex: 0xFCBB00)
+        headingArrow.zPosition = -37
+        headingArrow.isHidden = true
+        world.addChild(headingArrow)
+        effects.zPosition = 0
+        world.addChild(effects)
+
         aimLine.strokeColor = PlatformColor(hex: 0xFCBB00, alpha: 0.85)
         aimLine.lineWidth = 2.5
         aimLine.lineCap = .round
@@ -142,9 +166,22 @@ final class PitchScene: SKScene {
 
         ballShadow.zPosition = -30
         world.addChild(ballShadow)
+        // A faint light on the grass under the ball: it is the one thing on the pitch that must never be lost.
+        ballGlow.colorBlendFactor = 1
+        ballGlow.color = PlatformColor(hex: 0xFFFFFF)
+        ballGlow.blendMode = .add
+        ballGlow.zPosition = -31
+        world.addChild(ballGlow)
         ball.texture = Textures.ball(highContrast: options.highContrast)
-        ball.size = CGSize(width: 0.46 * Projection.ppm, height: 0.46 * Projection.ppm)
+        ball.size = CGSize(width: PitchScene.ballSize * Projection.ppm, height: PitchScene.ballSize * Projection.ppm)
         world.addChild(ball)
+        ballRim.colorBlendFactor = 1
+        ballRim.color = PlatformColor(hex: 0x05070A)
+        ballRim.alpha = 0.55
+        ballRim.size = ball.size
+        ballRim.setScale(1.2)
+        ballRim.zPosition = -0.2
+        ball.addChild(ballRim)
 
         for style in styles {
             let node = PlayerNode(style: style)
@@ -155,10 +192,18 @@ final class PitchScene: SKScene {
 
         buildAtmosphere()
 
+        vignette.size = size
+        vignette.zPosition = 11000
+        vignette.alpha = look.time == .night ? 1 : 0.6
+        cameraNode.addChild(vignette)
+
         flash.alpha = 0
         flash.zPosition = 20000
         cameraNode.addChild(flash)
     }
+
+    /// The ball is drawn larger than life, like the players, so it reads at match distance.
+    private static let ballSize: CGFloat = 0.6
 
     private func makeMarker() {
         let ring = SKSpriteNode(texture: Textures.ring)
@@ -166,6 +211,12 @@ final class PitchScene: SKScene {
         ring.zPosition = -35
         world.addChild(ring)
         rings.append(ring)
+        let glow = SKSpriteNode(texture: Textures.glow)
+        glow.colorBlendFactor = 1
+        glow.blendMode = .add
+        glow.zPosition = -36
+        world.addChild(glow)
+        glows.append(glow)
         let pointer = SKSpriteNode(texture: Textures.triangle)
         pointer.colorBlendFactor = 1
         pointer.zPosition = 9000
@@ -399,6 +450,94 @@ final class PitchScene: SKScene {
         }
     }
 
+    // Small things thrown up by the play. Each is a handful of sprites that remove themselves.
+
+    private var calm: Bool { options.reduceMotion }
+
+    private func scatter(at point: CGPoint, depth: CGFloat, colours: [UInt32], count: Int, speed: CGFloat, lift: CGFloat, size: CGFloat, seconds: Double) {
+        guard !calm, effects.children.count < 220 else { return }
+        for index in 0..<count {
+            let bit = SKSpriteNode(texture: Textures.disc)
+            bit.colorBlendFactor = 1
+            bit.color = PlatformColor(hex: colours[index % colours.count])
+            let s = size * CGFloat.random(in: 0.6...1.3)
+            bit.size = CGSize(width: s, height: s)
+            bit.position = point
+            bit.zPosition = depth + 1
+            effects.addChild(bit)
+            let angle = CGFloat.random(in: 0...(2 * .pi))
+            let reach = speed * CGFloat.random(in: 0.35...1)
+            let life = seconds * Double.random(in: 0.7...1.1)
+            let out = SKAction.moveBy(x: cos(angle) * reach, y: sin(angle) * reach * Projection.tilt, duration: life)
+            out.timingMode = .easeOut
+            let up = SKAction.moveBy(x: 0, y: lift * CGFloat.random(in: 0.4...1), duration: life * 0.45)
+            up.timingMode = .easeOut
+            let down = up.reversed()
+            down.timingMode = .easeIn
+            bit.run(.sequence([.group([out, .sequence([up, down]), .sequence([.wait(forDuration: life * 0.6), .fadeOut(withDuration: life * 0.4)])]),
+                               .removeFromParent()]))
+        }
+    }
+
+    /// Grass and earth from under a boot or a bouncing ball; spray when the pitch is wet, powder when it is white.
+    func kickUpTurf(at spot: Vec2, strength: Double) {
+        let point = Projection.point(spot)
+        let colours: [UInt32]
+        switch look.weather {
+        case .rain: colours = [0xDDEBFF, 0xB9D4F5, 0x3FAE5C]
+        case .snow: colours = [0xFFFFFF, 0xE6EEF2]
+        default: colours = [0x3FAE5C, 0x2C9A47, 0x6B5A34]
+        }
+        let k = CGFloat(clamp(strength, 0.2, 1))
+        scatter(at: point, depth: Projection.depth(spot.y), colours: colours, count: Int(4 + 8 * k), speed: 10 + 20 * k, lift: 6 + 14 * k, size: 2.6, seconds: 0.5)
+    }
+
+    /// A bright burst where the ball met something hard: the woodwork, or a keeper's gloves.
+    func sparkle(at spot: Vec2, height: Double) {
+        guard !options.reduceFlashes else { return }
+        let point = Projection.point(spot, height: height)
+        scatter(at: point, depth: 9200, colours: [0xFFFFFF, 0xFFF3C4], count: 10, speed: 26, lift: 10, size: 2.8, seconds: 0.4)
+    }
+
+    /// A ring that spreads over the grass and fades.
+    func shockwave(at spot: Vec2, colour: SKColor, metres: Double = 9) {
+        guard !calm else { return }
+        let ring = SKSpriteNode(texture: Textures.ring)
+        ring.colorBlendFactor = 1
+        ring.color = colour
+        ring.position = Projection.point(spot)
+        ring.zPosition = -34
+        ring.size = CGSize(width: Projection.ppm, height: Projection.ppm * Projection.tilt)
+        ring.alpha = 0.9
+        effects.addChild(ring)
+        let grow = SKAction.scale(to: CGFloat(metres), duration: 0.7)
+        grow.timingMode = .easeOut
+        ring.run(.sequence([.group([grow, .fadeOut(withDuration: 0.7)]), .removeFromParent()]))
+    }
+
+    /// Cameras going off in the stands after a goal.
+    func crowdFlashes() {
+        guard !options.reduceFlashes, !calm else { return }
+        let hl = Pitch.halfLength, hw = Pitch.halfWidth
+        for index in 0..<46 {
+            let behindGoal = index % 4 == 0
+            let spot = behindGoal
+                ? Vec2((Bool.random() ? 1 : -1) * (hl + Double.random(in: 10...24)), Double.random(in: -hw...hw))
+                : Vec2(Double.random(in: -hl...hl), (Bool.random() ? 1 : -1) * (hw + Double.random(in: 10...24)))
+            let light = SKSpriteNode(texture: Textures.glow)
+            light.colorBlendFactor = 1
+            light.color = .white
+            light.blendMode = .add
+            light.size = CGSize(width: 26, height: 26)
+            light.position = Projection.point(spot)
+            light.zPosition = 9500
+            light.alpha = 0
+            effects.addChild(light)
+            light.run(.sequence([.wait(forDuration: Double.random(in: 0...2.4)), .fadeAlpha(to: 0.95, duration: 0.04),
+                                 .fadeOut(withDuration: 0.22), .removeFromParent()]))
+        }
+    }
+
     func rippleNets() {
         for net in nets {
             net.removeAllActions()
@@ -418,6 +557,7 @@ final class PitchScene: SKScene {
 
     override func didChangeSize(_ oldSize: CGSize) {
         flash.size = CGSize(width: size.width * 4, height: size.height * 4)
+        vignette.size = size
         hasCamera = false
     }
 
@@ -433,7 +573,7 @@ final class PitchScene: SKScene {
         }
 
         // Ball.
-        let radius = 0.23 * Double(Projection.ppm)
+        let radius = Double(PitchScene.ballSize / 2 * Projection.ppm)
         let ground = Projection.point(frame.ball.xy)
         let lifted = Projection.point(frame.ball.xy, height: max(0, frame.ball.z - Pitch.ballRadius))
         ball.position = CGPoint(x: lifted.x, y: lifted.y + CGFloat(radius))
@@ -442,18 +582,22 @@ final class PitchScene: SKScene {
         let air = clamp(frame.ball.z / 8, 0, 1)
         ball.setScale(CGFloat(1 + 0.25 * air))
         ballShadow.position = CGPoint(x: ground.x + CGFloat(frame.ball.z) * 1.2, y: ground.y)
-        ballShadow.size = CGSize(width: (0.6 + 0.5 * air) * Double(Projection.ppm), height: (0.3 + 0.25 * air) * Double(Projection.ppm))
+        ballShadow.size = CGSize(width: (0.78 + 0.6 * air) * Double(Projection.ppm), height: (0.4 + 0.3 * air) * Double(Projection.ppm))
         ballShadow.alpha = CGFloat(0.85 - 0.5 * air)
+        ballGlow.position = ground
+        ballGlow.size = CGSize(width: 3.4 * Projection.ppm, height: 3.4 * Projection.ppm * Projection.tilt)
+        ballGlow.alpha = options.highContrast ? 0.34 : 0.2
 
         // Trail behind a hard-hit ball, in the colour of the boots that struck it.
-        if overlay.ballSpeed > 19, let colour = overlay.trail {
+        if overlay.ballSpeed > 16, let colour = overlay.trail {
             trailPoints.append(ball.position)
-            if trailPoints.count > 9 { trailPoints.removeFirst() }
+            if trailPoints.count > 12 { trailPoints.removeFirst() }
             if trailPoints.count > 1 {
                 let path = CGMutablePath()
                 path.addLines(between: trailPoints)
                 trail.path = path
-                trail.strokeColor = PlatformColor(colour, alpha: 0.55)
+                trail.strokeColor = PlatformColor(colour, alpha: 0.6)
+                trail.lineWidth = CGFloat(3 + min(4, (overlay.ballSpeed - 16) * 0.35))
                 trail.isHidden = false
             }
         } else if !trailPoints.isEmpty {
@@ -482,6 +626,7 @@ final class PitchScene: SKScene {
                 && frame.players[overlay.markers[i].player].onPitch
             rings[i].isHidden = !visible
             pointers[i].isHidden = !visible
+            glows[i].isHidden = !visible
             labels[i].isHidden = !visible
             chargeBars[i].isHidden = true
             guard visible else { continue }
@@ -491,7 +636,12 @@ final class PitchScene: SKScene {
             let colour = PlatformColor(marker.colour)
             rings[i].color = colour
             rings[i].position = feet
-            rings[i].size = CGSize(width: 1.5 * Projection.ppm * big, height: 1.5 * Projection.ppm * Projection.tilt * big)
+            let pulse = 1 + (options.reduceMotion ? 0 : 0.07 * CGFloat(sin(clock * 6)))
+            rings[i].size = CGSize(width: 1.9 * Projection.ppm * big * pulse, height: 1.9 * Projection.ppm * Projection.tilt * big * pulse)
+            glows[i].color = colour
+            glows[i].position = feet
+            glows[i].alpha = 0.5
+            glows[i].size = CGSize(width: 3.6 * Projection.ppm * big, height: 3.6 * Projection.ppm * Projection.tilt * big)
             let top = Projection.point(p.pos, height: p.height + 2.05 * Double(Projection.figureScale))
             let bob = CGFloat(sin(clock * 5)) * 1.5 * k
             pointers[i].color = colour
@@ -514,6 +664,28 @@ final class PitchScene: SKScene {
             receiverRing.size = CGSize(width: 1.2 * Projection.ppm, height: 1.2 * Projection.ppm * Projection.tilt)
         } else {
             receiverRing.isHidden = true
+        }
+
+        if let r = overlay.passTarget, frame.players.indices.contains(r), frame.players[r].onPitch {
+            let pulse = 1 + (options.reduceMotion ? 0 : 0.12 * CGFloat(sin(clock * 7)))
+            passRing.isHidden = false
+            passRing.alpha = 0.75
+            passRing.position = Projection.point(frame.players[r].pos)
+            passRing.size = CGSize(width: 1.35 * Projection.ppm * big * pulse, height: 1.35 * Projection.ppm * Projection.tilt * big * pulse)
+        } else {
+            passRing.isHidden = true
+        }
+        if let heading = overlay.heading {
+            let tip = Projection.point(heading.from + heading.direction * 1.9)
+            let base = Projection.point(heading.from)
+            headingArrow.isHidden = false
+            headingArrow.alpha = 0.8
+            headingArrow.position = tip
+            headingArrow.size = CGSize(width: 0.8 * Projection.ppm * big, height: 0.6 * Projection.ppm * big)
+            // The triangle texture points down the screen.
+            headingArrow.zRotation = atan2(tip.y - base.y, tip.x - base.x) + .pi / 2
+        } else {
+            headingArrow.isHidden = true
         }
 
         if let from = overlay.aimFrom, let to = overlay.aimTo {
@@ -609,9 +781,9 @@ final class PitchScene: SKScene {
         guard size.width > 10, size.height > 10 else { return }
         let metres: Double
         switch options.camera {
-        case .broadcast: metres = 60
-        case .tactical: metres = 88
-        case .dynamic: metres = 46 + min(16, overlay.ballSpeed * 0.55)
+        case .broadcast: metres = 52
+        case .tactical: metres = 84
+        case .dynamic: metres = 42 + min(14, overlay.ballSpeed * 0.5)
         }
         // A squarer window already shows more of the pitch's depth, so it only widens the view a little:
         // on a tablet the footballers stay a comfortable size.

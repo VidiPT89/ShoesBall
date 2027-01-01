@@ -34,7 +34,8 @@
 - ✅ Records, all-time statistics and 58 achievements
 - ✅ Broadcast, tactical and dynamic cameras, a camera that follows your footballer in Player Career, replays with the offside line, and celebrations you steer yourself
 - ✅ Afternoon, sunset and night matches, rain, fog and snow that change how the ball runs
-- ✅ Touch controls you can resize and move, left-handed and two-button modes, game controllers, a keyboard you can remap, and two players on one device
+- ✅ Touch controls that start simple (pass and shoot, with sprinting done for you) and open up to the full set in Settings; you can resize and move them, and there is a left-handed layout, game controllers, a keyboard you can remap, and two players on one device
+- ✅ On the ball you see who a pass would find before you press; away sides change strip when the two kits would be hard to tell apart
 - ✅ Written commentary, live ratings in Player Career and full-time statistics with a shot map and a heat map, and a slow-motion replay of the last seconds from the pause menu
 - ✅ Three save slots per career, autosave, saves you can export and import, and matches that resume where they stopped
 - ✅ A short opening presentation, then straight into the home screen

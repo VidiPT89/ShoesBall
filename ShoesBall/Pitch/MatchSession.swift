@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import GameController
 import SpriteKit
 #if os(macOS)
 import AppKit
@@ -165,8 +166,20 @@ final class MatchSession {
         self.init(setup: practice.match.setup, model: model, practice: practice)
     }
 
+    private static var playsByTouch: Bool {
+        #if os(macOS)
+        return false
+        #else
+        return !GCController.controllers().contains { $0.extendedGamepad != nil }
+        #endif
+    }
+
     init(setup: MatchSetup, model: AppModel, resume: MatchState? = nil, practice: PracticeEngine? = nil) {
         self.setup = setup
+        var practice = practice
+        if !MatchSession.playsByTouch, let controllers = practice?.match.state.setup.controllers.indices {
+            for c in controllers { practice?.match.state.setup.controllers[c].twoButton = false }
+        }
         self.practice = practice
         self.settings = model.settings
         self.lang = model.language
@@ -175,7 +188,12 @@ final class MatchSession {
         self.input = InputHub(keyboard: model.keyboard)
         self.humanTeam = setup.controllers.first?.team
         self.lockedPlayerID = setup.controllers.first?.lockedPlayerID
-        let engine = practice?.match ?? resume.map { MatchEngine(state: $0) } ?? MatchEngine(setup: setup)
+        var engine = practice?.match ?? resume.map { MatchEngine(state: $0) } ?? MatchEngine(setup: setup)
+        // The simple buttons are a touch layout. With a controller or a keyboard every button is there already,
+        // and sprinting stays in the player's hands.
+        if !MatchSession.playsByTouch {
+            for c in engine.state.setup.controllers.indices { engine.state.setup.controllers[c].twoButton = false }
+        }
         heatIsWhole = resume == nil
         self.engine = engine
         if let practice {
@@ -387,6 +405,13 @@ final class MatchSession {
         if let team = humanTeam, s.owner == nil, let r = s.receiver, s.players[r].team == team, s.phase == .play {
             overlay.receiver = r
         }
+        // The player on the ball sees where he is pointing and who a pass would find.
+        if s.phase == .play, let me = s.controlled.first, me >= 0, s.owner == me, s.players[me].action != .down {
+            overlay.passTarget = engine.passPreview(controller: 0, stick: lastInput.move)
+            if lastInput.move.length > 0.25, s.players[me].action != .hold {
+                overlay.heading = (s.players[me].pos, lastInput.move.normalized)
+            }
+        }
 
         var focus = s.ball.pos.xy + s.ball.vel.xy * 0.28
         var zoom = 1.0
@@ -537,13 +562,15 @@ final class MatchSession {
                 let boot = BootCatalog.model(s.players[player].boot)
                 trail = boot.trail
                 if engine.isHuman(player) { haptics?.play(.kick(power: clamp(speed / 30, 0.2, 1))) }
-                _ = kind
+                if speed > 17, kind != .header { scene.kickUpTurf(at: s.ball.pos.xy, strength: (speed - 12) / 20) }
             case .bounce(let speed):
                 if speed > 2 { audio?.play(.bounce(power: clamp(speed / 14, 0.1, 1))) }
+                if speed > 5 { scene.kickUpTurf(at: s.ball.pos.xy, strength: speed / 22) }
             case .post(let speed):
                 audio?.play(.post)
                 haptics?.play(.post)
                 scene.shakeCamera(clamp(speed / 22, 0.3, 1))
+                scene.sparkle(at: s.ball.pos.xy, height: s.ball.pos.z)
             case .net:
                 audio?.play(.net)
                 scene.rippleNets()
@@ -556,7 +583,10 @@ final class MatchSession {
                 haptics?.play(.goal)
                 scene.flashScreen()
                 scene.shakeCamera(0.8)
+                scene.shockwave(at: s.ball.pos.xy, colour: SKColor(red: CGFloat(s.teams[team].kit.primary.r) / 255, green: CGFloat(s.teams[team].kit.primary.g) / 255,
+                                                                   blue: CGFloat(s.teams[team].kit.primary.b) / 255, alpha: 1))
                 if practice == nil {
+                    scene.crowdFlashes()
                     let kit = s.teams[team].kit
                     scene.throwConfetti([kit.primary, kit.secondary, RGB(0xFFFFFF)].map {
                         SKColor(red: CGFloat($0.r) / 255, green: CGFloat($0.g) / 255, blue: CGFloat($0.b) / 255, alpha: 1)
@@ -568,9 +598,11 @@ final class MatchSession {
             case .save(let keeper, _, _):
                 audio?.crowd(.save)
                 if engine.isHuman(keeper) { haptics?.play(.collision) }
+                scene.sparkle(at: s.ball.pos.xy, height: s.ball.pos.z)
             case .tackle(let player, let won, _):
                 audio?.play(.tackle)
                 if engine.isHuman(player), won { haptics?.play(.light) }
+                scene.kickUpTurf(at: s.players[player].pos, strength: s.players[player].action == .slide ? 1 : 0.45)
             case .collision(let a, let b, let force):
                 if force > 0.5, engine.isHuman(a) || engine.isHuman(b) { haptics?.play(.collision) }
             case .foul(let by, _, _):
