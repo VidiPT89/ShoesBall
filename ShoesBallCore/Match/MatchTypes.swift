@@ -624,6 +624,7 @@ struct MatchState: Codable, Hashable {
     /// moves on down the list. Optional, as matches saved earlier do not carry them.
     var switchedFrom: Int?
     var switchedAtTick: Int?
+    var switchedBy: Int?
     var restartImmunity = 0.0
     var lastRestartKind: RestartKind?
     var firstTouchAfterRestart = false

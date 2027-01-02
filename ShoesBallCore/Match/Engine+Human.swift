@@ -101,6 +101,8 @@ extension MatchEngine {
             if !force {
                 if mode == .never { continue }
                 if mode == .airBalls, !state.ball.isAirborne { continue }
+                // A man the user has just chosen for himself is left to him.
+                if state.switchedBy == c, let at = state.switchedAtTick, state.tick - at < 150 { continue }
             }
             let current = state.controlled[c]
             let others = Set(state.controlled.enumerated().filter { $0.offset != c }.map { $0.element })
@@ -127,7 +129,7 @@ extension MatchEngine {
         let current = state.controlled[c]
         let others = Set(state.controlled.enumerated().filter { $0.offset != c }.map { $0.element })
         var pool = onPitch(team).filter { state.players[$0].slot != 0 && $0 != current && !others.contains($0) }
-        if let left = state.switchedFrom, let at = state.switchedAtTick, state.tick - at < 75, pool.count > 1 {
+        if let left = state.switchedFrom, state.switchedBy == c, let at = state.switchedAtTick, state.tick - at < 75, pool.count > 1 {
             pool.removeAll { $0 == left }
         }
         guard !pool.isEmpty else { return nil }
@@ -149,12 +151,21 @@ extension MatchEngine {
         guard let next = switchCandidate(c) else { return }
         state.switchedFrom = state.controlled[c]
         state.switchedAtTick = state.tick
+        state.switchedBy = c
         setControl(c, to: next)
     }
 
     // MARK: - Inputs
 
     mutating func applyHumanInputs(_ dt: Double) {
+        // Three times a second, while the other side has the ball or nobody has, the selection is looked at
+        // again: a ball that breaks loose or a runner who gets past should not leave the user on a man who is
+        // out of the game. The same caution applies as at any other time: no switch for a small gain.
+        if practice == nil, state.tick % 20 == 0 {
+            for team in 0..<2 where state.owner.map({ state.players[$0].team != team }) ?? (state.receiver == nil) {
+                autoSwitchDefence(team: team, force: false)
+            }
+        }
         for c in state.controlled.indices {
             let i = state.controlled[c]
             guard i >= 0, state.players[i].onPitch else { continue }
