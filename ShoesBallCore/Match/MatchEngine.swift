@@ -262,6 +262,9 @@ struct MatchEngine {
         checkPeriodEnd()
     }
 
+    /// Where players come on and go off: the halfway line, on the side of their own bench.
+    static func changeGate(team: Int) -> Vec2 { Vec2((team == 0 ? -1.0 : 1.0) * 3.5, Pitch.halfWidth - 0.3) }
+
     private mutating func stepDead() {
         let dt = MatchEngine.dt
         advanceClock(dt, stopped: true)
@@ -272,12 +275,34 @@ struct MatchEngine {
                 state.players[i].effort = 0
             }
         }
+        // A change is made the way it is on any ground: the man coming off makes for the halfway line on the
+        // bench side while his replacement waits there, and only then does the game go on.
+        var stillLeaving = false
+        if state.changeClock != nil {
+            for sub in state.pendingSubstitutions where state.players[sub.off].onPitch && state.players[sub.off].slot != 0 {
+                let gate = MatchEngine.changeGate(team: sub.team)
+                guard state.players[sub.off].pos.distance(to: gate) > 1.2 else { continue }
+                stillLeaving = true
+                state.players[sub.off].target = gate
+                state.players[sub.off].effort = 0.75
+                state.players[sub.off].faceTarget = nil
+            }
+        }
         updateActions(dt)
         movePlayers(dt, idle: true)
         stepBall(dt)
         state.phaseTimer -= dt
         if state.phaseTimer <= 0 {
             showPendingCards()
+            if !state.pendingSubstitutions.isEmpty {
+                let waited = state.changeClock ?? 0
+                // Nobody is kept waiting for a man at the far corner: after a few seconds the change is made.
+                if waited == 0 || (stillLeaving && waited < 6) {
+                    state.changeClock = waited + dt
+                    return
+                }
+            }
+            state.changeClock = nil
             runPendingSubstitutions()
             if let next = state.pendingRestart {
                 state.pendingRestart = nil

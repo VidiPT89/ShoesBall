@@ -56,6 +56,8 @@ final class PitchScene: SKScene {
     private let world = SKNode()
     private let cameraNode = SKCameraNode()
     private var playerNodes: [PlayerNode] = []
+    private var coaches: [PlayerNode] = []
+    private var coachStride: [Double] = [0, 0]
     private let ball = SKSpriteNode()
     private let ballShadow = SKSpriteNode(texture: Textures.softShadow)
     private let trail = SKShapeNode()
@@ -205,6 +207,16 @@ final class PitchScene: SKScene {
             node.isHidden = true
             world.addChild(node)
             playerNodes.append(node)
+        }
+
+        // A coach in front of each dugout, in a dark coat.
+        for team in 0..<2 where styles.count > 22 {
+            let coat = Kit(pattern: .plain, primary: RGB(0x1B1F2A), secondary: RGB(0x1B1F2A), shorts: RGB(0x14161D), socks: RGB(0x14161D))
+            let look = Appearance(skinTone: (team * 3 + styles.count) % 6, hairStyle: 1 + team, hairColour: 4 - team * 2, heightCm: 180, build: 2)
+            let node = PlayerNode(style: PlayerNode.Style(kit: coat, appearance: look, bootPrimary: RGB(0x0A0A0F), bootSecondary: RGB(0x0A0A0F), keeper: false),
+                                  light: self.look.time)
+            world.addChild(node)
+            coaches.append(node)
         }
 
         buildAtmosphere()
@@ -621,6 +633,38 @@ final class PitchScene: SKScene {
         }
     }
 
+    /// The fourth official's board at the halfway line: the number going off in red, the one coming on in green.
+    func showSubstitutionBoard(off: Int, on: Int) {
+        let board = SKNode()
+        let foot = Projection.point(Vec2(0, Pitch.halfWidth + 1.4))
+        board.position = CGPoint(x: foot.x, y: foot.y + 2.1 * Projection.ppm * Projection.figureScale)
+        board.zPosition = 9200
+        let width = 2.6 * Projection.ppm, height = 1.15 * Projection.ppm
+        let panel = SKShapeNode(rectOf: CGSize(width: width, height: height), cornerRadius: height * 0.12)
+        panel.fillColor = PlatformColor(hex: 0x0A0A0F)
+        panel.strokeColor = PlatformColor(hex: 0x3A3F4B)
+        panel.lineWidth = 1.5
+        board.addChild(panel)
+        let pole = SKSpriteNode(color: PlatformColor(hex: 0x2A2E38), size: CGSize(width: 0.12 * Projection.ppm, height: 2.1 * Projection.ppm * Projection.figureScale))
+        pole.position = CGPoint(x: 0, y: -pole.size.height / 2 - height / 2)
+        board.addChild(pole)
+        for (number, colour, x) in [(off, UInt32(0xFF3B30), -width * 0.24), (on, UInt32(0x34D058), width * 0.24)] {
+            let label = SKLabelNode(fontNamed: PitchScene.roundedFontName)
+            label.text = "\(number)"
+            label.fontSize = height * 0.72
+            label.fontColor = PlatformColor(hex: colour)
+            label.verticalAlignmentMode = .center
+            label.horizontalAlignmentMode = .center
+            label.position = CGPoint(x: x, y: 0)
+            board.addChild(label)
+        }
+        board.alpha = 0
+        board.setScale(0.7)
+        world.addChild(board)
+        board.run(.sequence([.group([.fadeIn(withDuration: 0.25), .scale(to: 1, duration: 0.25)]), .wait(forDuration: 5),
+                             .fadeOut(withDuration: 0.4), .removeFromParent()]))
+    }
+
     func rippleNets() {
         for net in nets {
             net.removeAllActions()
@@ -653,6 +697,18 @@ final class PitchScene: SKScene {
             }
             node.isHidden = false
             node.pose(frame.players[i], time: clock)
+        }
+
+        // The coaches walk their technical areas and never take their eyes off the ball.
+        for (team, node) in coaches.enumerated() {
+            let side: Double = team == 0 ? -1 : 1
+            let sway = sin(clock * 0.23 + Double(team) * 1.7)
+            let pace = abs(cos(clock * 0.23 + Double(team) * 1.7)) * 0.23 * 2.6
+            let spot = Vec2(side * 12 + sway * 2.6, Pitch.halfWidth + 2.7)
+            coachStride[team] += pace * dt
+            var coach = RenderPlayer(pos: spot, facing: (frame.ball.xy - spot).angle, speed: pace, stride: coachStride[team], onPitch: true)
+            if pace < 0.3 { coach.speed = 0 }
+            node.pose(coach, time: clock)
         }
 
         // Ball.

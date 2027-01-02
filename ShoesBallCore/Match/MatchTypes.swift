@@ -632,6 +632,8 @@ struct MatchState: Codable, Hashable {
     var passAge: Double?
     /// What each controller last did about its selection. Optional, as matches saved earlier do not carry it.
     var switchNotes: [Int: SwitchNote]?
+    /// Seconds a stoppage has been held while a replaced player walks off. Nil when no change is under way.
+    var changeClock: Double?
     var restartImmunity = 0.0
     var lastRestartKind: RestartKind?
     var firstTouchAfterRestart = false

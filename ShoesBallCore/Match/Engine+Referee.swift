@@ -434,6 +434,7 @@ extension MatchEngine {
         state.players[on].vel = .zero
         state.players[on].facing = state.players[off].facing
         state.players[on].target = state.players[off].pos
+        if state.restart?.taker == off { state.restart?.taker = on }
         state.players[off].onPitch = false
         state.players[off].subbedOff = true
         state.players[off].slot = -1

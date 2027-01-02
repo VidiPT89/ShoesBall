@@ -341,6 +341,17 @@ final class PlayerNode: SKNode {
             lean = side * 0.2 * (1 - 2 * prog)
         }
 
+        if p.seated {
+            // On the bench: thighs out in front, shins down, hands on the knees.
+            thigh = [1.4, 1.4]
+            knee = [-1.45, -1.45]
+            arm = [0.55, 0.55]
+            elbow = [0.5, 0.5]
+            lean = 0
+            bob = CGFloat(sin(time * 1.7 + p.pos.x)) * 0.006
+            drop = 0.2
+        }
+
         // Ease every joint towards where this frame wants it. A new action still reads at once, because the
         // easing is quick; what it removes is the snap between one pose and the next.
         let dt = lastTime == 0 ? 1.0 / 60 : clamp(time - lastTime, 0, 0.1)

@@ -35,6 +35,8 @@ struct RenderPlayer {
     var actionDirection = Vec2.zero
     var onPitch = false
     var sentOff = false
+    /// Sitting in the dugout.
+    var seated = false
 }
 
 struct RenderFrame {
