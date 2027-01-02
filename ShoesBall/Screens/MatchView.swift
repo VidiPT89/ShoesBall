@@ -51,8 +51,10 @@ struct MatchView: View {
                 .accessibilityHidden(true)
 
             if session.result == nil {
+                // Under the scoreboard, so the pause button still answers.
+                if session.isIntro, !session.isPaused { lineups }
                 hud
-                if showsTouchControls, !session.isPaused, !session.isReplaying, session.phase != .halfTime, session.phase != .periodBreak {
+                if showsTouchControls, !session.isIntro, !session.isPaused, !session.isReplaying, session.phase != .halfTime, session.phase != .periodBreak {
                     TouchControls(hub: session.input, hasBall: session.teamHasBall, setPiece: session.isSetPiece)
                 }
                 if session.isReplaying { replayBadge }
@@ -221,6 +223,68 @@ struct MatchView: View {
                 .keyboardShortcut(.defaultAction)
         }
         .padding(Tokens.Space.l)
+    }
+
+    // MARK: - Line-ups
+
+    /// Both elevens at the sides while the teams come out; a touch anywhere kicks the match off.
+    private var lineups: some View {
+        ZStack(alignment: .bottom) {
+            Color.clear
+                .contentShape(Rectangle())
+                .onTapGesture { session.skipIntro() }
+                .accessibilityIdentifier("match.intro")
+                .accessibilityLabel(lang.t("match.intro.skip"))
+                .accessibilityAddTraits(.isButton)
+            HStack(alignment: .center) {
+                lineup(0)
+                Spacer()
+                lineup(1)
+            }
+            .padding(.horizontal, Tokens.Space.l)
+            .frame(maxHeight: .infinity)
+            .allowsHitTesting(false)
+            Text(lang.t("match.intro.skip"))
+                .font(Tokens.body(.footnote, weight: .semibold))
+                .foregroundStyle(Tokens.text)
+                .padding(.horizontal, Tokens.Space.m)
+                .padding(.vertical, Tokens.Space.xs)
+                .background(.regularMaterial, in: Capsule())
+                .padding(.bottom, Tokens.Space.m)
+                .allowsHitTesting(false)
+        }
+        .transition(.opacity)
+    }
+
+    private func lineup(_ team: Int) -> some View {
+        let eleven = session.state.players.filter { $0.team == team && $0.onPitch }.sorted { $0.slot < $1.slot }
+        return VStack(alignment: .leading, spacing: 2) {
+            Text(session.teamName(team))
+                .font(Tokens.body(.subheadline, weight: .bold))
+                .foregroundStyle(Tokens.text)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            Text(verbatim: session.state.teams[team].tactic.formation.label)
+                .font(Tokens.number(.caption))
+                .foregroundStyle(Tokens.accent)
+                .padding(.bottom, 2)
+            ForEach(eleven, id: \.slot) { player in
+                HStack(spacing: Tokens.Space.xs) {
+                    Text(verbatim: "\(player.number)")
+                        .font(Tokens.number(.caption))
+                        .foregroundStyle(Tokens.textSecondary)
+                        .frame(width: 22, alignment: .trailing)
+                    Text(verbatim: player.name)
+                        .font(Tokens.body(.caption))
+                        .foregroundStyle(Tokens.text)
+                        .lineLimit(1)
+                }
+            }
+        }
+        .padding(Tokens.Space.m)
+        .frame(width: 190, alignment: .leading)
+        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: Tokens.Radius.l, style: .continuous))
+        .accessibilityElement(children: .combine)
     }
 
     // MARK: - Pause

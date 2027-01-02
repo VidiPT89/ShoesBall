@@ -13,6 +13,8 @@ struct QuickMatchView: View {
     @State private var away = -1
     @State private var side: Int? = 0
     @State private var weather: Weather = .clear
+    /// 0 the home side's own ground, 1 a small ground, 2 a great arena.
+    @State private var ground = 0
     @State private var time: TimeOfDay = .night
     @State private var knockout = false
     @State private var picking: Int?
@@ -75,6 +77,11 @@ struct QuickMatchView: View {
                             Divider().overlay(Tokens.stroke)
                             SettingRow(title: lang.t("quick.referee"), detail: lang.t("quick.referee.detail")) {
                                 ChoiceBar(options: RefereeProfile.allCases.map { ($0, lang.t("referee." + $0.rawValue)) }, selection: $referee)
+                            }
+                            Divider().overlay(Tokens.stroke)
+                            SettingRow(title: lang.t("quick.stadium")) {
+                                ChoiceBar(options: [(0, lang.t("quick.stadium.home")), (1, lang.t("quick.stadium.small")), (2, lang.t("quick.stadium.large"))],
+                                          selection: $ground)
                             }
                             Divider().overlay(Tokens.stroke)
                             SettingRow(title: lang.t("quick.weather")) {
@@ -216,6 +223,8 @@ struct QuickMatchView: View {
                                          weather: weather, time: time, extraTime: knockout, seed: UInt64.random(in: 1...UInt64.max / 2))
         setup.rules.halfMinutes = halfMinutes
         setup.rules.injuries = injuries
+        if ground == 1 { setup.stadium.capacity = 5_000; setup.stadium.atmosphere = 2 }
+        if ground == 2 { setup.stadium.capacity = 68_000; setup.stadium.atmosphere = 5 }
         setup.rules.offside = offside
         setup.rules.neutralBoots = neutralBoots
         setup.difficulty = difficulty

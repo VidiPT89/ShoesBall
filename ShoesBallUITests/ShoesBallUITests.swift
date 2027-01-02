@@ -57,6 +57,22 @@ final class ShoesBallUITests: XCTestCase {
         XCTAssertTrue(app.buttons["match.resume"].waitForExistence(timeout: 3))
     }
 
+    func testTheLineUpsAreShownBeforeKickOffAndATouchStartsTheMatch() {
+        let app = launch(["-language", "en", "-skipSplash", "-screen", "match", "-intro"])
+        let intro = app.buttons["match.intro"]
+        XCTAssertTrue(intro.waitForExistence(timeout: 15))
+        intro.tap()
+        XCTAssertTrue(intro.waitForNonExistence(timeout: 3))
+    }
+
+    func testAGamePlanCanBeChosenFromThePauseMenu() {
+        let app = launch(["-language", "en", "-skipSplash", "-screen", "match", "-startPaused"])
+        let resume = app.buttons["match.resume"]
+        XCTAssertTrue(resume.waitForExistence(timeout: 15))
+        app.buttons["Team"].tap()
+        XCTAssertTrue(app.staticTexts["Game plan"].waitForExistence(timeout: 3))
+    }
+
     func testLanguageChangesWithoutRestart() {
         let app = launch(["-language", "en", "-skipSplash"])
         openSettings(app)

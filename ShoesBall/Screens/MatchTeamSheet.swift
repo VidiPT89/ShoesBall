@@ -51,6 +51,21 @@ struct MatchTeamSheet: View {
                     }
                     .labelsHidden()
                 }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(lang.t("plan.title")).font(Tokens.body(.caption, weight: .bold)).foregroundStyle(Tokens.textSecondary)
+                    // One choice sets the whole way of playing; the shape on the pitch stays as it is.
+                    Picker("", selection: Binding(get: { plan(of: tactic) }, set: { value in
+                        guard let value else { return }
+                        var t = Tactic.preset(for: value, formation: tactic.formation)
+                        t.instructions = tactic.instructions
+                        session.setTactic(t, team: team)
+                    })) {
+                        if plan(of: tactic) == nil { Text(lang.t("plan.custom")).tag(PlayStyle?.none) }
+                        ForEach(PlayStyle.allCases, id: \.self) { Text(lang.t("plan." + $0.rawValue)).tag(PlayStyle?.some($0)) }
+                    }
+                    .labelsHidden()
+                    .accessibilityIdentifier("team.plan")
+                }
                 Spacer()
             }
             Text(message.isEmpty ? lang.t("team.hint") : message)
@@ -64,6 +79,15 @@ struct MatchTeamSheet: View {
         .padding(Tokens.Space.xl)
         .frame(minWidth: 640, minHeight: 420)
         .background(Tokens.background)
+    }
+
+    /// The ready-made plan the team is playing to, if it is one of them.
+    private func plan(of tactic: Tactic) -> PlayStyle? {
+        PlayStyle.allCases.first { style in
+            var preset = Tactic.preset(for: style, formation: tactic.formation)
+            preset.instructions = tactic.instructions
+            return preset == tactic
+        }
     }
 
     private func column(_ title: String, players: [MatchPlayer], formation: Formation?) -> some View {

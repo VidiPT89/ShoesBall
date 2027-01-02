@@ -39,6 +39,9 @@
 - ✅ Benches that live: substitutes sitting in the dugout or warming up along the touchline, coaches pacing their technical areas with an assistant beside them, and a bench that jumps up for a goal
 - ✅ Changes made as on any ground: play waits with the watch stopped while the replaced player leaves by the nearest line, his replacement waits at halfway and the numbers go up on a board
 - ✅ Rumble in the hands with a controller that supports it
+- ✅ Teams come out before the kick-off with both line-ups on screen; a touch starts the match
+- ✅ Ready-made game plans (keep the ball, counter-attack, direct, high press, cautious, down the wings) one choice away in the pause menu
+- ✅ Quick match on the home side's ground, a small ground or a great arena
 - ✅ On the ball you see who a pass would find before you press, and without it a small marker shows who the switch button would give you; away sides change strip when the two kits would be hard to tell apart
 - ✅ Written commentary, live ratings in Player Career and full-time statistics with a shot map and a heat map, and a slow-motion replay of the last seconds from the pause menu
 - ✅ Three save slots per career, autosave, saves you can export and import, and matches that resume where they stopped

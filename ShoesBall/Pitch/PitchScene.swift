@@ -635,9 +635,11 @@ final class PitchScene: SKScene {
     }
 
     /// The fourth official's board at the halfway line: the number going off in red, the one coming on in green.
-    func showSubstitutionBoard(off: Int, on: Int) {
+    func showSubstitutionBoard(off: Int, on: Int, place: Int = 0) {
         let board = SKNode()
-        let foot = Projection.point(Vec2(0, Pitch.halfWidth + 1.4))
+        // A second change of the same stoppage stands beside the first.
+        let shift = Double((place + 1) / 2) * 3.2 * (place % 2 == 0 ? 1 : -1)
+        let foot = Projection.point(Vec2(shift, Pitch.halfWidth + 1.4))
         board.position = CGPoint(x: foot.x, y: foot.y + 2.1 * Projection.ppm * Projection.figureScale)
         board.zPosition = 9200
         let width = 2.6 * Projection.ppm, height = 1.15 * Projection.ppm

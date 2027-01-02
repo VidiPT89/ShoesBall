@@ -63,6 +63,13 @@ final class MatchSession {
     private(set) var drill: DrillStatus?
     /// Changes whenever something on the team sheet does, so open sheets refresh.
     private(set) var sheetVersion = 0
+    /// True while the teams come out and the line-ups are shown, before the kick-off.
+    private(set) var isIntro = false
+    @ObservationIgnored private var introElapsed = 0.0
+    @ObservationIgnored private var introStep = 0.0
+    @ObservationIgnored private var introArrived = false
+    /// What the kick-off has to say, kept until the teams are out.
+    @ObservationIgnored private var opening: [MatchEvent] = []
     var isPaused = false {
         didSet {
             guard isPaused != oldValue else { return }
@@ -144,7 +151,8 @@ final class MatchSession {
     @ObservationIgnored private var ballRoll = 0.0
     /// Players walking off after being replaced: where they were, and when.
     @ObservationIgnored private var leaving: [Int: (from: Vec2, start: Double)] = [:]
-    @ObservationIgnored private var boardTime = -100.0
+    /// Changes whose board is up, and how many boards stand side by side.
+    @ObservationIgnored private var boardsUp: [Int: Double] = [:]
     /// Players the game has waited for while they left the pitch.
     @ObservationIgnored private var walkedOff: Set<Int> = []
     @ObservationIgnored private var history: [RenderFrame] = []
@@ -209,11 +217,20 @@ final class MatchSession {
         let look = GroundPainter.Look(home: engine.state.teams[0].kit, away: engine.state.teams[1].kit, stadium: setup.stadium,
                                       weather: setup.weather, time: setup.timeOfDay, seed: setup.seed)
         scene = PitchScene(look: look, styles: MatchSession.styles(for: engine.state), options: MatchSession.sceneOptions(model.settings.data))
+        // A new match opens with the teams coming out. Automated runs go straight to the kick-off unless they ask.
+        let asked = ProcessInfo.processInfo.arguments.contains("-intro")
+        isIntro = practice == nil && resume == nil && engine.state.tick == 0 && engine.state.phase != .shootout
+            && (setup.scenario?.minute ?? 0) == 0 && (!model.options.uiTesting || asked)
         current = snapshot()
         previous = current
         refreshHUD(force: true)
         scene.onFrame = { [weak self] dt in self?.frame(dt) }
-        handle(engine.events)
+        // The whistle, the roar and the first words wait until the teams are out.
+        if isIntro {
+            opening = engine.events
+        } else {
+            handle(engine.events)
+        }
         self.engine.events.removeAll()
     }
 
@@ -260,11 +277,20 @@ final class MatchSession {
 
         let pads = input.read(settings: settings.data, players: max(1, setup.controllers.count))
         lastInput = pads[0]
+        if isIntro, !isPaused {
+            introElapsed += dt
+            introStep = dt
+            current = snapshot()
+            previous = current
+            if introElapsed > 12 || (introArrived && introElapsed > 4) || (introElapsed > 0.5 && pads.contains { $0.pass || $0.shoot }) {
+                skipIntro()
+            }
+        }
         #if os(macOS)
         // While he is playing, the pointer has no business over the pitch: it goes until the mouse is moved again.
         if !isPaused, result == nil, pads[0].move.length > 0.2 { NSCursor.setHiddenUntilMouseMoves(true) }
         #endif
-        if !isPaused, result == nil, phase != .halfTime, phase != .periodBreak {
+        if !isPaused, !isIntro, result == nil, phase != .halfTime, phase != .periodBreak {
             if let wait = replayPending {
                 replayPending = wait - dt
                 if wait - dt <= 0 {
@@ -386,10 +412,51 @@ final class MatchSession {
     /// The spot on the far touchline where players come on and go off.
     static func touchlineGate(_ team: Int) -> Vec2 { MatchEngine.changeGate(team: team) + Vec2(0, 0.9) }
 
+    /// One board for each change of a stoppage, side by side.
+    private func raiseBoard(_ s: MatchState, off: Int, on: Int) {
+        let now = Double(s.tick) * MatchEngine.dt
+        boardsUp = boardsUp.filter { now - $0.value < 8 }
+        guard boardsUp[off] == nil else { return }
+        scene.showSubstitutionBoard(off: s.players[off].number, on: s.players[on].number, place: boardsUp.count)
+        boardsUp[off] = now
+    }
+
+    /// Before the kick-off the teams come out from the halfway line and jog to their places.
+    private func walkOut(_ frame: inout RenderFrame, _ s: MatchState) {
+        var arrived = true
+        for (i, p) in s.players.enumerated() where p.onPitch {
+            let from = Vec2(p.team == 0 ? -1.4 : 1.4, Pitch.halfWidth + 2.5)
+            let far = max(from.distance(to: p.pos), 0.1)
+            let t = clamp((introElapsed - 0.3 - Double(max(p.slot, 0)) * 0.2) * 7 / far, 0, 1)
+            guard t < 1 else { continue }
+            arrived = false
+            var r = frame.players[i]
+            r.pos = from + (p.pos - from) * t
+            r.facing = (p.pos - from).angle
+            r.speed = t > 0 ? 7 : 0
+            if t > 0 { strides[i] += 7 * introStep }
+            r.stride = strides[i]
+            frame.players[i] = r
+        }
+        introStep = 0
+        introArrived = arrived
+    }
+
+    /// Ends the walk-out: the match kicks off.
+    func skipIntro() {
+        guard isIntro else { return }
+        isIntro = false
+        current = snapshot()
+        previous = current
+        handle(opening)
+        opening.removeAll()
+    }
+
     /// Everybody in the squad who is not on the pitch is somewhere to be seen: sitting in the dugout, warming
     /// up along the touchline, or on his way off after being replaced. None of it touches the match itself.
     private func seatTheBench(_ frame: inout RenderFrame, _ s: MatchState) {
-        let now = Double(s.tick) * MatchEngine.dt
+        // The clock of the walk-out is added, so the men warming up are already moving before the kick-off.
+        let now = Double(s.tick) * MatchEngine.dt + introElapsed
         for team in 0..<2 {
             let side = MatchSession.benchSide(team)
             // A goal has the whole bench on its feet.
@@ -403,10 +470,8 @@ final class MatchSession {
             // The men about to come on stand at the halfway line until the change is made.
             let waiting = s.changeClock == nil ? [] : s.pendingSubstitutions.filter { $0.team == team }.map(\.on)
             if s.changeClock != nil { for sub in s.pendingSubstitutions where sub.team == team { walkedOff.insert(sub.off) } }
-            if !waiting.isEmpty, Double(s.tick) * MatchEngine.dt - boardTime > 8,
-               let first = s.pendingSubstitutions.first(where: { $0.team == team }) {
-                boardTime = Double(s.tick) * MatchEngine.dt
-                scene.showSubstitutionBoard(off: s.players[first.off].number, on: s.players[first.on].number)
+            if s.changeClock != nil {
+                for sub in s.pendingSubstitutions where sub.team == team { raiseBoard(s, off: sub.off, on: sub.on) }
             }
             for i in away {
                 var r = RenderPlayer(onPitch: true)
@@ -472,6 +537,7 @@ final class MatchSession {
                                               actionDirection: p.actionDirection, onPitch: p.onPitch, sentOff: p.sentOff))
         }
         if practice == nil { seatTheBench(&frame, s) }
+        if isIntro { walkOut(&frame, s) }
         let v = s.ball.vel.xy
         if !s.ball.isAirborne { ballRoll += v.length * MatchEngine.dt * (abs(v.x) > 0.2 ? (v.x > 0 ? 1 : -1) : (v.y > 0 ? 1 : -1)) }
         frame.ball = s.ball.pos
@@ -488,7 +554,7 @@ final class MatchSession {
         overlay.trail = trail
         overlay.offsideLineX = offsideLine?.x
         if let practice { overlay.targets = practice.targets }
-        for (c, index) in s.controlled.enumerated() where index >= 0 && s.players.indices.contains(index) {
+        for (c, index) in s.controlled.enumerated() where index >= 0 && !isIntro && s.players.indices.contains(index) {
             let p = s.players[index]
             let colour = c == 0 ? RGB(0xFCBB00) : RGB(0x38BDF8)
             overlay.markers.append(.init(player: index, colour: colour, label: "\(p.number) \(p.name)", charge: max(p.charge, s.restart?.taker == index ? (s.restart?.charge ?? 0) : 0)))
@@ -554,6 +620,14 @@ final class MatchSession {
         focus.y = clamp(focus.y, -Pitch.halfWidth - 2, Pitch.halfWidth + 2)
         // Look a little below the ball so the far touchline is not wasted on sky.
         if let changing { focus = MatchSession.touchlineGate(changing.team) + Vec2(0, -9) }
+        if isIntro {
+            // A wide picture from the halfway line, so both teams are seen coming out.
+            focus = Vec2(0, 14)
+            zoom = 1.35
+            overlay.aimFrom = nil
+            overlay.aimTo = nil
+            overlay.aimDirection = nil
+        }
         overlay.focus = focus
         #if DEBUG
         // For captures: look at the benches, and make a change a few seconds in.
@@ -740,11 +814,7 @@ final class MatchSession {
                 show(.info, lang.t("match.substitution"), lang.t("match.substitution.detail", s.players[on].name, s.players[off].name), colour: RGB(0x22C55E), seconds: 3)
                 if practice == nil, walkedOff.remove(off) != nil, previous.players.indices.contains(off) {
                     // The game waited while he left: he carries on from the line he reached.
-                    leaving[off] = (previous.players[off].pos, Double(s.tick) * MatchEngine.dt)
-                    if Double(s.tick) * MatchEngine.dt - boardTime > 8 {
-                        boardTime = Double(s.tick) * MatchEngine.dt
-                        scene.showSubstitutionBoard(off: s.players[off].number, on: s.players[on].number)
-                    }
+                    leaving[off] = (previous.players[off].pos, Double(s.tick) * MatchEngine.dt + introElapsed)
                 }
                 sheetVersion += 1
             case .injury(let player):
@@ -878,6 +948,7 @@ final class MatchSession {
 
     /// Plays the rest of the match out without drawing it.
     func simulateToEnd() {
+        skipIntro()
         engine.runToEnd()
         engine.events.removeAll()
         current = snapshot()
