@@ -269,6 +269,33 @@ final class GameplayFeelTests: XCTestCase {
         }
     }
 
+    func testATeamMateGoesInForTheBallWhileTheUserIsClose() {
+        // The user follows the ball about without ever pressing a button: the tackles have to come from the
+        // team-mate who closes down beside him.
+        var helped = 0
+        for seed: UInt64 in [61, 62] {
+            var m = humanMatch(seed: seed)
+            var ticks = 0
+            while m.state.phase != .finished, ticks < 60 * 60 * 10 {
+                var pad = PadInput()
+                let me = m.state.controlled[0]
+                var close = false
+                if me >= 0, m.state.phase == .play, let o = m.state.owner, m.state.players[o].team == 1 {
+                    let away = m.ballXY - m.state.players[me].pos
+                    close = away.length < 11
+                    // Hanging a few yards off, so that he never wins it himself.
+                    if away.length > 6 { pad.move = away.normalized }
+                }
+                if m.state.phase == .halfTime { m.resume() }
+                for event in m.step(inputs: [pad]) {
+                    if case .tackle(let player, _, _) = event, close, m.state.players[player].team == 0, player != me { helped += 1 }
+                }
+                ticks += 1
+            }
+        }
+        XCTAssertGreaterThan(helped, 8, "only \(helped) tackles came from team-mates while the user stood close by")
+    }
+
     func testALooseBallBringsTheSelectionToTheManNearestIt() {
         var m = humanMatch(seed: 31)
         var guardTicks = 0
@@ -376,6 +403,8 @@ final class GameplayFeelTests: XCTestCase {
                     first = m.state.controlled[0]
                     phase = 2
                 } else if phase == 2, ticks - pressedAt == 12 {
+                    // Whoever he has now: the ball may have changed hands since the first press.
+                    first = m.state.controlled[0]
                     pad.switchPlayer = true
                     phase = 3
                 } else if phase == 3 {
