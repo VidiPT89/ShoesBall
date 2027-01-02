@@ -1,5 +1,6 @@
 import CoreHaptics
 import Foundation
+import GameController
 
 enum HapticEvent {
     case light
@@ -11,10 +12,24 @@ enum HapticEvent {
     case selection
 }
 
-/// Plays short haptic patterns on devices that have a Taptic Engine. Everywhere else it does nothing.
+/// Plays short haptic patterns on devices that have a Taptic Engine, and in the hands through a controller that
+/// can rumble. Everywhere else it does nothing.
 final class HapticsDirector {
     var enabled = true
     private var engine: CHHapticEngine?
+    private var padEngine: CHHapticEngine?
+    private weak var pad: GCController?
+
+    /// The engine of the controller in use, made again when another one takes over.
+    private func controllerEngine() -> CHHapticEngine? {
+        let current = InputHub.ignoresControllers ? nil : GCController.current
+        if current !== pad {
+            pad = current
+            padEngine = current?.haptics?.createEngine(withLocality: .default)
+            padEngine?.resetHandler = { [weak self] in try? self?.padEngine?.start() }
+        }
+        return padEngine
+    }
 
     func prepare() {
         guard engine == nil, CHHapticEngine.capabilitiesForHardware().supportsHaptics else { return }
@@ -30,7 +45,9 @@ final class HapticsDirector {
     }
 
     func play(_ event: HapticEvent) {
-        guard enabled, let engine else { return }
+        guard enabled else { return }
+        let engines = [engine, controllerEngine()].compactMap { $0 }
+        guard !engines.isEmpty else { return }
         func tap(_ intensity: Float, _ sharpness: Float, at time: TimeInterval = 0) -> CHHapticEvent {
             CHHapticEvent(eventType: .hapticTransient, parameters: [
                 CHHapticEventParameter(parameterID: .hapticIntensity, value: intensity),
@@ -53,12 +70,14 @@ final class HapticsDirector {
         case .goal: events = [tap(1, 0.6), rumble(0.8, 0.3, at: 0.05, for: 0.6), tap(0.9, 0.7, at: 0.75)]
         case .heartbeat: events = [tap(0.7, 0.2), tap(0.5, 0.2, at: 0.18)]
         }
-        do {
-            let pattern = try CHHapticPattern(events: events, parameters: [])
-            try engine.start()
-            try engine.makePlayer(with: pattern).start(atTime: CHHapticTimeImmediate)
-        } catch {
-            // A haptic that fails to play is not worth interrupting the match for.
+        for engine in engines {
+            do {
+                let pattern = try CHHapticPattern(events: events, parameters: [])
+                try engine.start()
+                try engine.makePlayer(with: pattern).start(atTime: CHHapticTimeImmediate)
+            } catch {
+                // A haptic that fails to play is not worth interrupting the match for.
+            }
         }
     }
 }

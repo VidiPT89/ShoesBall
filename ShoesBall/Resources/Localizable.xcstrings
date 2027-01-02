@@ -37118,13 +37118,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Feel kicks, collisions and goals on devices that support it."
+            "value": "Feel kicks, collisions and goals on devices that support it, and through a controller that can rumble."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sentir remates, choques e golos nos dispositivos que o permitem."
+            "value": "Sentir remates, choques e golos nos dispositivos que o permitem, e nas mãos com um comando que vibre."
           }
         }
       }

@@ -45,6 +45,8 @@ struct RenderFrame {
     /// Total distance the ball has rolled, for its rotation.
     var ballRoll = 0.0
     var owner: Int?
+    /// The team whose bench is on its feet after a goal.
+    var rejoicing: Int?
 
     static func lerp(_ a: RenderFrame, _ b: RenderFrame, _ t: Double) -> RenderFrame {
         guard a.players.count == b.players.count else { return b }

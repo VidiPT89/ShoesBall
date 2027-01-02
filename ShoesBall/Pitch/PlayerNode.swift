@@ -343,13 +343,15 @@ final class PlayerNode: SKNode {
 
         if p.seated {
             // On the bench: thighs out in front, shins down, hands on the knees.
-            thigh = [1.4, 1.4]
-            knee = [-1.45, -1.45]
-            arm = [0.55, 0.55]
-            elbow = [0.5, 0.5]
+            // Seen from in front, a thigh pointing at the camera is only a short stub above the shin.
+            thigh = [0, 0]
+            knee = [0, 0]
+            lift = [0.3, 0.3]
+            arm = [0.1, -0.1]
+            elbow = [0.25, 0.25]
             lean = 0
             bob = CGFloat(sin(time * 1.7 + p.pos.x)) * 0.006
-            drop = 0.2
+            drop = thighLength * 0.7
         }
 
         // Ease every joint towards where this frame wants it. A new action still reads at once, because the
@@ -399,6 +401,8 @@ final class PlayerNode: SKNode {
             thighs[i].yScale = lift[i]
             thighs[i].position.x = offset * 0.1 * frontal * u * buildScale
             shins[i].zRotation = knee[i]
+            // The shin hangs from the thigh, so a foreshortened thigh must not shorten it too.
+            shins[i].yScale = p.seated ? 1 / lift[i] : 1
             upperArms[i].zRotation = arm[i]
             upperArms[i].position.x = offset * (0.05 + 0.19 * frontal) * u * buildScale
             forearms[i].zRotation = elbow[i]

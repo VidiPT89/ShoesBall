@@ -210,9 +210,10 @@ final class PitchScene: SKScene {
         }
 
         // A coach in front of each dugout, in a dark coat.
-        for team in 0..<2 where styles.count > 22 {
+        for team in [0, 1, 0, 1] where styles.count > 22 {
             let coat = Kit(pattern: .plain, primary: RGB(0x1B1F2A), secondary: RGB(0x1B1F2A), shorts: RGB(0x14161D), socks: RGB(0x14161D))
-            let look = Appearance(skinTone: (team * 3 + styles.count) % 6, hairStyle: 1 + team, hairColour: 4 - team * 2, heightCm: 180, build: 2)
+            let look = Appearance(skinTone: (team * 3 + styles.count + coaches.count) % 6, hairStyle: (1 + team + coaches.count) % 6,
+                                  hairColour: (4 - team * 2 + coaches.count) % 6, heightCm: 180, build: coaches.count < 2 ? 2 : 1)
             let node = PlayerNode(style: PlayerNode.Style(kit: coat, appearance: look, bootPrimary: RGB(0x0A0A0F), bootSecondary: RGB(0x0A0A0F), keeper: false),
                                   light: self.look.time)
             world.addChild(node)
@@ -701,13 +702,25 @@ final class PitchScene: SKScene {
 
         // The coaches walk their technical areas and never take their eyes off the ball.
         for (team, node) in coaches.enumerated() {
-            let side: Double = team == 0 ? -1 : 1
+            let side: Double = team % 2 == 0 ? -1 : 1
+            if team >= 2 {
+                // His assistant keeps the near end of the bench.
+                let joy = frame.rejoicing == team % 2
+                node.pose(RenderPlayer(pos: Vec2(side * 7.6, Pitch.halfWidth + 4.9), facing: -.pi / 2, action: joy ? .celebrate : .none,
+                                       onPitch: true, seated: !joy), time: clock)
+                continue
+            }
             let sway = sin(clock * 0.23 + Double(team) * 1.7)
             let pace = abs(cos(clock * 0.23 + Double(team) * 1.7)) * 0.23 * 2.6
             let spot = Vec2(side * 12 + sway * 2.6, Pitch.halfWidth + 2.7)
             coachStride[team] += pace * dt
             var coach = RenderPlayer(pos: spot, facing: (frame.ball.xy - spot).angle, speed: pace, stride: coachStride[team], onPitch: true)
             if pace < 0.3 { coach.speed = 0 }
+            if frame.rejoicing == team {
+                coach.speed = 0
+                coach.facing = -.pi / 2
+                coach.action = .celebrate
+            }
             node.pose(coach, time: clock)
         }
 

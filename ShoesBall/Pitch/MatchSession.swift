@@ -145,7 +145,8 @@ final class MatchSession {
     /// Players walking off after being replaced: where they were, and when.
     @ObservationIgnored private var leaving: [Int: (from: Vec2, start: Double)] = [:]
     @ObservationIgnored private var boardTime = -100.0
-    @ObservationIgnored private var boardShownAt = -1
+    /// Players the game has waited for while they left the pitch.
+    @ObservationIgnored private var walkedOff: Set<Int> = []
     @ObservationIgnored private var history: [RenderFrame] = []
     @ObservationIgnored private var replay: [RenderFrame] = []
     @ObservationIgnored private var replayCursor = 0.0
@@ -251,6 +252,7 @@ final class MatchSession {
         scene.options = MatchSession.sceneOptions(settings.data)
         if input.consumePause(), result == nil, !isReplaying { isPaused.toggle() }
 
+
         tickBanner(dt)
         if isReplaying {
             return replayFrame(dt)
@@ -258,6 +260,10 @@ final class MatchSession {
 
         let pads = input.read(settings: settings.data, players: max(1, setup.controllers.count))
         lastInput = pads[0]
+        #if os(macOS)
+        // While he is playing, the pointer has no business over the pitch: it goes until the mouse is moved again.
+        if !isPaused, result == nil, pads[0].move.length > 0.2 { NSCursor.setHiddenUntilMouseMoves(true) }
+        #endif
         if !isPaused, result == nil, phase != .halfTime, phase != .periodBreak {
             if let wait = replayPending {
                 replayPending = wait - dt
@@ -386,6 +392,9 @@ final class MatchSession {
         let now = Double(s.tick) * MatchEngine.dt
         for team in 0..<2 {
             let side = MatchSession.benchSide(team)
+            // A goal has the whole bench on its feet.
+            let joy = s.phase == .goal && s.players.contains { $0.team == team && $0.onPitch && $0.action == .celebrate }
+            if joy { frame.rejoicing = team }
             let away = s.players.indices.filter { s.players[$0].team == team && !s.players[$0].onPitch && !s.players[$0].sentOff }
             // Two who have not been on yet jog up and down beyond the dugout.
             let fresh = away.filter { !s.players[$0].subbedOff && s.players[$0].naturalPosition != .gk }
@@ -393,17 +402,21 @@ final class MatchSession {
             var seat = 0
             // The men about to come on stand at the halfway line until the change is made.
             let waiting = s.changeClock == nil ? [] : s.pendingSubstitutions.filter { $0.team == team }.map(\.on)
-            if !waiting.isEmpty, boardShownAt != s.tick, Double(s.tick) * MatchEngine.dt - boardTime > 8,
+            if s.changeClock != nil { for sub in s.pendingSubstitutions where sub.team == team { walkedOff.insert(sub.off) } }
+            if !waiting.isEmpty, Double(s.tick) * MatchEngine.dt - boardTime > 8,
                let first = s.pendingSubstitutions.first(where: { $0.team == team }) {
                 boardTime = Double(s.tick) * MatchEngine.dt
-                boardShownAt = s.tick
                 scene.showSubstitutionBoard(off: s.players[first.off].number, on: s.players[first.on].number)
             }
             for i in away {
                 var r = RenderPlayer(onPitch: true)
                 if let walk = leaving[i] {
                     // Replaced: off at the halfway line and round to his seat.
-                    let path = [walk.from, MatchSession.touchlineGate(team), Vec2(side * (8.5 + Double(seat)), Pitch.halfWidth + 5.4)]
+                    // From the bench side he walks round to his seat; from anywhere else he steps over the line
+                    // and is next seen sitting down.
+                    let out = walk.from + (walk.from - Vec2(walk.from.x * 0.9, walk.from.y * 0.9)).normalized * 3
+                    let seatAt = Vec2(side * (8.5 + Double(seat)), Pitch.halfWidth + 4.9)
+                    let path = walk.from.y > Pitch.halfWidth - 3 ? [walk.from, Vec2(walk.from.x, Pitch.halfWidth + 1.6), seatAt] : [walk.from, out, out]
                     let covered = (now - walk.start) * 3.6
                     let first = path[0].distance(to: path[1]), second = path[1].distance(to: path[2])
                     if covered < first + second {
@@ -436,9 +449,10 @@ final class MatchSession {
                     strides[i] += pace * MatchEngine.dt
                     r.stride = strides[i]
                 } else {
-                    r.pos = Vec2(side * (8.5 + Double(seat)), Pitch.halfWidth + 5.4)
+                    r.pos = Vec2(side * (8.5 + Double(seat)), Pitch.halfWidth + 4.9)
                     r.facing = -.pi / 2
-                    r.seated = true
+                    r.seated = !joy
+                    if joy { r.action = .celebrate }
                     seat += 1
                 }
                 frame.players[i] = r
@@ -496,6 +510,8 @@ final class MatchSession {
 
         var focus = s.ball.pos.xy + s.ball.vel.xy * 0.28
         var zoom = 1.0
+        // While a change is made the picture goes to the halfway line, where the board and the new man are.
+        let changing = s.changeClock != nil ? s.pendingSubstitutions.first : nil
         switch s.phase {
         case .restart, .shootout:
             if let r = s.restart {
@@ -537,6 +553,7 @@ final class MatchSession {
         focus.x = clamp(focus.x, -Pitch.halfLength - 4, Pitch.halfLength + 4)
         focus.y = clamp(focus.y, -Pitch.halfWidth - 2, Pitch.halfWidth + 2)
         // Look a little below the ball so the far touchline is not wasted on sky.
+        if let changing { focus = MatchSession.touchlineGate(changing.team) + Vec2(0, -9) }
         overlay.focus = focus
         #if DEBUG
         // For captures: look at the benches, and make a change a few seconds in.
@@ -721,9 +738,9 @@ final class MatchSession {
                 audio?.play(kind == .short ? .whistleShort : (kind == .long ? .whistleLong : .whistleFullTime))
             case .substitution(_, let off, let on):
                 show(.info, lang.t("match.substitution"), lang.t("match.substitution.detail", s.players[on].name, s.players[off].name), colour: RGB(0x22C55E), seconds: 3)
-                if practice == nil, s.phase == .dead || s.phase == .restart || s.phase == .goal || s.phase == .play {
-                    // He walks off where he is replaced, and the board goes up at the halfway line.
-                    leaving[off] = (current.players.indices.contains(off) ? current.players[off].pos : MatchSession.touchlineGate(s.players[off].team), Double(s.tick) * MatchEngine.dt)
+                if practice == nil, walkedOff.remove(off) != nil, previous.players.indices.contains(off) {
+                    // The game waited while he left: he carries on from the line he reached.
+                    leaving[off] = (previous.players[off].pos, Double(s.tick) * MatchEngine.dt)
                     if Double(s.tick) * MatchEngine.dt - boardTime > 8 {
                         boardTime = Double(s.tick) * MatchEngine.dt
                         scene.showSubstitutionBoard(off: s.players[off].number, on: s.players[on].number)

@@ -265,9 +265,17 @@ struct MatchEngine {
     /// Where players come on and go off: the halfway line, on the side of their own bench.
     static func changeGate(team: Int) -> Vec2 { Vec2((team == 0 ? -1.0 : 1.0) * 3.5, Pitch.halfWidth - 0.3) }
 
+    /// The nearest point on the boundary: a replaced player leaves there, not across the whole pitch.
+    static func nearestWayOff(from pos: Vec2) -> Vec2 {
+        let toSide = Pitch.halfWidth - abs(pos.y), toEnd = Pitch.halfLength - abs(pos.x)
+        if toSide <= toEnd { return Vec2(pos.x, (pos.y < 0 ? -1 : 1) * (Pitch.halfWidth - 0.3)) }
+        return Vec2((pos.x < 0 ? -1 : 1) * (Pitch.halfLength - 0.3), pos.y)
+    }
+
     private mutating func stepDead() {
         let dt = MatchEngine.dt
-        advanceClock(dt, stopped: true)
+        // The watch is stopped while a change is being made.
+        if state.changeClock == nil { advanceClock(dt, stopped: true) }
         // Players ease off while the referee sorts things out.
         for i in state.players.indices where state.players[i].onPitch {
             if state.players[i].action == .none || state.players[i].action == .shield {
@@ -275,12 +283,13 @@ struct MatchEngine {
                 state.players[i].effort = 0
             }
         }
-        // A change is made the way it is on any ground: the man coming off makes for the halfway line on the
-        // bench side while his replacement waits there, and only then does the game go on.
+        // A change is made the way it is on any ground: the man coming off leaves by the nearest line while his
+        // replacement waits at halfway, and only then does the game go on. A man who is down hurt is not waited for.
         var stillLeaving = false
         if state.changeClock != nil {
             for sub in state.pendingSubstitutions where state.players[sub.off].onPitch && state.players[sub.off].slot != 0 {
-                let gate = MatchEngine.changeGate(team: sub.team)
+                guard state.players[sub.off].action != .down, !state.players[sub.off].sentOff else { continue }
+                let gate = MatchEngine.nearestWayOff(from: state.players[sub.off].pos)
                 guard state.players[sub.off].pos.distance(to: gate) > 1.2 else { continue }
                 stillLeaving = true
                 state.players[sub.off].target = gate

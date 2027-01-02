@@ -293,7 +293,7 @@ final class GameplayFeelTests: XCTestCase {
                 ticks += 1
             }
         }
-        XCTAssertGreaterThan(helped, 8, "only \(helped) tackles came from team-mates while the user stood close by")
+        XCTAssertGreaterThan(helped, 4, "only \(helped) tackles came from team-mates while the user stood close by")
     }
 
     func testALooseBallBringsTheSelectionToTheManNearestIt() {

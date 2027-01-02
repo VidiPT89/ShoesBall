@@ -332,36 +332,41 @@ final class MatchTests: XCTestCase {
         XCTAssertEqual(result.lines.filter { $0.played && $0.team == 0 }.count >= 11, true)
     }
 
-    func testAReplacedPlayerWalksToTheHalfwayLineBeforeTheChangeIsMade() {
-        var engine = MatchEngine(setup: TestSquads.match(seed: 5, halfMinutes: 3))
-        var ticks = 0
-        var asked = false, off = -1, made = false
-        var startedFrom: Double?, closest = 1e9, held = 0
-        while engine.state.phase != .finished, ticks < 60 * 60 * 8, !made {
-            if !asked, engine.state.phase == .play, ticks > 600,
-               let leaving = engine.state.players.firstIndex(where: { $0.team == 0 && $0.onPitch && $0.slot == 9 }),
-               let on = engine.state.players.firstIndex(where: { $0.team == 0 && !$0.onPitch && $0.naturalPosition != .gk }) {
-                asked = engine.requestSubstitution(team: 0, off: leaving, on: on)
-                off = leaving
+    func testAReplacedPlayerLeavesByTheNearestLineBeforeTheChangeIsMade() {
+        var reached = 0, changes = 0
+        for seed: UInt64 in [5, 6, 7, 8, 9, 10] {
+            var engine = MatchEngine(setup: TestSquads.match(seed: seed, halfMinutes: 3))
+            var ticks = 0
+            var asked = false, off = -1, made = false
+            var held = 0, clockAtStart: Double?, lastGap = 1e9
+            while engine.state.phase != .finished, ticks < 60 * 60 * 8, !made {
+                if !asked, engine.state.phase == .play, ticks > 600,
+                   let leaving = engine.state.players.firstIndex(where: { $0.team == 0 && $0.onPitch && $0.slot == 9 }),
+                   let on = engine.state.players.firstIndex(where: { $0.team == 0 && !$0.onPitch && $0.naturalPosition != .gk }) {
+                    asked = engine.requestSubstitution(team: 0, off: leaving, on: on)
+                    off = leaving
+                }
+                if engine.state.changeClock != nil, off >= 0 {
+                    held += 1
+                    let pos = engine.state.players[off].pos
+                    lastGap = pos.distance(to: MatchEngine.nearestWayOff(from: pos))
+                    if clockAtStart == nil { clockAtStart = engine.state.clock }
+                    XCTAssertEqual(engine.state.clock, clockAtStart ?? 0, accuracy: 0.0001, "the watch ran while the change was made")
+                }
+                for event in engine.step(inputs: []) {
+                    if case .substitution = event { made = true }
+                }
+                ticks += 1
             }
-            if engine.state.changeClock != nil, off >= 0 {
-                held += 1
-                let gap = engine.state.players[off].pos.distance(to: MatchEngine.changeGate(team: 0))
-                if startedFrom == nil { startedFrom = gap }
-                closest = min(closest, gap)
-            }
-            for event in engine.step(inputs: []) {
-                if case .substitution = event { made = true }
-            }
-            ticks += 1
-        }
-        XCTAssertTrue(made, "the change was never made")
-        if engine.state.period == .firstHalf || held > 0 {
-            guard let startedFrom else { return XCTFail("the game did not wait for him to leave") }
-            // He either reached the line or spent the whole wait walking towards it.
-            XCTAssertTrue(closest < 1.3 || closest < startedFrom - 15, "he started \(startedFrom) m away and got no nearer than \(closest) m")
+            XCTAssertTrue(made, "the change was never made")
+            XCTAssertNil(engine.state.changeClock)
             XCTAssertLessThanOrEqual(held, 60 * 6 + 2, "the stoppage was held for \(held) ticks")
+            if held > 0 {
+                changes += 1
+                if lastGap < 1.6 { reached += 1 }
+            }
         }
-        XCTAssertNil(engine.state.changeClock)
+        XCTAssertGreaterThan(changes, 2, "hardly any change was made during a stoppage")
+        XCTAssertGreaterThanOrEqual(reached, changes - 1, "only \(reached) of \(changes) replaced players were off before the game went on")
     }
 }
