@@ -53,8 +53,16 @@ extension MatchEngine {
     }
 
     /// Outfield player of `team` best placed to get to the ball.
+    /// Where the ball is going to be played next: at the receiver of a pass, at the feet of the man who has it,
+    /// or, when it is loose, where it will come to rest rather than where it happens to be in the air.
+    private var switchFocus: Vec2 {
+        if let r = state.receiver { return state.players[r].pos }
+        if state.owner == nil { return Pitch.clampInside(ballRestPoint, margin: 0.5) }
+        return ballXY
+    }
+
     private func bestDefender(team: Int, excluding: Set<Int>) -> Int? {
-        let focus = state.receiver.map { state.players[$0].pos } ?? ballXY
+        let focus = switchFocus
         let defending = state.possessionTeam != team
         // Nearest to the ball, but a man already behind it is worth less than one who can still get in its way.
         func cost(_ i: Int) -> Double {
@@ -95,27 +103,32 @@ extension MatchEngine {
         autoSwitchDefence(team: 1 - team, force: false)
     }
 
-    private mutating func autoSwitchDefence(team: Int, force: Bool) {
+    /// `review` is the look taken every third of a second, with nothing having happened to prompt it: it is
+    /// slower to act than a switch made when the ball changes hands, so that a man kept back on purpose is not
+    /// taken away and the selection does not flicker between two players.
+    private mutating func autoSwitchDefence(team: Int, force: Bool, review: Bool = false) {
         for c in state.controlled.indices where setup.controllers[c].team == team && !isLocked(c) {
             let mode = setup.controllers[c].autoSwitch
             if !force {
                 if mode == .never { continue }
                 if mode == .airBalls, !state.ball.isAirborne { continue }
                 // A man the user has just chosen for himself is left to him.
-                if state.switchedBy == c, let at = state.switchedAtTick, state.tick - at < 150 { continue }
+                if state.switchedBy == c, state.switchedTo == state.controlled[c], let at = state.switchedAtTick, state.tick - at < 150 { continue }
+                if review, let at = state.autoSwitchedAtTick, state.tick - at < 50 { continue }
             }
             let current = state.controlled[c]
             let others = Set(state.controlled.enumerated().filter { $0.offset != c }.map { $0.element })
             guard let best = bestDefender(team: team, excluding: others), best != current else { continue }
-            let focus = state.receiver.map { state.players[$0].pos } ?? ballXY
+            let focus = switchFocus
             if current >= 0, state.players[current].onPitch {
                 let mine = state.players[current].pos.distance(to: focus)
                 let theirs = state.players[best].pos.distance(to: focus)
                 // Do not snatch control away for a marginal gain.
-                if mine < 7 || theirs > mine * 0.72 { continue }
+                if mine < (review ? 12 : 7) || theirs > mine * (review ? 0.55 : 0.72) { continue }
                 if state.players[current].isBusy { continue }
             }
             setControl(c, to: best)
+            state.autoSwitchedAtTick = state.tick
         }
     }
 
@@ -152,6 +165,7 @@ extension MatchEngine {
         state.switchedFrom = state.controlled[c]
         state.switchedAtTick = state.tick
         state.switchedBy = c
+        state.switchedTo = next
         setControl(c, to: next)
     }
 
@@ -161,9 +175,10 @@ extension MatchEngine {
         // Three times a second, while the other side has the ball or nobody has, the selection is looked at
         // again: a ball that breaks loose or a runner who gets past should not leave the user on a man who is
         // out of the game. The same caution applies as at any other time: no switch for a small gain.
-        if practice == nil, state.tick % 20 == 0 {
+        // Never on the step in which the switch button goes down: that press gets the man the marker showed.
+        if practice == nil, state.tick % 20 == 0, !state.inputs.contains(where: { $0.switchPlayer }) {
             for team in 0..<2 where state.owner.map({ state.players[$0].team != team }) ?? (state.receiver == nil) {
-                autoSwitchDefence(team: team, force: false)
+                autoSwitchDefence(team: team, force: false, review: true)
             }
         }
         for c in state.controlled.indices {
@@ -181,7 +196,10 @@ extension MatchEngine {
             let expecting = state.owner == nil && (state.receiver == i || (state.possessionTeam == team && distance < 5))
             // A button already held stays held while a challenge takes the ball off his toe for an instant: the
             // kick he was winding up is still the one he wants, and letting go of the button still asks for it.
-            let stillWindingUp = p.charging != nil && distance < 2.5
+            // That holds only while the ball is nobody's: once an opponent has it under control there is nothing
+            // of his to kick, and once a team-mate has it the button means something else.
+            let chargeNear = p.charging != nil && distance < 2.5
+            let stillWindingUp = chargeNear && state.owner == nil
             let attacking = hasBall || expecting || stillWindingUp
 
             if p.action == .hold { continue }
@@ -279,8 +297,22 @@ extension MatchEngine {
                 handleKickButtons(c, i, input: input, previous: previous, config: config, dt: dt)
             } else {
                 if p.action == .shield { state.players[i].action = .none }
-                state.players[i].charge = 0
-                state.players[i].charging = nil
+                // With an opponent's foot on it for an instant the charge neither grows nor fires, but it is not
+                // thrown away while the button stays down: if the ball breaks back to him it carries on.
+                var keepsCharge = false
+                if chargeNear, let kind = p.charging, let o = state.owner, state.players[o].team != team {
+                    switch kind {
+                    case .pass: keepsCharge = input.pass
+                    case .through: keepsCharge = input.through
+                    case .lob: keepsCharge = input.lob
+                    case .shot: keepsCharge = input.shoot
+                    default: break
+                    }
+                }
+                if !keepsCharge {
+                    state.players[i].charge = 0
+                    state.players[i].charging = nil
+                }
                 if teamHasBall, isLocked(c) {
                     // One footballer's career: ask the man on the ball for it.
                     if input.pass, !previous.pass { requestBall(i, .pass) }

@@ -111,7 +111,7 @@ enum GroundPainter {
                 }
             }
 
-            lines(ctx, colour: snow ? Textures.rgb(0xF07A00) : Textures.rgb(0xFFFFFF, 0.93))
+            lines(ctx, colour: snow ? Textures.rgb(0xC8202C) : Textures.rgb(0xFFFFFF, 0.93))
             boards(ctx, look: look, rng: &rng)
 
             // Dugouts and technical areas on the far side.

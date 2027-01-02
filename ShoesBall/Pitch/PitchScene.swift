@@ -186,7 +186,7 @@ final class PitchScene: SKScene {
         world.addChild(ballGlow)
         ball.texture = Textures.ball(highContrast: options.highContrast)
         ball.size = CGSize(width: PitchScene.ballSize * Projection.ppm, height: PitchScene.ballSize * Projection.ppm)
-        if look.weather == .snow {
+        if look.weather == .snow, !options.highContrast {
             // In the snow they bring out the orange ball.
             ball.color = PlatformColor(hex: 0xFF7A00)
             ball.colorBlendFactor = 0.8

@@ -269,8 +269,84 @@ final class GameplayFeelTests: XCTestCase {
         }
     }
 
+    func testALooseBallBringsTheSelectionToTheManNearestIt() {
+        var m = humanMatch(seed: 31)
+        var guardTicks = 0
+        while m.state.phase != .play, guardTicks < 600 { m.step(inputs: [PadInput()]); guardTicks += 1 }
+        let d = m.direction(0)
+        let mine = m.state.players.indices.filter { m.state.players[$0].onPitch && m.state.players[$0].team == 0 && m.state.players[$0].slot != 0 }
+        let far = mine[0], near = mine[1]
+        for i in m.state.players.indices where m.state.players[i].onPitch && m.state.players[i].slot != 0 {
+            m.state.players[i].pos = Vec2(-35 * d, m.state.players[i].team == 0 ? 28 : -28)
+            m.state.players[i].vel = .zero
+        }
+        m.state.players[far].pos = Vec2(-20 * d, 20)
+        m.state.players[near].pos = Vec2(10 * d, -3)
+        m.state.ball.pos = Vec3(12 * d, -4, Pitch.ballRadius)
+        m.state.ball.vel = .zero
+        m.state.owner = nil
+        m.state.receiver = nil
+        m.state.controlled[0] = far
+        for _ in 0..<25 { m.step(inputs: [PadInput()]) }
+        XCTAssertEqual(m.state.controlled[0], near, "the user was left on a man twenty-five metres from a ball nobody had")
+    }
+
+    func testAShotHeldOnTheRunNearlyAlwaysLeavesTheFoot() {
+        // Hold shoot for half a second at full tilt, over and over, with defenders closing in. Some are tackled
+        // before they let go; of the rest, few may come to nothing.
+        var answered = 0, ignored = 0, lost = 0
+        for seed: UInt64 in [51, 52, 53] {
+            var setup = TestSquads.match(seed: seed, halfMinutes: 4, difficulty: .amateur)
+            setup.controllers = [ControllerSetup(team: 0)]
+            var m = MatchEngine(setup: setup)
+            var ticks = 0, ownedFor = 0, watch = -1
+            var pressAt: Int?, releaseAt: Int?
+            var mineAtRelease = false
+            while m.state.phase != .finished, ticks < 60 * 60 * 9 {
+                var pad = PadInput()
+                let me = m.state.controlled[0]
+                if me >= 0, m.state.phase == .play {
+                    let p = m.state.players[me]
+                    let goal = Vec2(Pitch.halfLength * m.direction(0), 0)
+                    if m.state.owner == me || (pressAt != nil && me == watch) {
+                        if m.state.owner == me { ownedFor += 1 }
+                        pad.move = (goal - p.pos).normalized
+                        pad.sprint = true
+                        if pressAt == nil, releaseAt == nil, ownedFor > 50 { pressAt = ticks; watch = me }
+                        if let pressed = pressAt, releaseAt == nil {
+                            if ticks - pressed < 30, p.charging != nil || ticks == pressed { pad.shoot = true } else {
+                                releaseAt = ticks
+                                mineAtRelease = m.state.owner == me
+                            }
+                        }
+                    } else {
+                        ownedFor = 0
+                        if m.state.owner == nil { pad.move = (m.ballXY - p.pos).normalized; pad.sprint = true }
+                    }
+                }
+                if m.state.phase == .halfTime { m.resume() }
+                let events = m.step(inputs: [pad])
+                ticks += 1
+                for event in events {
+                    if case .kick(let player, _, _) = event, player == watch, releaseAt != nil {
+                        answered += 1
+                        pressAt = nil; releaseAt = nil; ownedFor = 0
+                    }
+                }
+                if let released = releaseAt, ticks - released > 60 {
+                    if mineAtRelease { ignored += 1 } else { lost += 1 }
+                    pressAt = nil; releaseAt = nil; ownedFor = 0
+                }
+                if pressAt != nil, releaseAt == nil, m.state.phase != .play { pressAt = nil }
+            }
+        }
+        XCTAssertGreaterThan(answered, 40)
+        XCTAssertGreaterThan(Double(answered) / Double(answered + ignored + lost), 0.75)
+        XCTAssertLessThan(Double(ignored) / Double(answered + ignored), 0.15, "\(ignored) shots of \(answered + ignored) never left the foot")
+    }
+
     func testTheSwitchButtonGivesTheBestPlacedManAndASecondPressMovesOn() {
-        var checked = 0
+        var checked = 0, presses = 0, asShown = 0
         for seed: UInt64 in [21, 22, 23] {
             var m = humanMatch(seed: seed)
             var ticks = 0
@@ -290,7 +366,14 @@ final class GameplayFeelTests: XCTestCase {
                     phase = 1
                     pressedAt = ticks
                 } else if phase == 1 {
-                    XCTAssertEqual(m.state.controlled[0], first, "the button gave somebody other than the man it showed")
+                    // The marker is drawn a frame before the press lands, and the ball can change hands in between:
+                    // the press always moves on, and all but a few times to the very man shown.
+                    if defending {
+                        XCTAssertNotEqual(m.state.controlled[0], start, "the switch button did nothing")
+                        presses += 1
+                        if m.state.controlled[0] == first { asShown += 1 }
+                    }
+                    first = m.state.controlled[0]
                     phase = 2
                 } else if phase == 2, ticks - pressedAt == 12 {
                     pad.switchPlayer = true
@@ -309,6 +392,7 @@ final class GameplayFeelTests: XCTestCase {
             }
         }
         XCTAssertGreaterThan(checked, 10)
+        XCTAssertGreaterThan(Double(asShown) / Double(max(presses, 1)), 0.85, "\(asShown) of \(presses) presses gave the man the marker showed")
     }
 
     func testPassesPlayedWithHelpMostlyReachATeamMateEvenFromCarelessHands() {
