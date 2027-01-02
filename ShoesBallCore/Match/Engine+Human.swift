@@ -168,7 +168,10 @@ extension MatchEngine {
             let hasBall = state.owner == i
             let teamHasBall = state.owner.map { state.players[$0].team == team } ?? (state.possessionTeam == team && state.receiver != nil)
             let expecting = state.owner == nil && (state.receiver == i || (state.possessionTeam == team && distance < 5))
-            let attacking = hasBall || expecting
+            // A button already held stays held while a challenge takes the ball off his toe for an instant: the
+            // kick he was winding up is still the one he wants, and letting go of the button still asks for it.
+            let stillWindingUp = p.charging != nil && distance < 2.5
+            let attacking = hasBall || expecting || stillWindingUp
 
             if p.action == .hold { continue }
 

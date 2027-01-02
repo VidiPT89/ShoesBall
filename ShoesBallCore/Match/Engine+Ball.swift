@@ -122,7 +122,9 @@ extension MatchEngine {
             // A ball he has just brought down and that is still in the air is left to drop: he asked for a
             // pass or a shot, not for a jump at it.
             if header, mine, p.intent?.kind != .header { continue }
-            let inRange = header ? (d < 0.75 && z < 2.5) : (d < (mine ? 1.7 : 1.05) && z < 1.25)
+            // Kept waiting, he stretches for it rather than let the moment go.
+            let stretch = mine ? (p.intentAge > 0.15 ? 2.4 : 1.7) : 1.05
+            let inRange = header ? (d < 0.75 && z < 2.5) : (d < stretch && z < 1.25)
             if inRange, p.touchCooldown <= 0 || (mine && !header), let intent = p.intent {
                 if header {
                     begin(.jump, for: i, duration: 0.42)
@@ -350,7 +352,7 @@ extension MatchEngine {
         case .header: reachable = d < 1.0 && state.ball.pos.z < 2.7
         case .throwIn: reachable = d < 1.4 && state.ball.pos.z < 2.4
         // A swing that began with the ball at his feet is finished even if the ball has rolled on a little.
-        default: reachable = d < (isHuman(i) && (state.owner == i || state.lastTouch == i) ? 2.3 : 1.4) && state.ball.pos.z < 1.4
+        default: reachable = d < (isHuman(i) && (state.owner == i || state.lastTouch == i) ? 2.9 : 1.4) && state.ball.pos.z < 1.4
         }
         guard reachable else { return }
 
