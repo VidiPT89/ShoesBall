@@ -113,8 +113,9 @@ extension MatchEngine {
                 if mode == .never { continue }
                 if mode == .airBalls, !state.ball.isAirborne { continue }
                 // A man the user has just chosen for himself is left to him.
-                if state.switchedBy == c, state.switchedTo == state.controlled[c], let at = state.switchedAtTick, state.tick - at < 150 { continue }
-                if review, let at = state.autoSwitchedAtTick, state.tick - at < 50 { continue }
+                let note = state.switchNotes?[c] ?? SwitchNote()
+                if note.to == state.controlled[c], state.tick - note.tick < 150 { continue }
+                if review, state.tick - note.autoTick < 50 { continue }
             }
             let current = state.controlled[c]
             let others = Set(state.controlled.enumerated().filter { $0.offset != c }.map { $0.element })
@@ -128,7 +129,8 @@ extension MatchEngine {
                 if state.players[current].isBusy { continue }
             }
             setControl(c, to: best)
-            state.autoSwitchedAtTick = state.tick
+            state.switchNotes = state.switchNotes ?? [:]
+            state.switchNotes?[c, default: SwitchNote()].autoTick = state.tick
         }
     }
 
@@ -142,8 +144,8 @@ extension MatchEngine {
         let current = state.controlled[c]
         let others = Set(state.controlled.enumerated().filter { $0.offset != c }.map { $0.element })
         var pool = onPitch(team).filter { state.players[$0].slot != 0 && $0 != current && !others.contains($0) }
-        if let left = state.switchedFrom, state.switchedBy == c, let at = state.switchedAtTick, state.tick - at < 75, pool.count > 1 {
-            pool.removeAll { $0 == left }
+        if let note = state.switchNotes?[c], state.tick - note.tick < 75, pool.count > 1 {
+            pool.removeAll { $0 == note.from }
         }
         guard !pool.isEmpty else { return nil }
         let stick = state.inputs[c].move
@@ -162,10 +164,10 @@ extension MatchEngine {
 
     private mutating func manualSwitch(_ c: Int) {
         guard let next = switchCandidate(c) else { return }
-        state.switchedFrom = state.controlled[c]
-        state.switchedAtTick = state.tick
-        state.switchedBy = c
-        state.switchedTo = next
+        state.switchNotes = state.switchNotes ?? [:]
+        state.switchNotes?[c, default: SwitchNote()].from = state.controlled[c]
+        state.switchNotes?[c, default: SwitchNote()].to = next
+        state.switchNotes?[c, default: SwitchNote()].tick = state.tick
         setControl(c, to: next)
     }
 

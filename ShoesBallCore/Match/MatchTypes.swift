@@ -172,6 +172,16 @@ enum SkillMove: String, Codable, CaseIterable {
     case stepOver, nutmeg, roulette, stop
 }
 
+/// A controller's last change of player: by the button (`from`, `to`, `tick`), so that a second press moves on
+/// down the list and the man chosen is left alone for a while, and by the game (`autoTick`), so that it does not
+/// change its mind twice in a second.
+struct SwitchNote: Codable, Hashable {
+    var from = -1
+    var to = -1
+    var tick = -100_000
+    var autoTick = -100_000
+}
+
 struct KickIntent: Codable, Hashable {
     var kind: KickKind
     /// Unit direction the player is aiming.
@@ -620,13 +630,8 @@ struct MatchState: Codable, Hashable {
     /// Seconds since a pass left a boot, until the next touch of any kind. Nil when the last touch was not
     /// a pass, and in matches saved before this was kept.
     var passAge: Double?
-    /// The player a controller last switched away from with the button, and when: so that a second press
-    /// moves on down the list. Optional, as matches saved earlier do not carry them.
-    var switchedFrom: Int?
-    var switchedAtTick: Int?
-    var switchedBy: Int?
-    var switchedTo: Int?
-    var autoSwitchedAtTick: Int?
+    /// What each controller last did about its selection. Optional, as matches saved earlier do not carry it.
+    var switchNotes: [Int: SwitchNote]?
     var restartImmunity = 0.0
     var lastRestartKind: RestartKind?
     var firstTouchAfterRestart = false
