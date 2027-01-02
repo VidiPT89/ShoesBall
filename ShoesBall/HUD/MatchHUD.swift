@@ -83,7 +83,6 @@ struct RadarView: View {
         let shapes = settings.data.shapeCoding
         let home = Color(session.state.teams[0].kit.primary)
         let away = Color(session.state.teams[1].kit.primary)
-        let flipped = false
         Canvas { context, size in
             let field = CGRect(origin: .zero, size: size)
             context.fill(Path(roundedRect: field, cornerRadius: 6), with: .color(Tokens.pitchDeep.opacity(0.6)))
@@ -93,7 +92,7 @@ struct RadarView: View {
             lines.addLine(to: CGPoint(x: size.width / 2, y: size.height - 1))
             context.stroke(lines, with: .color(.white.opacity(0.45)), lineWidth: 1)
             func point(_ p: Vec2) -> CGPoint {
-                let x = (p.x / Pitch.length + 0.5) * (flipped ? -1 : 1)
+                let x = (p.x / Pitch.length + 0.5) 
                 return CGPoint(x: CGFloat(x) * size.width, y: CGFloat(0.5 - p.y / Pitch.width) * size.height)
             }
             for dot in session.radar {

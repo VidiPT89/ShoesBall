@@ -23,7 +23,7 @@ enum CameraChoice: String, Codable, CaseIterable, Identifiable {
 }
 
 enum GameAction: String, Codable, CaseIterable, Identifiable {
-    case up, down, left, right, pass, shoot, through, cross, sprint, modifier, switchPlayer, press, pause
+    case up, down, left, right, pass, shoot, through, cross, sprint, modifier, skill, switchPlayer, press, pause
 
     var id: String { rawValue }
 
@@ -39,6 +39,7 @@ enum GameAction: String, Codable, CaseIterable, Identifiable {
         case .cross: return "i"
         case .sprint: return "shift"
         case .modifier: return "space"
+        case .skill: return "f"
         case .switchPlayer: return "q"
         case .press: return "e"
         case .pause: return "escape"

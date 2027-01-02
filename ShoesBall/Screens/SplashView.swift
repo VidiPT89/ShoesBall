@@ -9,7 +9,14 @@ struct SplashView: View {
     @State private var start = Date()
     @State private var finished = false
 
-    private var duration: Double { model.options.splashHold ?? 3.0 }
+    private var duration: Double { model.options.splashHold ?? (reduceMotion ? 2.0 : 3.0) }
+    @FocusState private var listening: Bool
+
+    private func finish() {
+        guard !finished else { return }
+        finished = true
+        onFinish()
+    }
 
     var body: some View {
         TimelineView(.animation) { timeline in
@@ -41,15 +48,24 @@ struct SplashView: View {
             .ignoresSafeArea()
         }
         .accessibilityElement(children: .contain)
+        // A touch, a click or any key moves on at once.
+        .contentShape(Rectangle())
+        .onTapGesture { finish() }
+        .focusable()
+        .focusEffectDisabled()
+        .focused($listening)
+        .onKeyPress { _ in
+            finish()
+            return .handled
+        }
+        .onAppear { listening = true }
         .task {
             start = Date()
             model.audio.play(.splashBall)
             try? await Task.sleep(for: .seconds(0.3))
             model.audio.play(.splashLogo)
             try? await Task.sleep(for: .seconds(max(0.1, duration - 0.3)))
-            guard !finished else { return }
-            finished = true
-            onFinish()
+            finish()
         }
     }
 

@@ -17,7 +17,7 @@
 ## ✨ Features
 
 - ✅ Full eleven-a-side matches with a ball that is never glued to the boot: weight, spin, bounce and wet grass all count
-- ✅ Passing, through balls, lofted balls, placed shots, chips, skill moves, shielding and one-twos
+- ✅ Passing, through balls, lofted balls, placed shots, chips, shielding, one-twos, and skill moves with a controller's right stick or a key
 - ✅ Teams that think: build-up, counter-attacks, pressing and low blocks, with five difficulty levels that never touch the physics
 - ✅ A referee with the real laws: offside, advantage, cards, free kicks, penalties, injuries, stoppage time, extra time and shootouts
 - ✅ Manager Career: board objectives, three game plans with a line-up you set by dragging players on the pitch, training, scouting, a youth academy, press conferences and a transfer market that keeps moving without you
@@ -88,7 +88,7 @@ xcodebuild -project ShoesBall.xcodeproj -scheme ShoesBall \
 
 ## 📖 Usage
 
-On iPhone and iPad, rest your left thumb anywhere on the left side of the screen to move. On the right, **Pass**, **Through**, **Shoot** and **Sprint** turn into pressing, sliding and tackling when the other team has the ball. Hold a button longer for more power and aim with the stick. On the Mac, move with WASD, pass with J, shoot with K and sprint with Shift, or connect a game controller; every key can be changed in Settings. The pause menu has a **Controls** card with every action, and the Training Centre has a tutorial you play through.
+On iPhone and iPad, rest your left thumb anywhere on the left side of the screen to move. The game starts with two buttons on the right, **Pass** and **Shoot**, which become **Press** and **Tackle** when the other team has the ball, plus **Switch**; turn off Simple controls in Settings for the full set, where **Pass**, **Through**, **Shoot** and **Sprint** turn into pressing, sliding and tackling. Hold a button longer for more power and aim with the stick. On the Mac, move with WASD, pass with J, shoot with K and sprint with Shift, or connect a game controller; every key can be changed in Settings. On the Mac, F plays a skill move the way you are running. The pause menu has a **Controls** card with every action and a **Settings** card for the camera, the radar, the commentary and the sound, and the Training Centre has a tutorial you play through.
 
 **Play** sets up a single match. **Career** is where you manage a club or live one player's story. **Competitions** builds leagues, cups and tournaments. **Challenges** holds the Match of the Day, penalty shootouts and the Training Centre. **Locker Room** keeps your boots, the editor, records and achievements. **Settings** is where you choose Português (PT-PT) or English, Dark, Light or System appearance, sound, haptics, controls and accessibility options, export or import your saves, and read the [privacy policy](PRIVACY.md): the game collects no data.
 
@@ -102,7 +102,7 @@ The match engine, the rules, the careers, storage and the text catalogue are tes
 
 The checks cover ball physics, every offside case, cards and stoppage time, team shape and decision making, identical results from identical inputs, ten simulated seasons in a row, old and damaged saves, and that every user-facing string exists in both languages.
 
-In Xcode, `⌘U` runs the interface tests on the simulator: the opening presentation, language and appearance, starting and pausing a match, the replay from the pause menu, a training drill, free training, dragging players in the tactics, and creating a career of each kind.
+In Xcode, `⌘U` runs the interface tests on the simulator: the opening presentation and skipping it, language and appearance, starting and pausing a match, the replay from the pause menu, a training drill, free training, dragging players in the tactics, and creating a career of each kind.
 
 ## 🔒 Privacy
 

@@ -39,6 +39,24 @@ final class ShoesBallUITests: XCTestCase {
         XCTAssertFalse(developer.exists)
     }
 
+    func testATouchSkipsTheOpeningPresentation() {
+        // Held for half a minute unless somebody touches the screen.
+        let app = launch(["-language", "en", "-splashHold", "30"])
+        XCTAssertTrue(app.staticTexts["splash.developer"].waitForExistence(timeout: 5))
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.8)).tap()
+        XCTAssertTrue(app.buttons["menu.play"].waitForExistence(timeout: 5))
+    }
+
+    func testThePauseMenuOpensQuickSettings() {
+        let app = launch(["-language", "en", "-skipSplash", "-screen", "match", "-startPaused"])
+        let settings = app.buttons["match.pause.settings"]
+        XCTAssertTrue(settings.waitForExistence(timeout: 15))
+        settings.tap()
+        XCTAssertTrue(app.staticTexts["Radar"].waitForExistence(timeout: 3))
+        app.buttons["Close"].tap()
+        XCTAssertTrue(app.buttons["match.resume"].waitForExistence(timeout: 3))
+    }
+
     func testLanguageChangesWithoutRestart() {
         let app = launch(["-language", "en", "-skipSplash"])
         openSettings(app)

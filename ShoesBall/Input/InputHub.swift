@@ -76,6 +76,8 @@ final class InputHub {
         pad.lob = pad.lob || key(.cross)
         pad.sprint = pad.sprint || key(.sprint)
         pad.modifier = pad.modifier || key(.modifier)
+        // A skill move goes the way he is being steered.
+        if key(.skill), move.length > 0.2 { pad.skill = move.normalized }
         pad.switchPlayer = pad.switchPlayer || key(.switchPlayer)
         pad.callPress = pad.callPress || key(.press)
         var pauseDown = key(.pause)

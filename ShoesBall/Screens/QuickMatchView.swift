@@ -54,6 +54,7 @@ struct QuickMatchView: View {
                                 Divider().overlay(Tokens.stroke)
                                 SettingRow(title: lang.t("quick.twoPlayers"), detail: lang.t("quick.twoPlayers.detail")) {
                                     Toggle("", isOn: $twoPlayers).labelsHidden().tint(Tokens.orange).accessibilityLabel(lang.t("quick.twoPlayers"))
+                                        .disabled(!InputHub.controllerConnected)
                                 }
                             }
                             if !shootoutOnly {
@@ -225,7 +226,7 @@ struct QuickMatchView: View {
             setup.home.keeperKit = World.keeperKit(avoiding: setup.home.kit)
             setup.away.keeperKit = World.keeperKit(avoiding: setup.away.kit)
         }
-        if twoPlayers, let side, let first = setup.controllers.first {
+        if twoPlayers, InputHub.controllerConnected, let side, let first = setup.controllers.first {
             var second = first
             second.team = 1 - side
             setup.controllers.append(second)

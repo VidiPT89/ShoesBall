@@ -108,12 +108,15 @@ struct SettingsView: View {
         }
         Divider().overlay(Tokens.stroke)
         SettingRow(title: lang.t("settings.halfLength"), detail: lang.t("settings.halfLength.detail")) {
-            Stepper(value: data.halfMinutes, in: 2...15) {
-                Text(lang.t("settings.minutes", data.wrappedValue.halfMinutes))
-                    .font(Tokens.number())
-                    .foregroundStyle(Tokens.text)
+            // The same lengths the match screens offer; a length kept from an earlier version stays on the list.
+            let lengths = Set(SettingsData.halfLengths + [data.wrappedValue.halfMinutes]).sorted()
+            Picker("", selection: data.halfMinutes) {
+                ForEach(lengths, id: \.self) { minutes in
+                    Text(lang.t("settings.minutes", minutes)).tag(minutes)
+                }
             }
-            .fixedSize()
+            .labelsHidden()
+            .accessibilityLabel(lang.t("settings.halfLength"))
         }
         Divider().overlay(Tokens.stroke)
         SettingRow(title: lang.t("settings.camera"), detail: lang.t("settings.camera.detail")) {

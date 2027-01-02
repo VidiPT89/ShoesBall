@@ -17,6 +17,7 @@ struct MatchView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var showTeam = false
     @State private var showControls = false
+    @State private var showSettings = false
     @State private var confirmQuit = false
     /// The save slot of the player career this match belongs to, if it belongs to one.
     private var playerSlot: Int?
@@ -76,6 +77,11 @@ struct MatchView: View {
                     .environment(model)
                     .environment(settings)
             }
+        }
+        .sheet(isPresented: $showSettings) {
+            PauseSettings()
+                .environment(lang)
+                .environment(settings)
         }
         .sheet(isPresented: $showControls) {
             ControlsHelp()
@@ -276,6 +282,8 @@ struct MatchView: View {
                                 .accessibilityIdentifier("match.pause.replay")
                         }
                         pauseAction("match.controls", icon: "gamecontroller.fill") { showControls = true }
+                        pauseAction("settings.title", icon: "gearshape.fill") { showSettings = true }
+                            .accessibilityIdentifier("match.pause.settings")
                         if canAbandon {
                             pauseAction("match.quit", icon: "rectangle.portrait.and.arrow.right") { confirmQuit = true }
                                 .accessibilityIdentifier("match.quit")
@@ -447,6 +455,58 @@ struct FullTimePanel: View {
     }
 }
 
+/// The settings worth reaching for in the middle of a match. They take effect as soon as play resumes.
+struct PauseSettings: View {
+    @Environment(LanguageManager.self) private var lang
+    @Environment(AppSettings.self) private var settings
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        @Bindable var settings = settings
+        VStack(alignment: .leading, spacing: Tokens.Space.m) {
+            HStack {
+                Text(lang.t("settings.title")).font(Tokens.title(.title2)).foregroundStyle(Tokens.text)
+                Spacer()
+                Button(lang.t("common.close")) { dismiss() }
+                    .buttonStyle(SecondaryButtonStyle(compact: true))
+                    .keyboardShortcut(.cancelAction)
+            }
+            ScrollView {
+                VStack(spacing: Tokens.Space.s) {
+                    SettingRow(title: lang.t("settings.camera")) {
+                        ChoiceBar(options: CameraChoice.allCases.map { ($0, lang.t("settings.camera." + $0.rawValue)) }, selection: $settings.data.camera)
+                    }
+                    Divider().overlay(Tokens.stroke)
+                    toggle("settings.radar", $settings.data.radar)
+                    toggle("settings.commentary", $settings.data.commentary)
+                    toggle("settings.replays", $settings.data.replays)
+                    Divider().overlay(Tokens.stroke)
+                    volume("settings.crowdVolume", $settings.data.crowdVolume)
+                    volume("settings.effectsVolume", $settings.data.effectsVolume)
+                    Divider().overlay(Tokens.stroke)
+                    toggle("settings.highContrast", $settings.data.highContrast)
+                    toggle("settings.largeIndicators", $settings.data.largeIndicators)
+                }
+            }
+        }
+        .padding(Tokens.Space.l)
+        .frame(minWidth: 380, minHeight: 320)
+        .background(Tokens.surface)
+    }
+
+    private func toggle(_ key: String, _ value: Binding<Bool>) -> some View {
+        SettingRow(title: lang.t(key)) {
+            Toggle("", isOn: value).labelsHidden().tint(Tokens.orange).accessibilityLabel(lang.t(key))
+        }
+    }
+
+    private func volume(_ key: String, _ value: Binding<Double>) -> some View {
+        SettingRow(title: lang.t(key)) {
+            Slider(value: value, in: 0...1).frame(width: 160).tint(Tokens.orange).accessibilityLabel(lang.t(key))
+        }
+    }
+}
+
 struct ControlsHelp: View {
     @Environment(LanguageManager.self) private var lang
     @Environment(AppSettings.self) private var settings
@@ -490,8 +550,6 @@ struct ControlsHelp: View {
     }
 }
 
-/// Where every shot of the match came from. The home side attacks the right-hand goal, the away side the left.
-/// Goals are filled discs, shots on target rings, the rest crosses: readable without relying on colour.
 /// Where the ball, or the user's footballer, spent the match: the warmer the cell, the longer it was there.
 struct HeatMap: View {
     let grid: HeatGrid

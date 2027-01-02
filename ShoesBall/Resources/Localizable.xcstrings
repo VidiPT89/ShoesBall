@@ -307,6 +307,23 @@
         }
       }
     },
+    "action.skill": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skill move"
+          }
+        },
+        "pt-PT": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finta"
+          }
+        }
+      }
+    },
     "action.sprint": {
       "extractionState": "manual",
       "localizations": {
@@ -35271,7 +35288,7 @@
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sem relógio nem pontuação a bater: remata, finta e passa o tempo que quiseres."
+            "value": "Sem relógio nem pontuação a bater: remata, conduz a bola e passa o tempo que quiseres."
           }
         }
       }
@@ -36880,13 +36897,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Any controller the system recognises works as soon as it connects: left stick to move, A pass, B shoot, X through ball, Y lofted ball, R trigger sprint, L trigger modifier, L shoulder switch player, R shoulder press."
+            "value": "Any controller the system recognises works as soon as it connects: left stick to move, right stick for a skill move, A pass, B shoot, X through ball, Y lofted ball, R trigger sprint, L trigger modifier, L shoulder switch player, R shoulder press."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Qualquer comando reconhecido pelo sistema funciona assim que se liga: manípulo esquerdo para mover, A passe, B remate, X passe em profundidade, Y bola alta, gatilho R sprint, gatilho L modificador, botão L trocar de jogador, botão R pressionar."
+            "value": "Qualquer comando reconhecido pelo sistema funciona assim que se liga: manípulo esquerdo para mover, manípulo direito para fintar, A passe, B remate, X passe em profundidade, Y bola alta, gatilho R sprint, gatilho L modificador, botão L trocar de jogador, botão R pressionar."
           }
         }
       }
@@ -37577,13 +37594,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Each team gets its own shape on the radar and markers, not just a colour."
+            "value": "Each team gets its own shape on the radar, not just a colour."
           }
         },
         "pt-PT": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cada equipa tem a sua forma no radar e nos marcadores, e não só uma cor."
+            "value": "Cada equipa tem a sua forma no radar, e não só uma cor."
           }
         }
       }
