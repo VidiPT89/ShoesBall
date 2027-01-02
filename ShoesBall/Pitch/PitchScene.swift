@@ -144,7 +144,7 @@ final class PitchScene: SKScene {
         passRing.isHidden = true
         world.addChild(passRing)
         nextPointer.colorBlendFactor = 1
-        nextPointer.color = PlatformColor(hex: 0xF7F3EA)
+        nextPointer.color = PlatformColor(hex: look.weather == .snow ? 0x12121F : 0xF7F3EA)
         nextPointer.alpha = 0.55
         nextPointer.zPosition = 8999
         nextPointer.isHidden = true
@@ -242,7 +242,8 @@ final class PitchScene: SKScene {
         let label = SKLabelNode(fontNamed: nil)
         label.fontName = PitchScene.roundedFontName
         label.fontSize = 22
-        label.fontColor = PlatformColor(hex: 0xF7F3EA)
+        // Pale letters vanish on a white pitch.
+        label.fontColor = PlatformColor(hex: look.weather == .snow ? 0x12121F : 0xF7F3EA)
         label.verticalAlignmentMode = .top
         label.zPosition = 9000
         world.addChild(label)
