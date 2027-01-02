@@ -88,7 +88,8 @@ struct RootView: View {
             if let drill = Challenges.drill(String(name.dropFirst(6))) { model.startDrill(drill) }
         case "match", "watch", "fullTime":
             var setup = QuickMatchView.setup(world: world, home: world.clubs[0].id, away: world.clubs[1].id, settings: model.settings.data,
-                                             side: screen == "match" ? 0 : nil, weather: .clear, time: .night, extraTime: false, seed: 11)
+                                             side: screen == "match" ? 0 : nil, weather: model.options.weather ?? .clear,
+                                             time: model.options.timeOfDay ?? .night, extraTime: false, seed: 11)
             setup.rules.halfMinutes = 2
             // The closing minutes only, to reach the full-time panel quickly.
             if screen == "fullTime" { setup.scenario = MatchScenario(homeGoals: 1, awayGoals: 1, minute: 78) }

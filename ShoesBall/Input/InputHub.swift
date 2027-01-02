@@ -18,7 +18,12 @@ final class InputHub {
         self.keyboard = keyboard
     }
 
-    var hasController: Bool { GCController.controllers().contains { $0.extendedGamepad != nil } }
+    /// Set when a launch asks for the on-screen controls whatever is plugged in.
+    static var ignoresControllers = false
+    static var controllerConnected: Bool {
+        !ignoresControllers && GCController.controllers().contains { $0.extendedGamepad != nil }
+    }
+    var hasController: Bool { InputHub.controllerConnected }
 
     func reset() {
         touch = PadInput()

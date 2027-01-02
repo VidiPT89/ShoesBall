@@ -10,6 +10,8 @@ struct LaunchOptions {
     var language: AppLanguage?
     var appearance: AppearanceChoice?
     var screen: String?
+    var weather: Weather?
+    var timeOfDay: TimeOfDay?
     var playerDemo = false
     var playerTab: String?
     var playerAdvance = 0
@@ -30,6 +32,9 @@ struct LaunchOptions {
         options.language = value(after: "-language").flatMap(AppLanguage.init(rawValue:))
         options.appearance = value(after: "-appearance").flatMap(AppearanceChoice.init(rawValue:))
         options.screen = value(after: "-screen")
+        options.weather = value(after: "-weather").flatMap(Weather.init(rawValue:))
+        options.timeOfDay = value(after: "-timeOfDay").flatMap(TimeOfDay.init(rawValue:))
+        InputHub.ignoresControllers = arguments.contains("-touchControls")
         options.playerDemo = arguments.contains("-playerDemo")
         options.playerTab = value(after: "-playerTab")
         options.playerAdvance = value(after: "-playerAdvance").flatMap(Int.init) ?? 0

@@ -186,6 +186,11 @@ final class PitchScene: SKScene {
         world.addChild(ballGlow)
         ball.texture = Textures.ball(highContrast: options.highContrast)
         ball.size = CGSize(width: PitchScene.ballSize * Projection.ppm, height: PitchScene.ballSize * Projection.ppm)
+        if look.weather == .snow {
+            // In the snow they bring out the orange ball.
+            ball.color = PlatformColor(hex: 0xFF7A00)
+            ball.colorBlendFactor = 0.8
+        }
         world.addChild(ball)
         ballRim.colorBlendFactor = 1
         ballRim.color = PlatformColor(hex: 0x05070A)
@@ -898,7 +903,9 @@ final class PitchScene: SKScene {
         // on a tablet the footballers stay a comfortable size.
         let aspect = Double(size.width / size.height)
         let fit = max(1, (1.9 / aspect).squareRoot())
-        let targetScale = CGFloat(metres * overlay.zoom * fit * (1 - punch)) * Projection.ppm / size.width
+        // On a phone the same view would leave the footballers too small to read: it comes in closer.
+        let pocket = size.height < 480 && options.camera != .tactical ? 0.87 : 1
+        let targetScale = CGFloat(metres * overlay.zoom * fit * pocket * (1 - punch)) * Projection.ppm / size.width
         punch *= exp(-dt * 3.2)
         let target = Projection.point(overlay.focus)
 

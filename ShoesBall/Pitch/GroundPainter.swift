@@ -87,10 +87,27 @@ enum GroundPainter {
                 }
             }
             if snow {
-                ctx.setFillColor(Textures.rgb(0xFFFFFF, 0.5))
-                for _ in 0..<260 {
-                    let x = rng.double(-hl - 4, hl + 4), y = rng.double(-hw - 4, hw + 4), r = rng.double(0.8, 3.4)
-                    ctx.fillEllipse(in: CGRect(x: x - r, y: y - r * 0.6, width: r * 2, height: r * 1.2))
+                // Grass showing through where the ground staff have swept and the players have run.
+                ctx.setLineWidth(0.09)
+                for index in 0..<5200 {
+                    let x = rng.double(-hl - 4, hl + 4), y = rng.double(-hw - 4, hw + 4)
+                    ctx.setStrokeColor(index % 3 == 0 ? Textures.rgb(0x4E8F5C, 0.2) : Textures.rgb(0xFFFFFF, 0.28))
+                    ctx.move(to: CGPoint(x: x, y: y))
+                    ctx.addLine(to: CGPoint(x: x + rng.double(-0.3, 0.3), y: y + rng.double(0.2, 0.7)))
+                    ctx.strokePath()
+                }
+                // Drifts: soft, and thicker towards the edges where nobody treads.
+                for _ in 0..<150 {
+                    let x = rng.double(-hl - 4, hl + 4), y = rng.double(-hw - 4, hw + 4), r = rng.double(2.5, 7)
+                    let edge = max(abs(x) / hl, abs(y) / hw)
+                    guard let drift = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                                 colors: [Textures.rgb(0xFFFFFF, 0.16 + 0.22 * edge * edge), Textures.rgb(0xFFFFFF, 0)] as CFArray,
+                                                 locations: [0, 1]) else { continue }
+                    ctx.saveGState()
+                    ctx.translateBy(x: x, y: y)
+                    ctx.scaleBy(x: 1, y: 0.6)
+                    ctx.drawRadialGradient(drift, startCenter: .zero, startRadius: 0, endCenter: .zero, endRadius: r, options: [])
+                    ctx.restoreGState()
                 }
             }
 
@@ -118,6 +135,12 @@ enum GroundPainter {
             if look.time == .sunset {
                 ctx.setFillColor(Textures.rgb(0xFF8A2A, 0.14))
                 ctx.fill(CGRect(x: -worldWidth / 2, y: -worldHeight / 2, width: worldWidth, height: worldHeight))
+                // The sun is low behind one goal: gold at that end, the other already going to dusk.
+                if let low = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(),
+                                        colors: [Textures.rgb(0xFFC860, 0.3), Textures.rgb(0xFF9A3C, 0.06), Textures.rgb(0x2A1B4D, 0.3)] as CFArray,
+                                        locations: [0, 0.5, 1]) {
+                    ctx.drawLinearGradient(low, start: CGPoint(x: -worldWidth / 2, y: 0), end: CGPoint(x: worldWidth / 2, y: 0), options: [])
+                }
             }
         }
     }

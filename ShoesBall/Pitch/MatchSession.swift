@@ -170,7 +170,7 @@ final class MatchSession {
         #if os(macOS)
         return false
         #else
-        return !GCController.controllers().contains { $0.extendedGamepad != nil }
+        return !InputHub.controllerConnected
         #endif
     }
 
